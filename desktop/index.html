@@ -24,11 +24,14 @@
     <button id="refresh" title="Refresh notes" aria-label="Refresh notes" hidden><i>refresh</i></button>
     <button id="settings" title="Settings"><i>settings</i></button>
     </header>
+    <button id="newNote" title="New note (⌘N)"><i>edit</i>New note</button>
   </div>
   <nav id="filters" aria-label="Note filters">
     <button data-filter="all" aria-pressed="true"><i>notes</i>All notes</button>
     <button data-filter="pinned" aria-pressed="false"><i>push_pin</i>Pinned</button>
     <button data-filter="lists" aria-pressed="false"><i>checklist</i>Lists</button>
+    <span class="spacer"></span>
+    <button id="layoutToggle" title="Change view" aria-label="Change view"><i>view_list</i></button>
     <select id="sortNotes" aria-label="Sort notes" title="Sort notes">
       <option value="created">Date created</option>
       <option value="modified">Last modified</option>
@@ -48,7 +51,6 @@
     <div id="cards"></div>
     <div id="empty" hidden><i>notes</i><span>No created notes.</span></div>
   </div>
-  <button id="newNote"><i>edit</i>New Note</button>
 </main>
 <main id="editor" hidden>
   <header class="bar">

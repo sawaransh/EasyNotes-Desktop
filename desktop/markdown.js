@@ -30,7 +30,7 @@ function renderNote(element, value, field, compact = false) {
     const photo = line.trim().match(/^!\((.*)\)$/)
     if (task) {
       html.push(
-        '<div class="task" style="margin-inline-start:' + Math.min(80,line.search(/\S/)*8) + 'px">' +
+        '<div class="task" data-indent="' + Math.min(80,line.search(/\S/)*8) + '">' +
           (!compact && field === 'body' && !inTrash ? '<button class="grip" draggable="true" title="Drag to reorder · Option + ↑ / ↓" aria-label="Move task"><i>drag_indicator</i></button>' : '') +
           '<input type="checkbox" aria-label="Toggle task" data-line="' +
           n +
@@ -57,6 +57,8 @@ function renderNote(element, value, field, compact = false) {
       html.push('<p>' + (md.renderInline(line.replace(/^(\s*)[-*+] /, '$1• ')) || '<br>') + '</p>')
   }
   element.innerHTML = html.join('')
+  for (const row of element.querySelectorAll('.task[data-indent]'))
+    row.style.marginInlineStart = row.dataset.indent + 'px'
   for (const img of element.querySelectorAll('img[data-photo]')) {
     api.photo(img.dataset.photo).then((data) => {
       if (data && img.isConnected) img.src = data

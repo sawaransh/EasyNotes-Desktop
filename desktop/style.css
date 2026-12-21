@@ -923,3 +923,53 @@ dialog input {
 #filters {flex-wrap:wrap}
 .card[draggable=true] {cursor:grab}
 .card.moving {opacity:.45}
+
+/* Compact desktop toolbar and system controls. */
+:root.mac {font-family:system-ui,sans-serif;letter-spacing:normal}
+#mast {margin-block:8px 18px;gap:14px}
+#brand {font-size:22px;font-weight:600;gap:10px}
+#brand span {width:27px;height:27px}
+#mast #searchBar {height:38px;margin-left:auto;padding:0 6px 0 12px;border-radius:12px;gap:5px;
+  box-shadow:inset 0 0 0 1px var(--hover);transform:none;transition:box-shadow .15s}
+#mast #searchBar:focus-within {box-shadow:0 0 0 2px var(--primary)}
+#mast #searchBar input {font-size:14px;letter-spacing:normal}
+#mast #searchBar button,#mast #searchBar label {height:30px;width:30px;border-radius:8px}
+#mast i {font-size:19px}
+#mast #newNote {position:static;height:38px;border-radius:11px;box-shadow:none;padding:0 14px;gap:7px;flex-shrink:0;font-size:14px}
+#newNote:hover {filter:brightness(1.09)}
+#filters {gap:5px;margin-bottom:18px}
+#filters .spacer {flex:1}
+#filters button,#sortNotes {font-size:13px;min-height:32px;border-radius:9px;gap:6px;padding:0 11px;background:transparent;color:var(--sub)}
+#filters button[aria-pressed=true] {background:color-mix(in srgb,var(--primary) 14%,var(--bg));color:var(--primary)}
+#filters button:hover,#sortNotes:hover,#options .setting:hover {background:var(--hover);color:var(--fg)}
+#filters i {font-size:17px}
+#sortNotes {margin:0;padding:0 5px}
+#collection {padding-bottom:36px}
+#collection .card {border-radius:clamp(4px,calc(var(--radius)*.46),26px);
+  box-shadow:0 1px 3px #2111350c,inset 0 0 0 1px var(--hover);
+  transition:background .14s,box-shadow .14s,transform .14s}
+@media(hover:hover) {
+  #collection .card:hover:not(.moving) {box-shadow:0 4px 14px #21113515,inset 0 0 0 1px color-mix(in srgb,var(--primary) 30%,transparent);transform:translateY(-1px)}
+}
+#collection .card:focus-visible,#sortNotes:focus-visible,button:focus-visible {outline:2px solid var(--primary);outline-offset:-2px}
+.bar {height:52px}
+.bar > button,#modes button {height:34px;width:40px;border-radius:9px}
+.bar i,#modes i {font-size:20px}
+#modes {border-radius:10px;background:var(--high);padding:3px;gap:3px}
+#modes button {background:transparent;height:28px;border-radius:7px}
+#modes button.active {background:var(--card);box-shadow:0 1px 3px #0001}
+#options .setting {min-height:56px;padding:10px 16px;font-size:14px}
+#options .block {gap:1px;border-radius:14px;overflow:hidden}
+#options .block .setting {border-radius:0}
+@media(max-width:680px) {
+  #mast {display:grid;grid-template-columns:1fr auto;gap:12px}
+  #mast #searchBar {grid-column:1/-1;grid-row:2;width:100%;max-width:none}
+  #filters button {padding-inline:7px}
+  #filters button i:not(#layoutToggle i) {display:none}
+}
+@media(max-width:460px) {
+  #filters .spacer {display:none}
+  #filters {gap:2px}
+  #filters button,#sortNotes {font-size:12px;padding-inline:5px}
+  #brand {font-size:19px}
+}

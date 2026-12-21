@@ -17,7 +17,13 @@ const palette = [
   '#950101',
   '#222831',
 ]
+$('layoutToggle').onclick = () => {
+  change('grid', !prefs.grid)
+  layout()
+}
 function appearance() {
+  $('layoutToggle').firstChild.textContent = prefs.grid ? 'view_list' : 'grid_view'
+  $('layoutToggle').title = prefs.grid ? 'Switch to list' : 'Switch to grid'
   const dark = prefs.system ? systemDark.matches : prefs.dark
   root.classList.toggle('mac', api.mac)
   root.classList.toggle('dark', dark)
@@ -263,7 +269,7 @@ function settingsPage(page = 'settings', keep = false) {
       [
         'cloud_download',
         'Import notes',
-        'Markdown, text or unpassworded Android v4 backup ZIP',
+        'Markdown, text or unpassworded Android v4/v5 backup ZIP',
         importNotes,
       ],
       [
