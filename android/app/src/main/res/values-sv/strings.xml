@@ -40,14 +40,12 @@
     <string name="no_found_notes">Inga anteckningar hittades.</string>
     <string name="created_time">Skapelsetid</string>
     <string name="display">Visa</string>
-    <string name="description_cloud">NextCloud • Lokalt • Kryptering</string>
     <string name="description_widgets">Widgetar • Markdown</string>
     <string name="about">Om</string>
     <string name="select_font">Typsnitt</string>
     <string name="select_radius">Välj rundning</string>
     <string name="minimalistic_mode">Minimalistiskt läge</string>
     <string name="cloud">Molnet</string>
-    <string name="description_markdown">Support • Bilder</string>
     <string name="radius">Rundning</string>
     <string name="description_history">Historik • Återgå</string>
     <string name="privacy">Integritet</string>

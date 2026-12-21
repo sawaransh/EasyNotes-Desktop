@@ -88,9 +88,7 @@
     <string name="radius">半径</string>
     <string name="select_radius">半径を選択</string>
     <string name="minimalistic_mode">ミニマリストモード</string>
-    <string name="description_markdown">サポート • イメージ</string>
     <string name="extreme_amoled_mode">極限のアモレットカラー</string>
-    <string name="description_cloud">NextCloud • ローカル • 暗号化</string>
     <string name="description_widgets">ウィジェット • マークダウン</string>
     <string name="description_history">歴史 • 反転</string>
     <string name="description_tools">作成 • すべて削除</string>

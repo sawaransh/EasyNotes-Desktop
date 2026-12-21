@@ -40,11 +40,9 @@
     <string name="markdown">Markdown</string>
     <string name="tools">ابزار‌ها</string>
     <string name="description_language">کلک • زبان</string>
-    <string name="description_cloud">NextCloud • برزنی • رمزگذاری</string>
     <string name="description_widgets">ابزارک‌ها • Markdown</string>
     <string name="description_history">پیشینه • برگشت</string>
     <string name="description_tools">ساخته شده • سِتُردن همه</string>
-    <string name="description_markdown">پشتیبانی • فرتور‌ها</string>
     <string name="select_font">کلک</string>
     <string name="radius">خمیدگی</string>
     <string name="select_radius">گزیدن خمیدگی</string>

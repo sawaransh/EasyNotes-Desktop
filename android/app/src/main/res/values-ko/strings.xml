@@ -26,10 +26,8 @@
     <string name="description_color_styles">테마 • 크기 • 글꼴</string>
     <string name="cloud">클라우드</string>
     <string name="description_language">글꼴 • 언어</string>
-    <string name="description_cloud">NextCloud • 로컬 • 암호화</string>
     <string name="description_widgets">위젯 • 마크다운</string>
     <string name="description_history">역사 • 뒤로가기</string>
-    <string name="description_markdown">지원 • 이미지</string>
     <string name="select_font">글꼴</string>
     <string name="radius">반경</string>
     <string name="extreme_amoled_mode">극단적 아몰레드 색상</string>

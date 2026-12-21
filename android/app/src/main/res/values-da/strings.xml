@@ -10,7 +10,6 @@
     <string name="widgets">Widgets</string>
     <string name="cloud">Cloud</string>
     <string name="description_history">Historik • Gør om</string>
-    <string name="description_markdown">Understøttelse • Billeder</string>
     <string name="images_supprot">Understøttelse af billeder</string>
     <string name="dynamic_colors_description">Tilpasser farver til at matche din baggrund</string>
     <string name="amoled_colors_description">Brug sort farve som baggrund</string>
@@ -60,7 +59,6 @@
     <string name="tools">Værktøjer</string>
     <string name="history">Historik</string>
     <string name="description_color_styles">Temaer • Størrelse • Skrifttype</string>
-    <string name="description_cloud">NextCloud • Lokal • Kryptering</string>
     <string name="description_language">Skrifttype • Sprog</string>
     <string name="description_widgets">Widgets • Markdown</string>
     <string name="description_tools">Oprettet • Slet Alle</string>

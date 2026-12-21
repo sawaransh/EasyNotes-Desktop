@@ -41,11 +41,9 @@
     <string name="description_color_styles">Themes • Size • Font</string>
     <string name="cloud">Cloud</string>
     <string name="description_language">Font • Language</string>
-    <string name="description_cloud">NextCloud • Local • Encryption</string>
     <string name="description_widgets">Widgets • Markdown</string>
     <string name="description_history">History • Revert</string>
     <string name="description_tools">Created • Delete All</string>
-    <string name="description_markdown">Support • Images</string>
     <string name="select_font">Font</string>
     <string name="radius">Radius</string>
     <string name="select_radius">Select Radius</string>

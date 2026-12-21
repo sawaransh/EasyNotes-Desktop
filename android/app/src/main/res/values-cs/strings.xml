@@ -9,7 +9,6 @@
     <string name="description_widgets">Widgety • Označení</string>
     <string name="new_note">Nová Poznámka</string>
     <string name="delete">Smazat</string>
-    <string name="description_cloud">NextCloud • Lokální • Šifrování</string>
     <string name="version">Verze</string>
     <string name="description">Popis</string>
     <string name="amoled_colors">Amoled Barvy</string>
@@ -23,7 +22,6 @@
     <string name="markdown">Označit</string>
     <string name="widgets">Widgety</string>
     <string name="description_history">Historie • Vrátit Zpět</string>
-    <string name="description_markdown">Podpora • Smazat Vše</string>
     <string name="select_font">Font</string>
     <string name="radius">Rádius</string>
     <string name="select_radius">Vybrat Rádius</string>

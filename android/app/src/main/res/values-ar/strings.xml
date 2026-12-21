@@ -40,11 +40,9 @@
     <string name="description_color_styles">المظاهر • الحجم • الخط</string>
     <string name="cloud">الخدمات السحابية</string>
     <string name="description_language">الخط • اللغة</string>
-    <string name="description_cloud">NextCloud • محلي • التشفير</string>
     <string name="description_widgets">الحاجيات • Markdown</string>
     <string name="description_history">تاريخ • استرداد</string>
     <string name="description_tools">المنشئة • حذف الكل</string>
-    <string name="description_markdown">الدعم • الصور</string>
     <string name="select_font">الخط</string>
     <string name="radius">الاستدارة</string>
     <string name="select_radius">حدد الاستدارة</string>

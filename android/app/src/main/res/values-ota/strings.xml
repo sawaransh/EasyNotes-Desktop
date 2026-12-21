@@ -92,10 +92,8 @@
     <string name="description_language">یازی تیپی • دیل</string>
     <string name="description_widgets">ویجەت‌لر • ماركدؤن</string>
     <string name="description_history">گچمیش • گری آل</string>
-    <string name="description_markdown">دستك • گورسەللر</string>
     <string name="extreme_amoled_mode_description">آشیری پیل اییلشدرمەسی</string>
     <string name="description_color_styles">تەمالر • بویوت • یازی تیپی</string>
-    <string name="description_cloud">NextCloud • یرل • شیفرەلەمە</string>
     <string name="description_tools">اولوشدریلدی • هپسینی سیل</string>
     <string name="system_theme_description">اویغولامە تەماسی سیستەم عیارلرینە گورە اویارلر</string>
     <string name="dark_theme_description">قویو و آچیق رنگ دوزنلری آراسیندە گچیش یاپن</string>

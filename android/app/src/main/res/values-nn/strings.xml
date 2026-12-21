@@ -42,11 +42,9 @@
     <string name="description_color_styles">Tema • Storleik • Skrift</string>
     <string name="cloud">Sky</string>
     <string name="description_language">Skrift • Språk</string>
-    <string name="description_cloud">NextCloud • Lokalt • Kryptering</string>
     <string name="description_widgets">Skjermelement • Markdown</string>
     <string name="description_history">Logg • Tilbakestill</string>
     <string name="description_tools">Oppretta • Slett alt</string>
-    <string name="description_markdown">Støtte • Bilete</string>
     <string name="select_font">Skrift</string>
     <string name="radius">Radius</string>
     <string name="select_radius">Vel radius</string>

@@ -86,9 +86,9 @@ async function run() {
     const originalBody = await w.inputValue('#body')
     await w.fill('#body', '1. Sample')
     await w.keyboard.press('Enter')
-    assert.equal(await w.inputValue('#body'),'1. Sample\\n2. ')
+    assert.equal(await w.inputValue('#body'),'1. Sample\n2. ')
     await w.keyboard.press('Enter')
-    assert.equal(await w.inputValue('#body'),'1. Sample\\n')
+    assert.equal(await w.inputValue('#body'),'1. Sample\n')
     await w.evaluate(async () => {
       const canvas = document.createElement('canvas')
       canvas.width = canvas.height = 4

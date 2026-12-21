@@ -35,7 +35,6 @@
     <string name="color_styles">Koloroj kaj Stiloj</string>
     <string name="description_color_styles">Temoj • Grandeco • Tiparo</string>
     <string name="cloud">Nubo</string>
-    <string name="description_cloud">NextCloud • Loka • Ĉifrado</string>
     <string name="select_font">Tiparo</string>
     <string name="radius">Radiuso</string>
     <string name="privacy">Privateco</string>
@@ -113,7 +112,6 @@
     <string name="description_history">Historio • Reverti</string>
     <string name="select_radius">Elekti Radiuson</string>
     <string name="description_tools">Kreita • Forigi Ĉiujn</string>
-    <string name="description_markdown">Subteno • Bildoj</string>
     <string name="extreme_amoled_mode">Ekstremaj Amoled-koloroj</string>
     <string name="cryptocurrency">Kriptovaluto</string>
     <string name="dark_theme_description">Alterni inter mallumaj kaj helaj koloraj skemoj</string>

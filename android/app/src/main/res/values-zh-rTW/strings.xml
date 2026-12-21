@@ -30,11 +30,9 @@
     <string name="description_color_styles">主題 • 大小 • 字體</string>
     <string name="cloud">雲端</string>
     <string name="description_language">字體 • 語言</string>
-    <string name="description_cloud">NextCloud • 本地 • 加密</string>
     <string name="description_widgets">小工具 • Markdown</string>
     <string name="description_history">歷史紀錄 • 恢復</string>
     <string name="description_tools">已新建 • 刪除全部</string>
-    <string name="description_markdown">支援 • 圖片</string>
     <string name="select_font">字體</string>
     <string name="radius">圓弧半徑</string>
     <string name="select_radius">選擇圓弧半徑</string>

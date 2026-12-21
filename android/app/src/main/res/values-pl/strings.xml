@@ -40,11 +40,9 @@
     <string name="description_color_styles">Motywy • Rozmiar • Czcionka</string>
     <string name="cloud">Chmura</string>
     <string name="description_language">Czcionka • Język</string>
-    <string name="description_cloud">NextCloud • Lokalna • Szyfrowanie</string>
     <string name="description_widgets">Widżety • Markdown</string>
     <string name="description_history">Historia • Przywróć</string>
     <string name="description_tools">Stworzone • Usuń Wszystko</string>
-    <string name="description_markdown">Wsparcie • Obrazy</string>
     <string name="select_font">Czcionka</string>
     <string name="radius">Promień</string>
     <string name="select_radius">Wybierz Promień</string>

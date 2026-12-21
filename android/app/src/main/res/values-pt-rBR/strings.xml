@@ -24,7 +24,6 @@
     <string name="description_color_styles">Temas • Tamanho • Fonte</string>
     <string name="cloud">Nuvem</string>
     <string name="description_language">Fonte • Linguagem</string>
-    <string name="description_cloud">NextCloud • Local • Criptografia</string>
     <string name="database">Base de dados</string>
     <string name="history">Histórico</string>
     <string name="grid_view">Modo Grade</string>
@@ -95,7 +94,6 @@
     <string name="information">Informação</string>
     <string name="search">Pesquisar</string>
     <string name="screen_settings">Configurações</string>
-    <string name="description_markdown">Suporte • Imagens</string>
     <string name="radius">Raio</string>
     <string name="backup_description">Armazena todas as notas em um arquivo</string>
     <string name="privacy">Privacidade</string>

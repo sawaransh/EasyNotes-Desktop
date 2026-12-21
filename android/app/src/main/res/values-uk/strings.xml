@@ -58,8 +58,6 @@
     <string name="version">Версія</string>
     <string name="language">Мова</string>
     <string name="description_color_styles">Тема • Розмір • Шрифт</string>
-    <string name="description_cloud">NextCloud • Локально • Шифрування</string>
-    <string name="description_markdown">Підтримування • Зображення</string>
     <string name="radius">Радіус</string>
     <string name="select_radius">Оберіть радіус</string>
     <string name="history">Історія</string>

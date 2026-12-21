@@ -47,11 +47,9 @@
     <string name="description_color_styles">थीम • आकार • फ़ॉन्ट</string>
     <string name="cloud">क्लाउड</string>
     <string name="description_language">फ़ॉन्ट • भाषा</string>
-    <string name="description_cloud">NextCloud • स्थानीय • कूटलेखन</string>
     <string name="description_widgets">विजेट • मार्कडाउन</string>
     <string name="description_history">इतिहास • पूर्ववत करें</string>
     <string name="description_tools">निर्मित • सभी मिटाएं</string>
-    <string name="description_markdown">सहायता • छवियां</string>
     <string name="unstable_feature">अस्थिर</string>
     <string name="cryptocurrency">क्रिप्टोकरेंसी</string>
     <string name="system_theme_description">सिस्टम सेटिंग के आधार पर ऐप थीम को अनुकूलित करता है</string>

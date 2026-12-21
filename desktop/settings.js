@@ -101,7 +101,7 @@ function information() {
   link.onclick = () => api.link('https://github.com/sawaransh/LilacNotes')
   el.append(
     img,
-    make('p', '', 'Lilac Notes 1.1.1'),
+    make('p', '', 'Lilac Notes 1.2.0'),
     make(
       'p',
       '',
@@ -188,7 +188,7 @@ function settingsPage(page = 'settings', keep = false) {
     group(['system_update_alt', 'Updates', 'Check for a new version', () => settingsPage('updates')])
     group(['info', 'About', 'Version • Source code • License', information])
   } else if (page === 'updates') {
-    group(['refresh','Check for updates','Installed version 1.1.1',()=>checkUpdates(true)],
+    group(['refresh','Check for updates','Installed version 1.2.0',()=>checkUpdates(true)],
       ['schedule','Check daily on launch','Check GitHub for stable releases','updateChecks'],
       ['download','Download updates automatically','Ask before installing','autoDownload'])
   } else if (page === 'colors') {

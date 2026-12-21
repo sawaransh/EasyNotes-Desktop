@@ -5,7 +5,7 @@
   <a href="docs/self-host.md">Host a relay</a> · <a href="docs/privacy.md">Privacy</a> · <a href="NOTICE.md">Credits</a>
 </div>
 
-Write on your phone and pick up on your Mac. Use the pinned and checklist views, search inside notes, or keep everything local. The interface shares the flower, plum tones and pastel surfaces of [Lilac Files](https://github.com/sawaransh/LilacFiles).
+Write on your phone and pick up on your Mac. Use the pinned and checklist views, search inside notes, or keep everything local. The interface shares the petal motif, plum tones and pastel surfaces of [Lilac Files](https://github.com/sawaransh/LilacFiles).
 
 ![Lilac Notes with sample notes](docs/notes-light.png)
 
@@ -47,9 +47,15 @@ Increase the package version, Android version name and Android version code. Use
 
 - **Refresh now** by pulling down from the top of the regular notes list on Android, or using the refresh icon next to Settings on desktop (⌘R on Mac, Ctrl+R elsewhere). A refresh sends local changes and fetches changes already uploaded by other devices. Finish editing and let the source device sync first. A powered-off device catches up later.
 - New notes, edits, pin changes and deletions sync both ways. The Android notes list syncs on return and every 15 seconds while visible. The editor pauses sync. Use **Sync now** in Android settings for a manual check. Cloud mode also requests Android background sync after saves and periodically when online. Android may defer it for battery, data or app restrictions. Reopen the app after a force-stop. A running desktop checks on startup, focus, after edits and every 15 seconds. The Mac can be off while phones sync. It catches up the next time Lilac Notes opens. Changes made offline stay local until the next successful sync.
-- Search titles and bodies with **⌘F**. Use **⌘N** for a new note, **⌘⇧P** to switch between writing and preview, **⌘O** to import and **⌘⇧S** to export Markdown. The desktop app supports text, Markdown and unpassworded v4 ZIP import up to 32 MiB. The filename becomes the title for Markdown and text.
+- Search titles and bodies with **⌘F**. Use **⌘N** for a new note, **⌘⇧P** to switch between writing and preview, **⌘O** to import and **⌘⇧S** to export Markdown. The desktop app supports text, Markdown and unpassworded v4/v5 ZIP import up to 32 MiB. The filename becomes the title for Markdown and text.
 - Vault entries are excluded from transfers and desktop imports. Moving a previously shared note to the vault leaves its previous plaintext in desktop Trash. Trash retains content until restored. Image references remain text. Device-local attachments, settings and vault credentials do not transfer.
 - The desktop database is stored under the app's user data directory, normally `~/Library/Application Support/Lilac Notes/library.db`. Regular notes and pairing secrets are stored locally without an extra app-level encryption layer. Quit the app before copying the data directory for backup. Sync propagates deletions, so keep independent backups.
+
+### Organizing and editing
+
+- Choose Created, Modified, Title or Custom above the notes. Use Custom on each device to see the shared order. Drag cards on Mac or hold and drag on Android within the pinned or regular group. Switch out of Custom for Android long-press selection. Older notes without an edit timestamp use their creation date.
+- With Markdown enabled, Enter continues numbered lists and checkboxes. Press Enter on an empty item to finish. Drag a checklist row by its handle in Mac preview or hold and drag in Android preview. Indented children travel with their parent.
+- Paste a clipboard image into the Mac Markdown editor with **⌘V**. As with imported images, the attachment stays on that Mac.
 
 ## Cloud sync and recovery
 

@@ -24,7 +24,6 @@
     <string name="tools">Outils</string>
     <string name="history">Historique</string>
     <string name="widgets">Widgets</string>
-    <string name="description_cloud">NextCloud • Local • Chiffrement</string>
     <string name="description_widgets">Widgets • Markdown</string>
     <string name="description_history">Historique • Revenir</string>
     <string name="description_tools">Créé • Supprimer tout</string>
@@ -42,7 +41,6 @@
     <string name="language">Langue</string>
     <string name="description_language">Police • Langue</string>
     <string name="cloud">Cloud</string>
-    <string name="description_markdown">Assistance • Images</string>
     <string name="about">À propos</string>
     <string name="version">Version</string>
     <string name="minimalistic_mode">Mode minimaliste</string>

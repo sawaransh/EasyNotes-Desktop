@@ -38,11 +38,9 @@
     <string name="history">Histórico</string>
     <string name="description_color_styles">Temas • Tamanho • Fonte</string>
     <string name="description_language">Fonte • Idioma</string>
-    <string name="description_cloud">NextCloud • Encriptação • Local</string>
     <string name="description_widgets">Widgets • Markdown</string>
     <string name="description_history">Histórico • Reverter</string>
     <string name="description_tools">Criadas • Apagar todas</string>
-    <string name="description_markdown">Suporte • Imagens</string>
     <string name="select_font">Fonte</string>
     <string name="radius">Rácio</string>
     <string name="select_radius">Selecionar Rácio</string>

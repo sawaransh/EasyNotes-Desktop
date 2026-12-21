@@ -100,7 +100,7 @@ fun MainSettings(settingsViewModel: SettingsViewModel, navController: NavControl
                         SettingSection(
                             title = stringResource(id = R.string.Behavior),
                             features = listOf(
-                                stringResource(id = R.string.description_markdown)
+                                stringResource(R.string.markdown), stringResource(R.string.gallery_sync)
                             ),
                             icon = Icons.Rounded.TextFields,
                             onClick = { navController.navigate(NavRoutes.Markdown.route) }
@@ -128,7 +128,7 @@ fun MainSettings(settingsViewModel: SettingsViewModel, navController: NavControl
                         SettingSection(
                             title = stringResource(id = R.string.backup),
                             features = listOf(
-                                stringResource(R.string.description_cloud)
+                                stringResource(R.string.restore), stringResource(R.string.encrypt_databse)
                             ),
                             icon = Icons.Rounded.Cloud,
                             onClick = { navController.navigate(NavRoutes.Cloud.route) }

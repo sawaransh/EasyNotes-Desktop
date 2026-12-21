@@ -28,11 +28,9 @@
     <string name="grid_view">Grid na view</string>
     <string name="column_view">Column na view</string>
     <string name="description_language">Font • Wika</string>
-    <string name="description_cloud">NextCloud • Lokal • Pag-encrypt</string>
     <string name="description_widgets">Mga Widget • Markdown</string>
     <string name="description_history">History • I-revert</string>
     <string name="description_tools">Ginawa • Burahin Lahat</string>
-    <string name="description_markdown">Suporta • Mga Larawan</string>
     <string name="select_all">Piliin lahat</string>
     <string name="information">Impormasyon</string>
     <string name="delete">Burahin</string>

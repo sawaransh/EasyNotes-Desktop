@@ -44,10 +44,8 @@
     <string name="cloud">Nube</string>
     <string name="description_history">Historial • Revertir</string>
     <string name="description_language">Fuente • Idioma</string>
-    <string name="description_cloud">NextCloud • Local • Encriptación</string>
     <string name="description_widgets">Widgets • Markdown</string>
     <string name="description_tools">Creado • Eliminar Todo</string>
-    <string name="description_markdown">Soporte • Imágenes</string>
     <string name="select_font">Fuente</string>
     <string name="extreme_amoled_mode">Colores Amoled Extremos</string>
     <string name="unstable_feature">Inestable</string>

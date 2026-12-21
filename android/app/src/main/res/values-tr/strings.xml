@@ -40,11 +40,9 @@
     <string name="description_color_styles">Temalar • Boyut • Yazı Tipi</string>
     <string name="cloud">Bulut</string>
     <string name="description_language">Yazı Tipi • Dil</string>
-    <string name="description_cloud">NextCloud • Yerel • Şifreleme</string>
     <string name="description_widgets">Widget\'lar • Markdown</string>
     <string name="description_history">Geçmiş • Geri Al</string>
     <string name="description_tools">Oluşturuldu • Hepsini Sil</string>
-    <string name="description_markdown">Destek • Görseller</string>
     <string name="select_font">Yazı Tipi</string>
     <string name="radius">Yarıçap</string>
     <string name="select_radius">Yarıçap Seç</string>

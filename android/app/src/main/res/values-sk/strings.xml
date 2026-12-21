@@ -45,11 +45,9 @@
     <string name="system_theme">Systémová téma</string>
     <string name="color_styles"><![CDATA[Colors & Styles]]></string>
     <string name="language">Jazyk</string>
-    <string name="description_cloud">NextCloud • Lokálne • Šifrovanie</string>
     <string name="description_widgets">Widgety • Markdown</string>
     <string name="description_history">História • Vrátiť</string>
     <string name="description_tools">Vytvorené • Odstrániť všetky</string>
-    <string name="description_markdown">Podpora • Obrázky</string>
     <string name="privacy">Súkromie</string>
     <string name="screen_protection">Ochrana obrazovky</string>
     <string name="images_supprot">Podpora obrázkov</string>

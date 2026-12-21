@@ -30,11 +30,9 @@
     <string name="description_color_styles">Tema • Ukuran • Font</string>
     <string name="cloud">Penyimpanan Cloud</string>
     <string name="description_language">Font • Bahasa</string>
-    <string name="description_cloud">NextCloud • Lokal • Enkripsi</string>
     <string name="description_widgets">Widget • Markdown</string>
     <string name="description_history">Riwayat • Kembalikan</string>
     <string name="description_tools">Dibuat • Hapus Semua</string>
-    <string name="description_markdown">Dukungan • Gambar</string>
     <string name="select_font">Font</string>
     <string name="minimalistic_mode">Mode Minimalis</string>
     <string name="extreme_amoled_mode">Warna Amoled Ekstrem</string>

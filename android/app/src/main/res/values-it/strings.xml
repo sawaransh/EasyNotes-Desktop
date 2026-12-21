@@ -40,9 +40,7 @@
     <string name="description_tools">Creato • Elimina tutto</string>
     <string name="description_history">Cronologia • Ripristina</string>
     <string name="description_widgets">Widget • Markdown</string>
-    <string name="description_markdown">Supporto • Immagini</string>
     <string name="description_language">Caratteri • Lingua</string>
-    <string name="description_cloud">NextCloud • locale • Crittografia</string>
     <string name="select_font">Font</string>
     <string name="radius">Raggio</string>
     <string name="select_radius">Seleziona il raggio</string>

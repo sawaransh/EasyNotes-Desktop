@@ -41,11 +41,9 @@
     <string name="description_color_styles">Tema • Mida • Font</string>
     <string name="cloud">Núvol</string>
     <string name="description_language">Font • Idioma</string>
-    <string name="description_cloud">NextCloud • Local • Encriptació</string>
     <string name="description_widgets">Ginys • Markdown</string>
     <string name="description_history">Historial • Revertir</string>
     <string name="description_tools">Creat • Esborrar Tot</string>
-    <string name="description_markdown">Suport • Imatges</string>
     <string name="select_font">Font</string>
     <string name="radius">Radi</string>
     <string name="select_radius">Selecciona el Radi</string>

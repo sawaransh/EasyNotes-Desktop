@@ -26,11 +26,9 @@
     <string name="cloud">Đám mây</string>
     <string name="description_language">Phông chữ • Ngôn ngữ</string>
     <string name="description_color_styles">Chủ đề • Kích cỡ • Phông chữ</string>
-    <string name="description_cloud">NextCloud • Cục bộ • Mã hóa</string>
     <string name="description_widgets">Tiện ích • Markdown</string>
     <string name="description_history">Lịch sử • Hoàn nguyên</string>
     <string name="description_tools">Đã tạo • Xóa tất cả</string>
-    <string name="description_markdown">Hỗ trợ • Hình ảnh</string>
     <string name="select_font">Phông chữ</string>
     <string name="radius">Bán kính</string>
     <string name="select_radius">Chọn bán kính</string>

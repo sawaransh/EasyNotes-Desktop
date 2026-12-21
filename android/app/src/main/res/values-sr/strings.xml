@@ -34,10 +34,8 @@
     <string name="description_color_styles">Teme • Veličina • Font</string>
     <string name="cloud">Oblak</string>
     <string name="description_language">Font • Jezik</string>
-    <string name="description_cloud">NektCloud • Lokalno • Šifrovanje</string>
     <string name="description_history">Istorija • Vrati</string>
     <string name="description_tools">Kreirano • Izbriši sve</string>
-    <string name="description_markdown">Podrška • Slike</string>
     <string name="radius">Radijus</string>
     <string name="select_radius">Izaberi Radijus</string>
     <string name="minimalistic_mode">Minimalistički Režim</string>

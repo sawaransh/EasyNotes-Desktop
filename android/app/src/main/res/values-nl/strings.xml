@@ -30,10 +30,8 @@
     <string name="widgets">Widgets</string>
     <string name="description_color_styles">Thema\'s • Grootte • Lettertype</string>
     <string name="description_language">Lettertype • Taal</string>
-    <string name="description_cloud">NextCloud • Lokaal • Versleutelen</string>
     <string name="description_history">Geschiedenis • Terugkeren</string>
     <string name="description_tools">Aangemaakt • Alles Verwijderen</string>
-    <string name="description_markdown">Ondersteuning • Afbeeldingen</string>
     <string name="select_font">Lettertype</string>
     <string name="select_radius">Selecteer Radius</string>
     <string name="minimalistic_mode">Minimalistische modus</string>

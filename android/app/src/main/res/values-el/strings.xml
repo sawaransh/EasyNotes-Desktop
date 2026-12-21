@@ -91,10 +91,8 @@
     <string name="select_radius">Επιλογή Ακτίνας</string>
     <string name="screen_protection">Προστασία Οθόνης</string>
     <string name="display">Εμφάνιση</string>
-    <string name="description_cloud">NextCloud • Τοπικά • Κρυπτογραφημένα</string>
     <string name="description_widgets">Γραφικά Στοιχεία • Markdown</string>
     <string name="description_history">Ιστορικό • Επαναφορά</string>
-    <string name="description_markdown">Υποστήριξη • Εικόνες</string>
     <string name="extreme_amoled_mode">Ακραία Χρώματα Amoled</string>
     <string name="images_supprot">Υποστήριξη εικόνων</string>
     <string name="unstable_feature">Ασταθής</string>
