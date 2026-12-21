@@ -10,3 +10,20 @@ function listEdit(text, cursor) {
   return { start: cursor, insert: '\n' + m[1] + marker + (m[5] || ' ') }
 }
 if (typeof module !== 'undefined') module.exports = { listEdit }
+
+// A task owns the following indented lines, including nested tasks.
+function moveTask(text, from, to) {
+  const lines = text.split('\n')
+  const marker = /^([ \t]*)(?:[-+*]\s+)?\[[ xX]\](?:\s|$)/
+  const indent = lines[from]?.match(marker)?.[1]
+  if (from === to || indent == null || lines[to]?.match(marker)?.[1] !== indent) return text
+  function end(i) {
+    while (++i < lines.length && lines[i].trim() && lines[i].match(/^\s*/)[0].length > indent.length) {}
+    return i
+  }
+  const at = from < to ? end(to) : to
+  const block = lines.splice(from, end(from) - from)
+  lines.splice(from < to ? at - block.length : at, 0, ...block)
+  return lines.join('\n')
+}
+if (typeof module !== 'undefined') module.exports.moveTask = moveTask

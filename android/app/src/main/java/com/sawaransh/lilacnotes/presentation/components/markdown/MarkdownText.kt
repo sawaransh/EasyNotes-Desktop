@@ -133,11 +133,11 @@ fun MarkdownText(
     val markdownBuilder = androidx.compose.runtime.remember(lines) {
         val lineProcessors = listOf(
             HeadingProcessor(),
+            CheckboxProcessor(),
             ListItemProcessor(),
             CodeBlockProcessor(),
             QuoteProcessor(),
             ImageInsertionProcessor(),
-            CheckboxProcessor(),
             LinkProcessor(),
             HorizontalRuleProcessor()
         )
@@ -202,20 +202,27 @@ fun MarkdownContent(
                 }
             }
     } else {
+        val targets = androidx.compose.runtime.remember { com.sawaransh.lilacnotes.presentation.components.DropTargets() }
         SelectionContainer {
             LazyColumn(modifier = modifier) {
                 items(content.size) { index ->
                     Spacer(modifier = Modifier.height(spacing))
-                    RenderMarkdownElement(
-                        radius = radius,
-                        content = content,
-                        index = index,
-                        weight = weight,
-                        fontSize = fontSize,
-                        lines = lines,
-                        isPreview = isPreview,
-                        onContentChange = onContentChange
-                    )
+                    val check = content[index] as? CheckboxItem
+                    val drag = if (check == null) Modifier else targets.row(check.index) { from, to ->
+                        onContentChange(moveTask(lines, from, to))
+                    }
+                    Box(Modifier.fillMaxWidth().then(drag)) {
+                        RenderMarkdownElement(
+                            radius = radius,
+                            content = content,
+                            index = index,
+                            weight = weight,
+                            fontSize = fontSize,
+                            lines = lines,
+                            isPreview = isPreview,
+                            onContentChange = onContentChange
+                        )
+                    }
                 }
             }
         }
@@ -260,11 +267,9 @@ fun RenderMarkdownElement(
                     checked = element.checked,
                     onCheckedChange = if (isPreview) null else { newChecked ->
                         val newMarkdown = lines.toMutableList().apply {
-                            this[element.index] = if (newChecked) {
-                                "[X] ${element.text}"
-                            } else {
-                                "[ ] ${element.text}"
-                            }
+                            this[element.index] = this[element.index].replaceFirst(
+                                Regex("""\[[ xX]\]"""), if (newChecked) "[X]" else "[ ]"
+                            )
                         }
                         onContentChange(newMarkdown.joinToString("\n"))
                     }

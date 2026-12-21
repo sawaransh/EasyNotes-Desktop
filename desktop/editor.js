@@ -268,3 +268,52 @@ body.addEventListener('paste', async event => {
     toast('Unable to paste this image.')
   }
 })
+
+const tasks = $('readBody')
+const taskIndex = row => Number(row.querySelector('input').dataset.line)
+let movingTask
+function reorderTask(from, to) {
+  if (!reading || inTrash || !current || !flush()) return
+  const text = moveTask(current.body, from, to)
+  if (text === current.body) return
+  body.value = text
+  edit()
+  if (flush()) renderNote(tasks, current.body, 'body')
+}
+tasks.addEventListener('dragstart', e => {
+  if (!e.target.closest('.grip')) return
+  movingTask = e.target.closest('.task')
+  e.dataTransfer.setData('text/plain', String(taskIndex(movingTask)))
+  e.dataTransfer.effectAllowed = 'move'
+})
+tasks.addEventListener('dragover', e => {
+  const target = e.target.closest('.task')
+  if (!movingTask || !target) return
+  e.preventDefault()
+  tasks.querySelector('.drop')?.classList.remove('drop')
+  target.classList.add('drop')
+})
+tasks.addEventListener('dragend', () => {
+  movingTask = null
+  tasks.querySelector('.drop')?.classList.remove('drop')
+})
+tasks.addEventListener('drop', e => {
+  if (!movingTask) return
+  e.preventDefault()
+  const target = e.target.closest('.task')
+  const source = movingTask
+  movingTask = null
+  tasks.querySelector('.drop')?.classList.remove('drop')
+  if (target) reorderTask(taskIndex(source), taskIndex(target))
+})
+tasks.addEventListener('keydown', e => {
+  if (!e.altKey || !e.target.closest('.grip') || !['ArrowUp','ArrowDown'].includes(e.key)) return
+  e.preventDefault()
+  const rows = [...tasks.querySelectorAll('.task')]
+  const i = rows.indexOf(e.target.closest('.task'))
+  const j = i + (e.key === 'ArrowUp' ? -1 : 1)
+  if (rows[j]) {
+    reorderTask(taskIndex(rows[i]), taskIndex(rows[j]))
+    tasks.querySelectorAll('.grip')[j]?.focus()
+  }
+})

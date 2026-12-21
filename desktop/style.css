@@ -916,3 +916,6 @@ dialog input {
   #filters button {padding-inline:14px;font-size:13px;gap:6px}
   .card {padding:15px}
 }
+.task .grip {cursor:grab;color:var(--sub);flex:0 0 28px;height:30px;padding:0}
+.grip i {pointer-events:none;font-size:19px}
+.task.drop,.card.drop {outline:2px solid var(--primary);outline-offset:2px}

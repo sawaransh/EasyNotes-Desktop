@@ -30,16 +30,32 @@ class CodeBlockProcessor : MarkdownLineProcessor {
     }
 }
 
-class CheckboxProcessor : MarkdownLineProcessor {
-    override fun canProcessLine(line: String): Boolean = line.matches(Regex("^\\[[ xX]]( .*)?"))
+private val task = Regex("""^([ \t]*)(?:[-+*][ \t]+)?\[([ xX])\](?:[ \t](.*))?$""")
 
-    override fun processLine(line: String, builder: MarkdownBuilder) {
-        val checked = line.contains(Regex("^\\[[Xx]]"))
-        val text = line.replace(Regex("^\\[[ xX]] ?"), "").trim()
-        builder.add(CheckboxItem(text, checked, builder.lineIndex))
+internal fun moveTask(lines: List<String>, from: Int, to: Int): String {
+    val result = lines.toMutableList()
+    val indent = task.matchEntire(lines[from])?.groupValues?.get(1)
+    if (indent != null && indent == task.matchEntire(lines[to])?.groupValues?.get(1)) {
+        fun end(start: Int): Int {
+            var i = start + 1
+            while (i < lines.size && lines[i].isNotBlank() &&
+                lines[i].takeWhile { it.isWhitespace() }.length > indent.length) i++
+            return i
+        }
+        val block = lines.subList(from, end(from))
+        result.subList(from, end(from)).clear()
+        result.addAll(if (from < to) end(to) - block.size else to, block)
     }
+    return result.joinToString("\n")
 }
 
+class CheckboxProcessor : MarkdownLineProcessor {
+    override fun canProcessLine(line: String) = task.matches(line)
+    override fun processLine(line: String, builder: MarkdownBuilder) {
+        val parts = task.matchEntire(line)!!.groupValues
+        builder.add(CheckboxItem(parts[3], parts[2] != " ", builder.lineIndex))
+    }
+}
 
 class HeadingProcessor : MarkdownLineProcessor {
     override fun canProcessLine(line: String): Boolean = line.startsWith("#")

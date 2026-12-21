@@ -25,12 +25,14 @@ function renderNote(element, value, field, compact = false) {
       html.push('<pre><code>' + escapeText(code.join('\n')) + '</code></pre>')
       continue
     }
-    const task = line.match(/^(?:- )?\[([ xX])\](?: (.*))?$/)
+    const task = line.match(/^\s*(?:[-+*]\s+)?\[([ xX])\](?:\s(.*))?$/)
     const heading = line.match(/^(#{1,6})\s*(.*)/)
     const photo = line.trim().match(/^!\((.*)\)$/)
     if (task) {
       html.push(
-        '<div class="task"><input type="checkbox" aria-label="Toggle task" data-line="' +
+        '<div class="task" style="margin-inline-start:' + Math.min(80,line.search(/\S/)*8) + 'px">' +
+          (!compact && field === 'body' && !inTrash ? '<button class="grip" draggable="true" title="Drag to reorder · Option + ↑ / ↓" aria-label="Move task"><i>drag_indicator</i></button>' : '') +
+          '<input type="checkbox" aria-label="Toggle task" data-line="' +
           n +
           '" ' +
           (task[1] !== ' ' ? 'checked' : '') +
