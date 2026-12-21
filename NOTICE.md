@@ -4,4 +4,4 @@ Lilac Notes includes Android code derived from [Easy Notes by kin69 and contribu
 
 Modified by Sawaransh, December 2026. Changes include the Lilac interface, Android pairing and background sync, the desktop app, an encrypted relay, self-hosting and performance improvements. This is an independent project.
 
-The flower mark and color scheme come from Lilac Files, © 2026 Sawaransh, under its [MIT license](docs/LilacFiles-LICENSE.txt). The desktop app also uses Roboto and Material Icons. Third-party package licenses accompany their dependencies.
+The flower mark and color scheme come from Lilac Files, © 2026 Sawaransh, under its [MIT license](LilacFiles-LICENSE.txt). The desktop app also uses Roboto and Material Icons. Third-party package licenses accompany their dependencies.
