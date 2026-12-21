@@ -17,6 +17,18 @@ Write on your phone and pick up on your Mac. Use the pinned and checklist views,
   <img src="docs/android-settings.png" width="30%" alt="Lilac Notes settings">
 </p>
 
+## Downloads and updates
+
+[Mac · Apple silicon](https://github.com/sawaransh/LilacNotes/releases/latest/download/LilacNotes-macOS-arm64.zip) · [Android · new installation](https://github.com/sawaransh/LilacNotes/releases/latest/download/LilacNotes.apk) · [Android · original companion upgrade](https://github.com/sawaransh/LilacNotes/releases/latest/download/LilacNotes-Update.apk)
+
+Install 1.1.0 manually once. Unzip on macOS and place the app in a writable Applications folder. This build is locally signed and has no Apple notarization. On Android use the same package you originally installed. Do not uninstall to upgrade. Back up first.
+
+From 1.1.0, open **Settings → Updates** on Mac or **Settings → About → Check for updates** on Android. Both apps check stable GitHub releases at launch up to once a day. Automatic downloads are optional. Confirm installation in Android’s installer, or choose **Install and restart** on Mac.
+
+### Preparing later versions
+
+Increase the package version, Android version name and Android version code. Use matching stable GitHub tags such as `v1.1.0`. Build both APKs with their original IDs and signing key. Keep the filenames above. Archive the signed Mac app using `ditto -c -k --keepParent "dist/Lilac Notes-darwin-arm64/Lilac Notes.app" dist/LilacNotes-macOS-arm64.zip`. Run `node scripts/sign-update.cjs` and include the resulting ZIP signature alongside the ZIP. Keep the private signing key in `.private/update.pem` backed up outside Git. The desktop updater pins its public key. Upload all assets before publishing the release.
+
 ## Get started
 
 1. Build the Android and desktop apps using the instructions below. The local APK uses the Android debug signing key and the Apple silicon build is locally signed. Keep the signing key for future upgrades. [Releases](https://github.com/sawaransh/LilacNotes/releases) lists published builds when available.

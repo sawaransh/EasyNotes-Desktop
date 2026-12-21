@@ -1,4 +1,5 @@
 package com.sawaransh.lilacnotes.presentation
+import com.sawaransh.lilacnotes.UpdateDialog
 
 import android.os.Bundle
 import android.provider.MediaStore
@@ -56,6 +57,7 @@ class MainActivity : AppCompatActivity() {
                 ) {
                     navController = rememberNavController()
                     AppNavHost(settingsViewModel!!, navController, noteId, settingsViewModel!!.defaultRoute!!)
+                    UpdateDialog()
                 }
             }
         }

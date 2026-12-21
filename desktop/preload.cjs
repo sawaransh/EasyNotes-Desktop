@@ -1,6 +1,7 @@
 const { contextBridge, ipcRenderer } = require('electron')
 contextBridge.exposeInMainWorld('notesAPI', {
   mac: process.platform === 'darwin',
+  updates: (manual,automatic) => ipcRenderer.invoke('updates',manual,automatic),
   list: () => ipcRenderer.sendSync('library', 'list'),
   add: () => ipcRenderer.sendSync('library', 'add'),
   save: (note) => ipcRenderer.sendSync('library', 'save', note),

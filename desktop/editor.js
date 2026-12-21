@@ -166,6 +166,7 @@ document.addEventListener('keydown', (e) => {
   }
 })
 api.command((id) => {
+  if (id === 'downloading') return toast('Downloading and verifying update…')
   if (id === 'received' || id === 'synced') {
     status()
     if (id === 'synced' || !flush()) return

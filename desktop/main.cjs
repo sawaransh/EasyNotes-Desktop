@@ -49,6 +49,7 @@ async function launch() {
   const send = (command) => {
     if (!win.isDestroyed()) win.webContents.send('command', command)
   }
+  require('./updates.cjs').register({app,dialog,ipcMain},win)
   const host = new Host(library, (n) => send(n ? 'received' : 'synced'))
   const cloud = new Cloud(library, (changed) => send(changed ? 'received' : 'synced'))
   const setupPaths = [

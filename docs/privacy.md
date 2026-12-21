@@ -7,3 +7,5 @@ Sync is optional. Pairing merges regular notes, pins and deletions. Cloud sync e
 Disconnecting a device leaves its local copies intact. The owner can delete the hosted snapshot from Device sync. That does not remove offline copies or independent backups. Keep your own backup because sync propagates deletions. The app does not provide key recovery.
 
 Report issues on [GitHub](https://github.com/sawaransh/LilacNotes/issues). Keep notes, pairing codes and credentials out of public reports.
+
+When enabled, the app checks GitHub for stable versions at launch up to once a day. Manual checks and downloads also contact GitHub. GitHub receives network metadata such as your IP address. Update requests contain no notes or pairing codes. Automatic downloads are off by default.

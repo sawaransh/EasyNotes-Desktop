@@ -95,7 +95,7 @@ function information() {
   link.onclick = () => api.link('https://github.com/sawaransh/LilacNotes')
   el.append(
     img,
-    make('p', '', 'Lilac Notes 1.0.0'),
+    make('p', '', 'Lilac Notes 1.1.0'),
     make(
       'p',
       '',
@@ -116,6 +116,7 @@ function settingsPage(page = 'settings', keep = false) {
   $('return').onclick = () => (page === 'settings' ? home() : settingsPage())
   const headings = {
     settings: 'Settings',
+    updates: 'Updates',
     colors: 'Colors & Styles',
     behavior: 'Behavior',
     tools: 'Tools',
@@ -178,7 +179,12 @@ function settingsPage(page = 'settings', keep = false) {
       ['privacy_tip', 'Privacy', 'Screen protection', () => settingsPage('privacy')],
       ['work', 'Tools', 'Notes • Trash', () => settingsPage('tools')],
     )
+    group(['system_update_alt', 'Updates', 'Check for a new version', () => settingsPage('updates')])
     group(['info', 'About', 'Version • Developers • License', information])
+  } else if (page === 'updates') {
+    group(['refresh','Check for updates','Installed version 1.1.0',()=>checkUpdates(true)],
+      ['schedule','Check daily on launch','Check GitHub for stable releases','updateChecks'],
+      ['download','Download updates automatically','Ask before installing','autoDownload'])
   } else if (page === 'colors') {
     group(['filter_none', 'Minimalistic Mode', 'Use a compact editor toolbar', 'minimal'])
     group(
@@ -434,3 +440,13 @@ $('disable').onclick = () => {
 appearance()
 home()
 status()
+
+async function checkUpdates(manual) {
+  if (manual) toast('Checking GitHub…')
+  localStorage.setItem('lastUpdateCheck',String(Date.now()))
+  const result = await api.updates(manual,!!prefs.autoDownload)
+  if (manual && result) toast(result)
+}
+if (prefs.updateChecks === undefined) prefs.updateChecks = true
+if (prefs.updateChecks && Date.now()-Number(localStorage.getItem('lastUpdateCheck'))>86400000)
+  checkUpdates(false)

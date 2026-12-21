@@ -41,6 +41,7 @@ fun AboutScreen(navController: NavController, settingsViewModel: SettingsViewMod
         onBackNavClicked = { navController.navigateUp() }
     ) {
         LazyColumn {
+            item { com.sawaransh.lilacnotes.UpdateSettings() }
             item {
                 SettingsBox(
                     settingsViewModel = settingsViewModel,
