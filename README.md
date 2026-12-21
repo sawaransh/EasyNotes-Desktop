@@ -21,7 +21,7 @@ Write on your phone and pick up on your Mac. Use the pinned and checklist views,
 
 [Mac · Apple silicon](https://github.com/sawaransh/LilacNotes/releases/latest/download/LilacNotes-macOS-arm64.zip) · [Android · new installation](https://github.com/sawaransh/LilacNotes/releases/latest/download/LilacNotes.apk) · [Android · original companion upgrade](https://github.com/sawaransh/LilacNotes/releases/latest/download/LilacNotes-Update.apk)
 
-Install 1.1.0 manually once. Unzip on macOS and place the app in a writable Applications folder. This build is locally signed and has no Apple notarization. On Android use the same package you originally installed. Do not uninstall to upgrade. Back up first.
+For versions before 1.1.0, install the latest release manually once. Unzip on macOS and place the app in a writable Applications folder. This build is locally signed and has no Apple notarization. On Android use the same package you originally installed. Do not uninstall to upgrade. Back up first.
 
 From 1.1.0, open **Settings → Updates** on Mac or **Settings → About → Check for updates** on Android. Both apps check stable GitHub releases at launch up to once a day. Automatic downloads are optional. Confirm installation in Android’s installer, or choose **Install and restart** on Mac.
 

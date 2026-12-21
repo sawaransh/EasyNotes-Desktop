@@ -1,6 +1,6 @@
 {
   "name": "lilac-notes",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Offline Markdown notebook and encrypted sync companion for Lilac Notes on Android",
   "main": "desktop/main.cjs",
   "scripts": {
