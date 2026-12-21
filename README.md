@@ -6,10 +6,19 @@ An offline Markdown notebook for desktop and a companion Android fork of [Kin69/
 
 [Light mode](docs/notes-light.png) · [Editor](docs/editor.png) · [Settings](docs/settings.png)
 
+## Downloads
+
+Prebuilt test builds are available on the [GitHub Releases](https://github.com/sawaransh/EasyNotes-Desktop/releases) page:
+
+- **EasyNotes-Sync.apk** — Android companion (Android 8+)
+- **EasyNotes-darwin-arm64.zip** — macOS desktop app (Apple silicon). Unzip and open `EasyNotes.app`.
+
+> The macOS app is locally signed and **not notarized**. The Android APK is signed with a local debug key.
+
 ## Use the local builds
 
-1. On Apple silicon, open **dist/EasyNotes-darwin-arm64/EasyNotes.app**. The app is locally signed and is not notarized for distribution.
-2. Transfer **dist/EasyNotes-Sync.apk** to Android 8 or later and open it to install **Easy Notes Sync**. It uses a separate application ID and can coexist with the official app. The APK is a personal build signed with the local Android debug key. Keep that key if you plan to install updates over this build.
+1. On Apple silicon, open **dist/EasyNotes-darwin-arm64/EasyNotes.app** (or download the zip from Releases). The app is locally signed and is not notarized for distribution.
+2. Transfer **dist/EasyNotes-Sync.apk** (or download it from Releases) to Android 8 or later and open it to install **Easy Notes Sync**. It uses a separate application ID and can coexist with the official app. The APK is a personal build signed with the local Android debug key. Keep that key if you plan to install updates over this build.
 3. To migrate an existing library, first back up the original app. In the original app, use **Settings → Backup**. In a fresh copy of Easy Notes Sync, open **Settings → Backup → Restore** and choose that file. Match the backup encryption setting and password. Restore replaces the receiving app's local library. Check your notes before continuing and retain your original backup.
 4. On the original Mac, choose **Settings → Device sync → Enable cloud sync**. This uploads the regular notes as one encrypted library. Switching from local Wi-Fi turns off the local listener. Finish a local sync first if possible.
 5. Update the companion APK in place and open **Settings → Desktop sync → Scan QR code** on Android. Scan the new cloud code and tap **Pair and sync** once on each device. If you already use the companion, skip the restore step above. Cloud mode preserves note identities from the same Wi-Fi host.
