@@ -1,0 +1,132 @@
+# Lilac Notes user guide
+
+[Downloads](../README.md#downloads) · [Screenshots](screenshots/README.md) · [Support](../SUPPORT.md) · [Release notes](../CHANGELOG.md)
+
+[Writing](#writing-and-checklists) · [Organizing](#organizing-notes) · [Sync](#sync-across-devices) · [Backups](#backups-and-restore) · [Updates](#updates) · [Build](#building-and-testing)
+
+## Writing and checklists
+
+Choose **New note**, give it a name and start typing in the description. Use the checkmark or Back to return to your library. Open an existing note and use the pencil to edit or the eye to preview. On Mac, a horizontal trackpad swipe also switches modes.
+
+With Markdown enabled in **Settings → Behavior**, focus the description to show formatting tools. Use the arrows to see more tools. Try typing the following lines.
+
+```md
+## Weekend
+- [x] Pick up coffee
+- [ ] Pack camera
+
+1. Charge batteries
+2. Clear memory card
+```
+
+- Press Enter to continue a numbered list or start a fresh unchecked task. Press Enter on an empty item to end the list.
+- Tick a checkbox in preview. To rearrange tasks, drag a handle on Mac or hold and drag a row on Android. Checked states and indented child lines move with the parent.
+- On Mac, paste an image with **⌘V** or use **Insert Image**. The attachment stays in the local profile. Another device can receive its reference without the image file.
+
+## Organizing notes
+
+Use **All notes**, **Pinned** or **Lists** to narrow the library, then search by title or text. Switch between grid and list in **Colors & Styles** or use the Mac toolbar.
+
+| Order | What happens |
+| --- | --- |
+| Created | Orders notes by creation time. Change the direction in Colors & Styles. |
+| Modified | Shows recent changes first. Older notes without an edit timestamp use their creation date. |
+| Title | Sorts alphabetically. |
+| Custom | Drag within the pinned or regular group. On Android, hold before dragging. |
+
+The sorting mode stays on each device. Manual positions sync with paired devices running v1.2.0 or later. Switch back to Custom to see your arrangement.
+
+On Mac, right-click or ⌘-click a card to select it. Click more cards to pin or delete a group. Press Escape to leave selection mode. On Android, switch out of Custom before holding a card to select it.
+
+## Sync across devices
+
+New installations start with local storage. Pick one library to restore from a backup before pairing. Restoring the same backup independently on several devices can create duplicates.
+
+1. For different networks, follow the [private relay guide](self-host.md). Open **Settings → Device sync → Set up your own relay** on Mac and choose **Create private library**. For a single network, use [local Wi-Fi](#local-wi-fi-only).
+2. On Android, open **Settings → Desktop sync → Scan QR code**. Check the server name and choose **Pair and sync**. Additional Macs can join the relay with **Join an existing library**.
+3. Write a test note and leave the editor. Refresh on the source device, then pull down on the Android library or press **⌘R** on Mac. An offline device catches up when it reconnects.
+
+Regular note text, pins, manual order and deletions sync. Vault entries, attachments and appearance settings stay on each device. Moving a previously shared note to the Android vault can leave the earlier copy in Mac Trash.
+
+The running Mac app checks at startup, on focus, after edits and every 15 seconds. Android checks when you return to the list and every 15 seconds while it is visible. Editing pauses Android sync. Android may defer background work until connectivity or battery conditions improve.
+
+## Backups and restore
+
+- **Android** — Open **Settings → Backup**. Choose whether to encrypt the backup, then save it somewhere you can access independently. Restoring replaces the receiving library.
+- **Mac** — Open **Settings → Backup** to export regular notes as a ZIP of Markdown files. Extract the ZIP before importing those files. The importer also accepts text, Markdown and unpassworded Android v4/v5 backup ZIPs up to 32 MiB.
+- **Full Mac profile** — Quit Lilac Notes before copying `~/Library/Application Support/Lilac Notes/`. The folder includes the database, attachments and pairing secrets. Keep the copy private. Regular notes and credentials have no extra app-level encryption on disk.
+
+Recover recently deleted Mac notes in **Settings → Tools → Trash**. Keep independent backups because deletions propagate to paired devices.
+
+## Updates
+
+On Mac, open **Settings → Updates**. On Android, open **Settings → About → Check for updates**. Versions before 1.1.0 need a [manual upgrade](../README.md#downloads) first.
+
+Both apps check GitHub for stable releases at launch up to once a day. Automatic downloads are optional. Confirm installation in Android’s installer or choose **Install and restart** on Mac. Keep the same Android variant and signing key. The Mac app needs a writable parent folder.
+
+## Relay storage and recovery
+
+The apps use a random 256-bit AES-GCM key and fresh 12-byte nonces. The pairing code contains both the key and a separate access token. Anyone with the code can read and change the library. Keep it private and keep an offline backup. A lost key cannot be recovered from the relay. Metadata such as transfer sizes and times remains visible to the host.
+
+For the Node.js relay, the server stores encrypted libraries in SQLite. The optional Worker in `relay/worker.mjs` stores ciphertext in a Cloudflare R2 binding called `BUCKET`. Conditional writes prevent overwrites when two devices upload simultaneously. Conflicting edits create a separate note and stale deletes preserve newer edits. The full serialized library including deletion markers must fit within 12 MiB. Only changed snapshots need to transfer their contents. Changes may use mobile data.
+
+No relay is selected by default. New libraries use an explicit server address and setup code. Existing devices retain their saved pairing. Before switching, sync and back up each device. Keep the original owner credential until you revoke the old library. On the owner Mac, **Delete cloud copy & revoke access** removes the hosted snapshot. Use it after synchronizing all devices. Other devices retain their local notes. Disconnecting a phone forgets that pairing only. To replace a leaked pairing code, revoke the old library, create a new one and pair devices again.
+
+A fresh installation can join an existing library with its pairing code or [host its own private relay](self-host.md). The desktop setup screen accepts a custom HTTPS server. The QR code tells Android and additional desktops which server to use. Both clients work without a rebuild. Only pair devices you trust using your own code.
+
+## Local Wi-Fi only
+
+For offline use on a trusted network, choose **Device sync → Local Wi-Fi sync** with cloud mode disconnected. Keep the Mac open for this mode.
+
+The desktop listens on the selected private IPv4 address on TCP 47321 only after opt-in. Android verifies the SHA-256 fingerprint of the desktop TLS certificate from the QR code. The code includes a shared bearer token with full library access. Treat it like a password. **Stop Wi-Fi sync** invalidates the token for every client. Disconnecting on Android only forgets that phone's credentials. Existing copies remain on the devices.
+
+If a connection fails, make sure Wi-Fi allows devices to reach one another, the desktop firewall allows Lilac Notes, and both devices have the correct date and time. After an IP change, select the new address, enable sync and scan again. Use a trusted LAN only. Do not forward the port to the internet.
+
+## Building and testing
+
+The local builds in `dist/` and all private data are excluded from Git. The repository contains the full source. Tested with Node 26, JDK 17, Android SDK 36 and Apple silicon macOS.
+
+```sh
+npm ci
+npx install-electron
+npm test
+npm start
+npm run package
+```
+
+Set `JAVA_HOME` to JDK 17 and `ANDROID_HOME` to the SDK directory. Build the Android project with its Gradle wrapper.
+
+```sh
+cd android
+./gradlew :app:assembleFdroidRelease
+cd ..
+mkdir -p dist
+cp android/app/build/outputs/apk/fdroid/release/app-fdroid-release.apk dist/LilacNotes.apk
+```
+
+For an in-place update of a personal Android installation with a different application ID, use the original signing key and add `-PinstallId=your.previous.package` to the release build. Keep this identifier for future updates. A fresh installation uses `com.sawaransh.lilacnotes`.
+
+For optional live tests, put your relay URL in `.private/endpoint` and the setup code in `.private/owner`. Keep both files out of Git. Run `LILAC_LIVE=1 npm test` to exercise the hosted endpoint with disposable data and revoke the test library.
+
+For the integration test, start a disposable Android emulator, make sure `adb` is on PATH and substitute its serial below. This installs debug and test APKs on the emulator. Two in-memory Room databases exercise the real host over HTTPS.
+
+```sh
+(cd android && ./gradlew :app:assembleFdroidDebug :app:assembleFdroidDebugAndroidTest)
+node tests/emulator.cjs emulator-5586
+# From the provisioned Mac, run the same round trip on a disposable hosted library
+LILAC_LIVE=1 node tests/emulator.cjs emulator-5586
+```
+
+For the desktop interaction suite, install Playwright in your development environment and run `node tests/desktop.cjs` on macOS after packaging. This uses a disposable profile and sample notes. Set `LILAC_LIVE=1` on the provisioned Mac to exercise the desktop refresh controls against a temporary library.
+
+### Sync implementation
+
+In Wi-Fi mode the host stores UUIDs and monotonic revisions in SQLite. Android stores a mapping to local Room IDs alongside the original schema. Each sync sends changed records with their base revisions and idempotent operation IDs, then downloads the full snapshot. The local host applies each batch in a transaction. Content conflicts create a separate copy. A stale delete preserves the newer note. Android rechecks its local snapshot before committing remote changes. An interrupted transfer retries on the next pass. This design targets personal libraries with a 16 MiB upload limit per batch.
+
+### Preparing later versions
+
+Increase the package version, Android version name and Android version code. Use matching stable GitHub tags such as `v1.1.0`. Build both APKs with their original IDs and signing key. Keep the filenames above. Archive the signed Mac app using `ditto -c -k --keepParent "dist/Lilac Notes-darwin-arm64/Lilac Notes.app" dist/LilacNotes-macOS-arm64.zip`. Run `node scripts/sign-update.cjs` and include the resulting ZIP signature alongside the ZIP. Keep the private signing key in `.private/update.pem` backed up outside Git. The desktop updater pins its public key. Upload all assets before publishing the release.
+
+### Updating this guide
+
+The [gallery](screenshots/README.md) uses the PNGs in `docs/`. Set `SCREENSHOTS` to an output directory when running the desktop interaction suite to capture sample views. After replacing the PNGs, regenerate the [tour](showcase/tour.svg) with `node docs/showcase/tour.mjs`.

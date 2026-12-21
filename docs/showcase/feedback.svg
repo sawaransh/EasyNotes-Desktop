@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="146" height="48" viewBox="0 0 146 48">
+  <title>Feedback</title>
+  <style>
+    rect{fill:#d0efdc}g{color:#275744}
+    @media(prefers-color-scheme:dark){rect{fill:#24443d}g{color:#c5edd8}}
+  </style>
+  <rect width="146" height="48" rx="24"/>
+  <g>
+    <path transform="translate(18 13) scale(.92)" d="M6 4h12q3 0 3 3v8q0 3-3 3h-7l-6 4v-4q-2 0-2-3V7Q3 4 6 4ZM8 9h8m-8 4h5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none"/>
+    <text x="88" y="30" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="16" font-weight="600" fill="currentColor">Feedback</text>
+  </g>
+</svg>

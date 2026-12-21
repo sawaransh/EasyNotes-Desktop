@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="130" height="48" viewBox="0 0 130 48">
+  <title>Support</title>
+  <style>
+    rect{fill:#ffdae7}g{color:#883051}
+    @media(prefers-color-scheme:dark){rect{fill:#53283f}g{color:#ffdae7}}
+  </style>
+  <rect width="130" height="48" rx="24"/>
+  <g>
+    <path transform="translate(18 13) scale(.92)" d="M12 21 3 12C-2 5 7 0 12 7 17 0 26 5 21 12Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none"/>
+    <text x="80" y="30" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="16" font-weight="600" fill="currentColor">Support</text>
+  </g>
+</svg>

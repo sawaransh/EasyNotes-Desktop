@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="170" height="48" viewBox="0 0 170 48">
+  <title>Downloads</title>
+  <style>
+    rect{fill:#64438b}g{color:#fff}
+    @media(prefers-color-scheme:dark){rect{fill:#d9bcf7}g{color:#321352}}
+  </style>
+  <rect width="170" height="48" rx="24"/>
+  <g>
+    <path transform="translate(12 13) scale(.92)" d="M12 3v12m-5-5 5 5 5-5M4 15v3q0 3 3 3h10q3 0 3-3v-3" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none"/>
+    <text x="101" y="30" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="16" font-weight="600" fill="currentColor">Downloads</text>
+  </g>
+</svg>

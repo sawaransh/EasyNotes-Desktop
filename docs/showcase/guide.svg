@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="137" height="48" viewBox="0 0 137 48">
+  <title>User guide</title>
+  <style>
+    rect{fill:#e8d9f8}g{color:#4d3073}
+    @media(prefers-color-scheme:dark){rect{fill:#412e58}g{color:#e4ceff}}
+  </style>
+  <rect width="137" height="48" rx="24"/>
+  <g>
+    <path transform="translate(12 13) scale(.92)" d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none"/>
+    <text x="84.5" y="30" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="16" font-weight="600" fill="currentColor">User guide</text>
+  </g>
+</svg>

@@ -26,7 +26,7 @@ This proof of concept is for one person and their trusted devices. Use an always
 
 ## Pair devices
 
-1. Back up your regular notes. On a desktop without an existing cloud connection, open **Settings → Device sync → Use your own server**. Enter `https://sync.example.com/api` and your server setup code, then choose **Create private library**. The desktop generates a random encryption key and access token. The setup code stays separate from the pairing code.
+1. Back up your regular notes. On a desktop without an existing cloud connection, open **Settings → Device sync → Set up your own relay**. Enter `https://sync.example.com/api` and your server setup code, then choose **Create private library**. The desktop generates a random encryption key and access token. The setup code stays separate from the pairing code.
 2. On the companion Android app open **Settings → Desktop sync → Scan QR code**. Verify the server name before tapping **Pair and sync**. Additional desktops can use **Join an existing library**. Never scan a stranger’s code. Pairing merges the contents of both libraries.
 3. Save a test note on the desktop. Refresh there, then pull down on the phone over mobile data. Close the desktop app, edit and save on the phone, and pull down again. Reopen the desktop to see the edit.
 4. Keep an independent backup of your notes and a private copy of the pairing code. Test recovery on an empty profile. Copy the data directory while the server is stopped for a consistent server backup. A server backup alone cannot recover the encryption key.
