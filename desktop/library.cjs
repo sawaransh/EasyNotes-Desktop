@@ -62,7 +62,18 @@ class Library {
   add(note) {
     return this.save({ ...note, deleted:false, id:randomUUID(), rev:0 })
   }
-  save(note) {
+  reorder(rows) {
+    return this.transaction(() => {
+      for (const {id, rev, rank} of rows) {
+        const data = this.db.prepare('SELECT data FROM notes WHERE id=?').get(id)?.data
+        const note = data && JSON.parse(data)
+        if (!note || note.deleted || note.rev !== rev || !Number.isSafeInteger(rank)) throw Error('Stale order')
+        this.save({...note, rank}, true)
+      }
+      return true
+    })
+  }
+  save(note, remote = false) {
     validate(note)
     let {id, rev, title, body, created, pinned, deleted} = note
     const row = this.db.prepare('SELECT data FROM notes WHERE id=?').get(id)
@@ -76,7 +87,9 @@ class Library {
     }
     // Android sends a tombstone without the original content. Retain it for Restore.
     if (deleted && old) ({title, body, pinned, created} = old)
-    const result = { id, rev:rev+1, title, body, created, pinned, deleted, modified:Date.now() }
+    const rank = Number.isSafeInteger(note.rank) ? note.rank : old?.rank || 0
+    const modified = remote && Number.isSafeInteger(note.modified) && note.modified > 0 ? note.modified : Date.now()
+    const result = { id, rev:rev+1, title, body, created, pinned, deleted, rank, modified }
     this.db.prepare('INSERT OR REPLACE INTO notes VALUES (?,?,?)').run(id, result.rev, JSON.stringify(result))
     return result
   }
@@ -85,7 +98,7 @@ class Library {
     return this.transaction(() => {
       for (const note of changes) {
         if (typeof note.op !== 'string' || !/^[a-f0-9-]{36,64}$/.test(note.op)) throw Error('Invalid operation')
-        if (this.db.prepare('INSERT OR IGNORE INTO applied VALUES (?)').run(note.op).changes) this.save(note)
+        if (this.db.prepare('INSERT OR IGNORE INTO applied VALUES (?)').run(note.op).changes) this.save(note, true)
       }
       return this.all().map(n => n.deleted ? {id:n.id, rev:n.rev, deleted:true} : n)
     })

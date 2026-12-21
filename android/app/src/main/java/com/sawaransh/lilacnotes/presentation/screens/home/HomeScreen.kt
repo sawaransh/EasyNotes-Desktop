@@ -114,12 +114,21 @@ fun HomeView (
     var filter by rememberSaveable { mutableStateOf(0) }
     val all = viewModel.getAllNotes()
     val descending = settingsModel.settings.value.sortDescending
-    val ordered = remember(all, descending, filter) {
+    val storage = remember { context.getSharedPreferences("note_sort", 0) }
+    var sort by remember { mutableStateOf(storage.getString("mode", "Created") ?: "Created") }
+    val custom = compareBy<Note> { if (it.rank == 0L) Long.MAX_VALUE else it.rank }
+        .thenByDescending { it.createdAt }.thenBy { it.id }
+    val ordered = remember(all, descending, filter, sort) {
         all.filter { when (filter) {
             1 -> it.pinned
             2 -> checklist.containsMatchIn(it.description)
             else -> true
-        } }.sortedWith(sorter(descending))
+        } }.sortedWith(when (sort) {
+            "Custom" -> custom
+            "Modified" -> compareByDescending<Note> { it.modified.takeIf { time -> time > 0 } ?: it.createdAt }
+            "Title" -> compareBy<Note> { it.name.lowercase() }
+            else -> sorter(descending)
+        })
     }
     val query = viewModel.searchQuery.value
     val visible = remember(ordered, query) {
@@ -151,6 +160,8 @@ fun HomeView (
                 exit = defaultScreenExitAnimation()
             ) {
                 NotesSearchBar(
+                    sort = sort,
+                    onSort = { sort = it; storage.edit().putString("mode", it).apply() },
                     filter = filter,
                     onFilter = { filter = it },
                     settingsModel = settingsModel,
@@ -183,6 +194,18 @@ fun HomeView (
                     ),
                     onNoteClicked = { onNoteClicked(it, viewModel.isVaultMode.value)  },
                     notes = visible,
+                    reorder = if (sort != "Custom" || viewModel.selectedNotes.isNotEmpty()) null else { from, to ->
+                        val pinned = all.firstOrNull { it.id == from }?.pinned
+                        val group = all.filter { it.pinned == pinned }.sortedWith(custom).toMutableList()
+                        val a = group.indexOfFirst { it.id == from }
+                        val b = group.indexOfFirst { it.id == to }
+                        if (a >= 0 && b >= 0 && a != b) {
+                            group.add(b, group.removeAt(a))
+                            viewModel.noteUseCase.reorder(group.mapIndexedNotNull { i, row ->
+                                if (row.rank == i + 1L) null else row.id to i + 1L
+                            }.toMap())
+                        }
+                    },
                     selectedNotes = viewModel.selectedNotes,
                     viewMode = settingsModel.settings.value.viewMode,
                     searchText = viewModel.searchQuery.value.ifBlank { null },
@@ -267,6 +290,8 @@ private val checklist = Regex("""(?m)^\s*(?:[-*]\s+)?\[[ xX]\]""")
 
 @Composable
 private fun NotesSearchBar(
+    sort: String,
+    onSort: (String) -> Unit,
     filter: Int,
     onFilter: (Int) -> Unit,
     settingsModel: SettingsViewModel,
@@ -314,6 +339,18 @@ private fun NotesSearchBar(
             }
         }
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(bottom = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            var expanded by remember { mutableStateOf(false) }
+            androidx.compose.foundation.layout.Box {
+                TextButton(onClick = { expanded = true }) { Text("Sort · $sort ▾") }
+                androidx.compose.material3.DropdownMenu(expanded, { expanded = false }) {
+                    listOf("Created", "Modified", "Title", "Custom").forEach { mode ->
+                        androidx.compose.material3.DropdownMenuItem(
+                            text = { Text(if (mode == "Custom") "Custom · hold to drag" else mode) },
+                            onClick = { onSort(mode); expanded = false }
+                        )
+                    }
+                }
+            }
             val titles = listOf("All notes", stringResource(R.string.pinned), "Lists")
             val icons = listOf(Icons.Rounded.Notes, Icons.Rounded.PushPin, Icons.Rounded.Checklist)
             titles.forEachIndexed { index, title ->

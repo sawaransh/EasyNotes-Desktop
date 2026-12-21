@@ -30,10 +30,12 @@ class SyncTest {
             assertEquals(2, list(b).size)
             val remote = list(b).single { it.name == "Android" }
             assertEquals("**Hello** 👋", remote.description)
-            b.noteDao().updateNote(remote.copy(pinned=true))
+            b.noteDao().edit(remote.id,remote.name,remote.description,true,false,12345L)
+            b.noteDao().setRank(remote.id, 2L)
             synchronize(b, host)
             synchronize(a, host)
             assertTrue(list(a).single { it.name == "Android" }.pinned)
+            assertEquals(2L, list(a).single { it.name == "Android" }.rank)
             dao.deleteNote(list(a).single { it.name == "Desktop" })
             synchronize(a, host)
             synchronize(b, host)

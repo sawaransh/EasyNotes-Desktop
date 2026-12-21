@@ -18,8 +18,11 @@ interface NoteDao {
     @Query("SELECT * FROM `notes-table`")
     fun getAllNotes(): Flow<List<Note>>
 
-    @Update
-    suspend fun updateNote(note: Note)
+    @Query("UPDATE `notes-table` SET rank=:rank WHERE id=:id")
+    suspend fun setRank(id: Int, rank: Long)
+
+    @Query("UPDATE `notes-table` SET `note-name`=:title, `note-description`=:body, pinned=:pinned, encrypted=:encrypted, modified=:now WHERE id=:id AND (`note-name`!=:title OR `note-description`!=:body OR pinned!=:pinned OR encrypted!=:encrypted)")
+    suspend fun edit(id: Int, title: String, body: String, pinned: Boolean, encrypted: Boolean, now: Long)
 
     @Delete
     suspend fun deleteNote(note: Note)

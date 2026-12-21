@@ -23,6 +23,7 @@ private data class Snapshot(val notes: Map<Int, Note>, val links: List<Mapping>)
 
 private fun Note.content() = JSONObject().put("title", name).put("body", description)
     .put("created", createdAt).put("pinned", pinned)
+    .also { if (rank != 0L) it.put("rank", rank) }
 private fun Note.hash() = digest(content().toString().toByteArray())
 
 // Keep the identity map in the same SQLite transaction as the note mutations.
@@ -32,10 +33,10 @@ private fun SupportSQLiteDatabase.snapshot(host: String): Snapshot {
         host TEXT, local INTEGER, uuid TEXT, revision INTEGER, hash TEXT,
         PRIMARY KEY(host,local))""")
     val rows = mutableMapOf<Int,Note>()
-    query("SELECT id, `note-name`, `note-description`, pinned, created_at FROM `notes-table` WHERE encrypted=0").use {
+    query("SELECT id, `note-name`, `note-description`, pinned, created_at, rank, modified FROM `notes-table` WHERE encrypted=0").use {
         while (it.moveToNext()) {
             val note = Note(it.getInt(0), it.getString(1), it.getString(2), it.getInt(3)!=0,
-                false, it.getLong(4))
+                false, it.getLong(4), it.getLong(5), it.getLong(6))
             rows[note.id] = note
         }
     }
@@ -59,7 +60,7 @@ private fun Snapshot.request(): JSONObject {
         val hash = note?.hash() ?: "deleted"
         if (hash == link.hash) continue
         val op = digest("${link.id}:${link.rev}:$hash".toByteArray())
-        val data = note?.content() ?: JSONObject().put("title","").put("body","")
+        val data = note?.content()?.put("modified", note.modified.takeIf { it > 0 } ?: note.createdAt) ?: JSONObject().put("title","").put("body","")
             .put("pinned",false).put("created",0)
         changes.put(data.put("id",link.id).put("rev",link.rev).put("op",op).put("deleted",note == null))
     }
@@ -79,16 +80,16 @@ private fun SupportSQLiteDatabase.merge(host: String, before: Snapshot, result: 
             continue
         }
         val note = Note(old?.id ?: 0, item.getString("title"), item.getString("body"),
-            item.getBoolean("pinned"), false, item.getLong("created"))
-        val values = arrayOf<Any>(note.name, note.description, if (note.pinned) 1 else 0, note.createdAt)
+            item.getBoolean("pinned"), false, item.getLong("created"), item.optLong("rank"), item.optLong("modified"))
+        val values = arrayOf<Any>(note.name, note.description, if (note.pinned) 1 else 0, note.createdAt, note.rank, note.modified)
         val target = if (old == null) {
             if (local != null) execSQL("DELETE FROM desktop_links WHERE host=? AND local=?", arrayOf<Any>(host,local))
-            execSQL("""INSERT INTO `notes-table` (`note-name`,`note-description`,pinned,created_at,encrypted)
-                VALUES(?,?,?,?,0)""", values)
+            execSQL("""INSERT INTO `notes-table` (`note-name`,`note-description`,pinned,created_at,rank,modified,encrypted)
+                VALUES(?,?,?,?,?,?,0)""", values)
             query("SELECT last_insert_rowid()").use { it.moveToFirst(); it.getInt(0) }
         } else {
             if (old != note) execSQL("""UPDATE `notes-table` SET `note-name`=?,`note-description`=?,
-                pinned=?,created_at=? WHERE id=? AND encrypted=0""", values + old.id)
+                pinned=?,created_at=?,rank=?,modified=? WHERE id=? AND encrypted=0""", values + old.id)
             old.id
         }
         val revision = item.getInt("rev")

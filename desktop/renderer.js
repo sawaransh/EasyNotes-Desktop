@@ -28,9 +28,9 @@ let activeFilter = 'all'
 const checklist = /^\s*(?:[-*]\s+)?\[[ xX]\]/m
 function filterNotes(mode) {
   activeFilter = mode
-  for (const b of $('filters').children) b.setAttribute('aria-pressed', b.dataset.filter === mode)
+  for (const b of $('filters').querySelectorAll('[data-filter]')) b.setAttribute('aria-pressed', b.dataset.filter === mode)
 }
-for (const b of $('filters').children) b.onclick = () => {
+for (const b of $('filters').querySelectorAll('[data-filter]')) b.onclick = () => {
   filterNotes(b.dataset.filter)
   $('collection').scrollTop = 0
   render()
@@ -73,13 +73,66 @@ function confirmDelete(fn) {
     fn,
   )
 }
+$('sortNotes').value = prefs.sort || 'created'
+$('sortNotes').onchange = () => {
+  prefs.sort = $('sortNotes').value
+  localStorage.setItem('appearance', JSON.stringify(prefs))
+  render()
+  if (prefs.sort === 'custom') toast('Drag notes within Pinned or Others to reorder.')
+}
+const manualOrder = (a,b) => (a.rank || Infinity) - (b.rank || Infinity) || b.created - a.created || a.id.localeCompare(b.id)
+function compareNotes(a,b) {
+  if (!inTrash) {
+    if (prefs.sort === 'custom') return manualOrder(a,b)
+    if (prefs.sort === 'modified') return (b.modified || b.created) - (a.modified || a.created)
+    if (prefs.sort === 'title') return a.title.localeCompare(b.title, undefined, {numeric:true, sensitivity:'base'})
+  }
+  return (prefs.descending ? -1 : 1) * (a.created - b.created)
+}
+let sourceCard
+function enableMove(card, note) {
+  card.draggable = true
+  card.title = 'Drag to reorder'
+  card.ondragstart = e => {
+    if (selected.size || e.target !== card) return e.preventDefault()
+    sourceCard = note
+    e.dataTransfer.setData('text/plain', note.id)
+    e.dataTransfer.effectAllowed = 'move'
+    card.classList.add('moving')
+  }
+  card.ondragend = () => {
+    sourceCard = null
+    card.classList.remove('moving')
+    document.querySelector('.card.drop')?.classList.remove('drop')
+  }
+  card.ondragover = e => {
+    if (!sourceCard || sourceCard.pinned !== note.pinned || sourceCard.id === note.id) return
+    e.preventDefault()
+    document.querySelector('.card.drop')?.classList.remove('drop')
+    card.classList.add('drop')
+  }
+  card.ondragleave = () => card.classList.remove('drop')
+  card.ondrop = e => {
+    e.preventDefault()
+    if (!sourceCard || sourceCard.pinned !== note.pinned) return
+    const group = notes.filter(n => !n.deleted && n.pinned === note.pinned).sort(manualOrder)
+    const a = group.findIndex(n => n.id === sourceCard.id), b = group.findIndex(n => n.id === note.id)
+    sourceCard = null
+    if (a < 0 || b < 0 || a === b) return
+    group.splice(b, 0, group.splice(a, 1)[0])
+    const updates = group.flatMap(({id,rev,rank},i) => rank === i+1 ? [] : [{id,rev,rank:i+1}])
+    if (!api.reorder(updates)) toast('Notes changed. Drag again to reorder.')
+    notes = api.list()
+    render(true)
+  }
+}
 function filtered() {
   const query = $('search').value.trim().toLowerCase()
   return notes
     .filter((n) => n.deleted === inTrash &&
       (inTrash || activeFilter === 'all' || (activeFilter === 'lists' ? checklist.test(n.body) : n.pinned)) &&
       (!query || (n.title + '\n' + n.body).toLowerCase().includes(query)))
-    .sort((a, b) => (prefs.descending ? -1 : 1) * (a.created - b.created))
+    .sort(compareNotes)
 }
 function layout() {
   if ($('home').hidden) return
@@ -131,6 +184,7 @@ function select(id, force = false) {
 function cardFor(n) {
   const card = make('div', 'card')
   card.dataset.id = n.id
+  if (!inTrash && prefs.sort === "custom") enableMove(card,n)
   if (n.pinned) card.classList.add('pin-card')
   else if (checklist.test(n.body)) card.classList.add('list-card')
   card.tabIndex = 0
@@ -148,6 +202,7 @@ function cardFor(n) {
   card.onpointerdown = (e) => {
     long = false
     if (e.button !== 0 || e.target.closest('a,input')) return
+    if (card.draggable) return
     hold = setTimeout(() => {
       long = true
       select(n.id, true)

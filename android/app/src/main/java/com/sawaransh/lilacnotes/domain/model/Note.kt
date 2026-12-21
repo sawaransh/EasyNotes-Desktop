@@ -22,5 +22,7 @@ data class Note(
     val encrypted: Boolean = false,
 
     @ColumnInfo(name = "created_at")
-    val createdAt: Long = System.currentTimeMillis() // Default value is the current timestamp
+    val createdAt: Long = System.currentTimeMillis(),
+    @ColumnInfo(defaultValue = "0") val rank: Long = 0,
+    @ColumnInfo(defaultValue = "0") val modified: Long = 0
 )

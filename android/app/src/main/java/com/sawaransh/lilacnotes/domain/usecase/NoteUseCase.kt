@@ -98,6 +98,10 @@ class NoteUseCase @Inject constructor(
         }
     }
 
+    fun reorder(ranks: Map<Int, Long>) {
+        coroutineScope.launch { noteRepository.reorder(ranks) }
+    }
+
     fun pinNote(note: Note) {
         coroutineScope.launch(NonCancellable + Dispatchers.IO) {
             addNote(note)

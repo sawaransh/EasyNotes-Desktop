@@ -114,11 +114,12 @@ async function launch() {
   ipcMain.on('library', (event, action, note) => {
     try {
       if (action === 'list') event.returnValue = library.all()
+      else if (action === 'reorder') event.returnValue = library.reorder(note)
       else if (action === 'save') event.returnValue = library.save(note)
       else if (action === 'add')
         event.returnValue = library.add({ title: '', body: '', created: Date.now(), pinned: false })
       else event.returnValue = null
-      if (action === 'save' || action === 'add') queue()
+      if (action === 'save' || action === 'add' || action === 'reorder') queue()
     } catch {
       event.returnValue = null
     }

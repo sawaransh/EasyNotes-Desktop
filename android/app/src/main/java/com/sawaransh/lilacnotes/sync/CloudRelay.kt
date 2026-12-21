@@ -63,7 +63,7 @@ internal class CloudRelay(private val config: JSONObject) {
     private fun equal(a: JSONObject, b: JSONObject) =
         if (a.getBoolean("deleted") || b.getBoolean("deleted"))
             a.getBoolean("deleted") == b.getBoolean("deleted")
-        else listOf("title","body","pinned","created").all { a.get(it).toString() == b.get(it).toString() }
+        else a.optLong("rank") == b.optLong("rank") && listOf("title","body","pinned","created").all { a.get(it).toString() == b.get(it).toString() }
 
     // An operation's stable ID also identifies its conflict copy after a retry.
     private fun merge(notes: JSONArray, changes: JSONArray): Boolean {

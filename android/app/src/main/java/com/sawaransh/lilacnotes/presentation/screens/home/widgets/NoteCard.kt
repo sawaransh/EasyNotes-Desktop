@@ -30,6 +30,7 @@ fun NoteCard(
     settingsViewModel: SettingsViewModel,
     containerColor: Color,
     note: Note,
+    drag: Modifier? = null,
     isBorderEnabled: Boolean,
     shape: RoundedCornerShape,
     onShortClick: () -> Unit,
@@ -52,13 +53,13 @@ fun NoteCard(
     }
 
     Box(
-        modifier = Modifier
+        modifier = (drag ?: Modifier)
             .padding(bottom = 12.dp)
             .clip(shape)
             .background(containerColor)
             .combinedClickable(
                 onClick = { onShortClick() },
-                onLongClick = { onLongClick() }
+                onLongClick = if (drag == null) onLongClick else null
             )
             .then(borderModifier)
     ) {

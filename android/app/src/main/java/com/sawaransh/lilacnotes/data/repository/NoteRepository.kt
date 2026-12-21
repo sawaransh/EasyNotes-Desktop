@@ -5,6 +5,7 @@ import com.sawaransh.lilacnotes.domain.model.Note
 import com.sawaransh.lilacnotes.domain.repository.NoteRepository
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
+import androidx.room.withTransaction
 import android.app.Application
 import com.sawaransh.lilacnotes.sync.BackgroundSync
 
@@ -21,7 +22,15 @@ class NoteRepositoryImpl @Inject constructor(
     }
 
     override suspend fun updateNote(note: Note) {
-        provider.noteDao().updateNote(note)
+        provider.noteDao().edit(note.id, note.name, note.description, note.pinned, note.encrypted, System.currentTimeMillis())
+        BackgroundSync.soon(app)
+    }
+
+    suspend fun reorder(ranks: Map<Int, Long>) {
+        val db = provider.instance()
+        db.withTransaction {
+            ranks.forEach { (id, rank) -> db.noteDao().setRank(id, rank) }
+        }
         BackgroundSync.soon(app)
     }
 

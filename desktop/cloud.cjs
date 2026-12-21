@@ -74,7 +74,7 @@ function equal(a, b) {
       (a.title === b.title &&
         a.body === b.body &&
         a.pinned === b.pinned &&
-        a.created === b.created))
+        (a.rank || 0) === (b.rank || 0) && a.created === b.created))
   )
 }
 function wire(n, rev = n.rev) {
@@ -91,7 +91,7 @@ function merge(notes, local, base) {
     const old = shared.get(row.id)
     if (equal(old, row)) continue
     const op = sha(
-      JSON.stringify([row.id, row.rev, row.modified, row.title, row.body, row.pinned, row.deleted]),
+      JSON.stringify([row.id, row.rev, row.modified, row.rank, row.title, row.body, row.pinned, row.deleted]),
     )
     if (old && old.rev !== (prev?.remote || 0)) {
       if (row.deleted || shared.has(op.slice(0, 36))) continue
@@ -219,7 +219,7 @@ class Cloud {
           let n = rows.get(item.id)
           if (item.deleted && !n) continue
           if (!equal(n, item)) {
-            n = db.save({ ...n, ...item, rev: n?.rev || 0 })
+            n = db.save({ ...n, ...item, rank: item.rank || 0, rev: n?.rev || 0 }, true)
             refreshed = true
           }
           base[n.id] = { local: n.rev, remote: item.rev }

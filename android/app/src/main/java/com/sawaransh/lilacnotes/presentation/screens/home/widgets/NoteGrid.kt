@@ -32,12 +32,14 @@ fun NotesGrid(
     onNoteClicked: (Int) -> Unit,
     shape : RoundedCornerShape,
     notes: List<Note>,
+    reorder: ((Int, Int) -> Unit)? = null,
     onNoteUpdate: (Note) -> Unit,
     selectedNotes: MutableList<Note>,
     viewMode: Boolean,
     isDeleteClicked: Boolean,
     animationFinished: (Int) -> Unit
 ) {
+    val targets = remember { com.sawaransh.lilacnotes.presentation.components.DropTargets() }
     val (pinnedNotes, otherNotes) = remember(notes) { notes.partition { it.pinned } }
 
     @Composable
@@ -57,6 +59,7 @@ fun NotesGrid(
                     else -> containerColor
                 },
                 note = note,
+                drag = reorder?.let { targets.row(note.id, it) },
                 shape = shape,
                 isBorderEnabled = selectedNotes.contains(note),
                 onShortClick = { handleShortClick(selectedNotes, note, onNoteClicked) },
