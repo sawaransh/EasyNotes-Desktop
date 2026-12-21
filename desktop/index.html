@@ -72,8 +72,24 @@
 </dialog>
 <dialog id="syncDialog">
   <h2>Device sync</h2>
-  <p>Keep EasyNotes open here and the notes list open on Android. Both devices need to be on the same Wi-Fi.</p>
+  <div id="cloudSetup">
+    <div class="cloud-heading"><i>cloud</i><strong>Cloud sync</strong></div>
+    <p id="cloudDescription">Use Wi-Fi or mobile data. Your devices encrypt regular notes before uploading them. Android can sync while this Mac is off.</p>
+    <button id="createCloud">Enable cloud sync</button>
+    <details id="joinSection"><summary>Join an existing library</summary>
+      <input type="password" autocomplete="off" id="joinCode" placeholder="Private pairing code">
+      <button id="joinCloud">Pair and sync</button>
+    </details>
+    <div id="cloudActions" hidden>
+      <p id="cloudStatus"></p>
+      <button id="syncNow">Sync now</button>
+      <button id="showCode">Show pairing code</button>
+    </div>
+  </div>
+  <details id="local"><summary>Local Wi-Fi sync</summary>
+  <p>Both devices must share Wi-Fi and the Mac must stay on. Enabling cloud sync replaces this connection.</p>
   <select aria-label="Computer address" id="address"></select>
+  <button id="enable">Enable Wi-Fi sync</button></details>
   <div id="pair" hidden>
     <img id="qr" alt="Private pairing QR code" width="210">
     <p>Open <strong>Settings → Desktop sync</strong> in Easy Notes Sync on Android. Scan the code and tap <strong>Pair and sync</strong>.</p>
@@ -81,7 +97,7 @@
     <button id="copy"><i>content_copy</i>Copy pairing code</button>
   </div>
   <p id="syncInfo"></p>
-  <footer><button id="close">Close</button><button id="enable">Enable Wi-Fi sync</button><button id="disable" hidden>Stop and revoke access</button></footer>
+  <footer><button id="close">Close</button><button id="disable" hidden>Stop and revoke access</button></footer>
 </dialog>
 <div id="toast" role="status" hidden></div>
 </body></html>

@@ -74,6 +74,10 @@ fun AppNavHost(settingsModel: SettingsViewModel,navController: NavHostController
         animatedComposable(NavRoutes.Edit.route) { backStackEntry ->
             val id = backStackEntry.arguments?.getString("id")?.toIntOrNull() ?: 0
             val encrypted = backStackEntry.arguments?.getString("encrypted").toBoolean()
+            androidx.compose.runtime.DisposableEffect(Unit) {
+                com.kin.easynotes.sync.BackgroundSync.editing = true
+                onDispose { com.kin.easynotes.sync.BackgroundSync.editing = false }
+            }
             EditNoteView(
                 settingsViewModel = settingsModel,
                 id = if (noteId == -1) id else noteId,

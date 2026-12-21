@@ -56,8 +56,8 @@ object ApplicationModule {
 
     @Provides
     @Singleton
-    fun provideNoteRepository(noteDatabaseProvider: NoteDatabaseProvider): NoteRepositoryImpl {
-        return NoteRepositoryImpl(noteDatabaseProvider)
+    fun provideNoteRepository(noteDatabaseProvider: NoteDatabaseProvider, app: Application): NoteRepositoryImpl {
+        return NoteRepositoryImpl(noteDatabaseProvider,app)
     }
 
     @Provides

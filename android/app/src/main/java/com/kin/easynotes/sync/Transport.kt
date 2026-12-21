@@ -15,16 +15,19 @@ internal fun digest(bytes: ByteArray): String = MessageDigest.getInstance("SHA-2
 
 internal class Pairing(text: String) {
     private val config = JSONObject(text)
-    val address = config.getString("address")
+    val cloud = if (config.has("cloud")) CloudRelay(config) else null
+    val address = if (cloud == null) config.getString("address") else "EasyNotes Cloud"
     val pin = config.getString("pin")
     private val token = config.getString("token")
-    private val port = config.getInt("port")
+    private val port = if(cloud == null) config.getInt("port") else 443
 
     init {
+        if(cloud == null) {
         val parts = address.split(".").map { it.toInt() }
         require(parts.size == 4 && parts.all { it in 0..255 } && parts.joinToString(".") == address)
         require(parts[0] == 10 || parts.take(2) == listOf(192,168) ||
             (parts[0] == 172 && parts[1] in 16..31))
+        }
         require(port in 1..65535 && listOf(pin, token).all { it.matches(Regex("[0-9a-f]{64}")) })
     }
 

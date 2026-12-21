@@ -64,6 +64,7 @@ fun SyncScreen(settings: SettingsViewModel, nav: NavController, model: SyncModel
         result.contents?.let { code = it }
     }
     val candidate = remember(code) { runCatching { Pairing(code.trim()).address }.getOrNull() }
+    val cloud = remember(paired) { service.cloudEnabled() }
     val address = remember(paired) { runCatching { Pairing(paired).address }.getOrNull() }
     val radius = settings.settings.value.cornerRadius
     val colors = MaterialTheme.colorScheme
@@ -72,7 +73,7 @@ fun SyncScreen(settings: SettingsViewModel, nav: NavController, model: SyncModel
             SettingsBox(
                 radius = shapeManager(isFirst = true, radius = radius),
                 title = address?.let { "Paired with $it" } ?: "Connect a computer",
-                description = "On the same Wi-Fi, open Settings → Device sync on your computer.",
+                description = "On your computer, open Settings → Device sync. Choose cloud sync to use any internet connection.",
                 icon = Icons.Rounded.Computer,
                 actionType = ActionType.TEXT
             )
@@ -123,7 +124,7 @@ fun SyncScreen(settings: SettingsViewModel, nav: NavController, model: SyncModel
                             message = "Synced successfully"
                         } catch (e: CancellationException) { throw e }
                         catch (_: Exception) {
-                            message = "Sync failed. Check Wi-Fi and the desktop address, then retry or scan again."
+                            message = "Sync failed. Check your connection and pairing code, then retry."
                         } finally { busy = false }
                     }
                 }) { Text(if (candidate != null) "Pair and sync" else "Sync now") }
@@ -132,7 +133,10 @@ fun SyncScreen(settings: SettingsViewModel, nav: NavController, model: SyncModel
                 }) { Text("Disconnect") }
             }
             if (message.isNotBlank()) Text(message, color = colors.primary, modifier = Modifier.padding(12.dp))
-            Text("Keep the notes list open to sync every 15 seconds. Offline edits sync when you reconnect.",
+            if (cloud && service.lastSync()>0) Text("Last synced " + java.text.DateFormat.getDateTimeInstance().format(java.util.Date(service.lastSync())),
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
+            Text(if(cloud) "Cloud sync runs after saves, on the notes list and periodically in the background. Your computer can be off. Android may delay background checks."
+                else "Cloud sync works over Wi-Fi or mobile data. Local sync requires the same Wi-Fi and the desktop app to stay open.",
                 style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
         }

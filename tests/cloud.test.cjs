@@ -1,0 +1,56 @@
+const test=require('node:test')
+const assert=require('node:assert/strict')
+const {randomBytes,randomUUID}=require('node:crypto')
+const {readFileSync}=require('node:fs')
+const {Cloud,merge,open,seal,request,parseCode}=require('../desktop/cloud.cjs')
+const {Library}=require('../desktop/library.cjs')
+const sample={id:randomUUID(),rev:1,title:'Example',body:'This is private',deleted:false,created:123,pinned:false,modified:124}
+test('encrypted snapshot needs the pairing key and rejects tampering',()=>{
+ const key=randomBytes(32).toString('hex'),box=seal(key,[sample])
+ assert.deepEqual(open(key,box),[sample])
+ assert.ok(!box.includes(sample.body))
+ assert.throws(()=>open('0'.repeat(64),box))
+ const bytes=Buffer.from(box,'base64')
+ bytes[14]^=1
+ assert.throws(()=>open(key,bytes.toString('base64')))
+ assert.throws(()=>parseCode(JSON.stringify({cloud:'http://untrusted.invalid',key,token:key,pin:key})))
+})
+test('concurrent offline edits preserve both versions and retries do not duplicate copies',()=>{
+ const base={[sample.id]:{local:1,remote:1}}
+ const a={...sample,rev:2,body:'phone'},b={...sample,rev:9,body:'desktop'}
+ const result=merge([a],[b],base)
+ assert.equal(result.notes.length,2)
+ assert.equal(result.notes[1].body,'desktop')
+ assert.equal(merge(result.notes,[b],base).changed,false)
+ assert.deepEqual(merge([a],[{...b,deleted:true}],base).notes,[a])
+ assert.equal(merge([sample],[b],base).notes[0].rev,2)
+})
+test('cloud catches up after shutdown, resolves racing writes and revokes access',{skip:!process.env.EASY_LIVE},async()=>{
+ const owner=readFileSync('.private/owner','utf8')
+ const a=new Library(':memory:'),b=new Library(':memory:')
+ let desktop=new Cloud(a)
+ const client=new Cloud(b)
+ const first=a.add(sample)
+ await desktop.create(owner)
+ const cfg=desktop.config
+ try{
+  await client.join(JSON.stringify(cfg))
+  assert.equal(client.error,'')
+  assert.equal(b.all()[0].title,first.title)
+  b.save({...b.all()[0],body:'while desktop is off'})
+  await client.sync()
+  desktop=new Cloud(a)
+  await desktop.sync()
+  assert.equal(a.all()[0].body,'while desktop is off')
+  a.save({...a.all()[0],body:'A'})
+  b.save({...b.all()[0],body:'B'})
+  await Promise.all([desktop.sync(),client.sync()])
+  await Promise.all([desktop.sync(),client.sync()])
+  for(const db of [a,b])assert.deepEqual(db.all().map(n=>n.body).sort(),['A','B'])
+  a.save({...a.all()[0],deleted:true})
+  await desktop.sync()
+  await client.sync()
+  assert.equal(b.all().filter(n=>n.deleted).length,1)
+ }finally{await desktop.disconnect(owner)}
+ await assert.rejects(request(cfg,'read'),/unavailable/)
+})

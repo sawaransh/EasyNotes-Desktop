@@ -58,8 +58,16 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onStop() {
+        super.onStop()
+        com.kin.easynotes.sync.BackgroundSync.editing = false
+        com.kin.easynotes.sync.BackgroundSync.soon(application)
+    }
+
     override fun onResume() {
         super.onResume()
+        if (::navController.isInitialized)
+            com.kin.easynotes.sync.BackgroundSync.editing = navController.currentDestination?.route == NavRoutes.Edit.route
         settingsViewModel?.let {
             it.loadDefaultRoute()
             if (it.defaultRoute != NavRoutes.Home.route) {

@@ -279,37 +279,66 @@ function settingsPage(page = 'settings', keep = false) {
 $('settings').onclick = () => settingsPage()
 const dialog = $('syncDialog')
 let pairing = ''
+let syncState,
+  revealing = false
 async function status(action = 'status') {
-  const state = await api.sync(action, $('address').value)
-  syncLabel = state.address
-    ? state.last
-      ? 'Synced ' +
-        new Date(state.last).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-      : 'Waiting for device'
-    : state.configured
-      ? 'Reconnect Wi-Fi'
-      : 'Set up sync'
-  if (!$('preferences').hidden && $('heading').textContent === 'Settings') {
-    const sub = $('options').querySelector('.sync-label')
-    if (sub) sub.textContent = syncLabel
-  }
+  const state = await api.sync(
+    action,
+    action === 'cloud-join' ? $('joinCode').value.trim() : $('address').value,
+  )
+  const time = state.last ? new Date(state.last).toLocaleString() : 'Waiting for first sync'
+  syncLabel = state.cloud
+    ? state.error
+      ? 'Cloud • Retry pending'
+      : 'Cloud • ' + time
+    : state.address
+      ? state.last
+        ? 'Wi-Fi • ' + time
+        : 'Waiting for device'
+      : state.configured
+        ? 'Reconnect Wi-Fi'
+        : 'Set up sync'
+  const sub = $('options').querySelector('.sync-label')
+  if (sub) sub.textContent = syncLabel
+  $('cloudStatus').textContent = state.error || 'Last synced ' + time
   if (action === 'status') return
-  pairing = state.code
+  syncState = state
+  $('cloudActions').hidden = !state.cloud
+  $('cloudDescription').textContent = state.cloud
+    ? 'Encrypted sync is on. The Mac checks for changes when it opens and every 15 seconds while running.'
+    : 'Use Wi-Fi or mobile data. Your devices encrypt regular notes before upload. Android can sync while this Mac is off.' +
+      (state.configured
+        ? ' Switching to cloud replaces Wi-Fi sync. Re-pair your phones with the new code.'
+        : '')
+  $('createCloud').hidden = state.cloud || !state.canCreate
+  $('joinSection').hidden = state.cloud
+  $('local').hidden = state.cloud
+  $('local').open = state.configured && !state.cloud
   $('address').replaceChildren(...state.addresses.map((ip) => new Option(ip, ip)))
-  if (state.address && !state.addresses.includes(state.address)) {
-    $('address').add(new Option(state.address + ' (offline)', state.address))
-  }
   if (state.address) $('address').value = state.address
-  $('pair').hidden = !pairing
-  $('enable').hidden = !!pairing
-  $('disable').hidden = !state.configured
+  $('enable').hidden = !!state.address
   $('enable').disabled = !state.addresses.length
-  $('syncInfo').textContent = !state.addresses.length
-    ? 'Join a private Wi-Fi network to enable sync.'
-    : pairing
-      ? ''
-      : 'Enable sync only on a trusted network.'
+  $('disable').hidden = !state.cloud && !state.configured
+  $('disable').textContent = state.cloud
+    ? state.owner
+      ? 'Delete cloud copy & revoke access'
+      : 'Disconnect this Mac'
+    : 'Stop Wi-Fi sync'
+  pairing = state.code
   if (state.qr) $('qr').src = state.qr
+  revealing = !!state.address || action === 'cloud-create' || (revealing && state.cloud)
+  reveal()
+  $('syncInfo').textContent =
+    state.error ||
+    (!state.cloud && !state.addresses.length ? 'Local sync requires a private Wi-Fi network.' : '')
+}
+function reveal() {
+  $('pair').hidden = !revealing || !pairing
+  $('showCode').textContent = revealing ? 'Hide pairing code' : 'Show pairing code'
+}
+$('showCode').onclick = () => {
+  revealing = !revealing
+  reveal()
 }
 $('address').onchange = () => {
   $('pair').hidden = true
@@ -322,23 +351,44 @@ const showSync = async () => {
 $('close').onclick = () => dialog.close()
 dialog.onclose = () => {
   pairing = ''
+  revealing = false
+  syncState = null
+  $('joinCode').value = ''
   $('qr').removeAttribute('src')
 }
 $('copy').onclick = async () => {
   await navigator.clipboard.writeText(pairing)
   $('syncInfo').textContent = 'Private pairing code copied.'
 }
-$('enable').onclick = async () => {
-  $('enable').disabled = true
+async function perform(action) {
+  const buttons = [...dialog.querySelectorAll('button:not(#close)')]
+  buttons.forEach((b) => (b.disabled = true))
+  $('syncInfo').textContent = 'Connecting…'
   try {
-    await status('enable')
+    await status(action)
+    $('joinCode').value = ''
   } catch {
-    $('syncInfo').textContent = 'Could not listen on this address. Check Wi-Fi and port 47321.'
+    $('syncInfo').textContent =
+      'Connection failed. Check your network and pairing code, then retry. Local notes are unchanged.'
   } finally {
-    $('enable').disabled = false
+    buttons.forEach((b) => (b.disabled = false))
+    $('enable').disabled = !$('address').options.length
   }
 }
-$('disable').onclick = () => status('disable')
+$('createCloud').onclick = () => perform('cloud-create')
+$('joinCloud').onclick = () => perform('cloud-join')
+$('syncNow').onclick = () => perform('cloud-now')
+$('enable').onclick = () => perform('enable')
+$('disable').onclick = () => {
+  if (!syncState?.cloud) return perform('disable')
+  if (!syncState.owner) return perform('cloud-stop')
+  modal(
+    'Delete the cloud copy?',
+    'This stops cloud sync for all paired devices. Notes already on your devices stay there. Changes you have not downloaded may be lost.',
+    'Delete',
+    () => perform('cloud-stop'),
+  )
+}
 appearance()
 home()
 status()

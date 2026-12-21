@@ -31,8 +31,8 @@ android {
         minSdk = 26
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         targetSdk = 36
-        versionCode = 15
-        versionName = "1.7-sync.2"
+        versionCode = 16
+        versionName = "1.7-sync.3"
         vectorDrawables {
             useSupportLibrary = true
         }
@@ -88,6 +88,7 @@ android {
 dependencies {
     androidTestImplementation("androidx.test:runner:1.6.2")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    implementation("androidx.work:work-runtime-ktx:2.7.1")
     implementation(libs.m3color)
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
     implementation(libs.androidx.biometric.ktx)

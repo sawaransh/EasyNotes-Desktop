@@ -13,6 +13,8 @@ const fs = require('node:fs')
 const { Library } = require('./library.cjs')
 const { Host, addresses } = require('./sync.cjs')
 const QRCode = require('qrcode')
+const { Cloud } = require('./cloud.cjs')
+const { resolve } = require('node:path')
 
 process.umask(0o077)
 app.setName('EasyNotes')
@@ -48,7 +50,33 @@ async function launch() {
     if (!win.isDestroyed()) win.webContents.send('command', command)
   }
   const host = new Host(library, (n) => send(n ? 'received' : 'synced'))
-  app.on('before-quit', () => host.stop())
+  const cloud = new Cloud(library, (changed) => send(changed ? 'received' : 'synced'))
+  const setupPaths = [
+    join(app.getPath('home'), 'Projects', 'EasyNotes-Desktop', '.private', 'owner'),
+    app.isPackaged
+      ? resolve(process.resourcesPath, '../../../../../.private/owner')
+      : resolve(__dirname, '../.private/owner'),
+  ]
+  const setup = () => setupPaths.find((p) => fs.existsSync(p))
+  const owner = () => (setup() ? fs.readFileSync(setup(), 'utf8').trim() : null)
+  let delayed,
+    changing = false
+  function queue(ms = 800) {
+    if (!cloud.config) return
+    clearTimeout(delayed)
+    delayed = setTimeout(() => {
+      if (!changing) cloud.sync()
+    }, ms)
+  }
+  const poll = setInterval(() => {
+    if (!changing) cloud.sync()
+  }, 15000)
+  win.on('focus', () => queue(100))
+  app.on('before-quit', () => {
+    clearInterval(poll)
+    clearTimeout(delayed)
+    host.stop()
+  })
   let starting = false
   async function start(address) {
     if (starting || !addresses().includes(address)) throw Error('Select a local Wi-Fi address.')
@@ -60,7 +88,7 @@ async function launch() {
     }
   }
   const saved = library.get('address')
-  if (saved && addresses().includes(saved)) {
+  if (!cloud.config && saved && addresses().includes(saved)) {
     try {
       await start(saved)
     } catch {
@@ -74,19 +102,41 @@ async function launch() {
       else if (action === 'add')
         event.returnValue = library.add({ title: '', body: '', created: Date.now(), pinned: false })
       else event.returnValue = null
+      if (action === 'save' || action === 'add') queue()
     } catch {
       event.returnValue = null
     }
   })
   ipcMain.handle('sync', async (_, action, address) => {
-    if (action === 'enable') await start(address)
+    if (!['status', 'show'].includes(action)) {
+      if (changing) throw Error('Sync setup is busy.')
+      changing = true
+      try {
+        if (action === 'cloud-create') await cloud.create(owner())
+        if (action === 'cloud-join') await cloud.join(address)
+        if (action === 'cloud-stop') await cloud.disconnect(owner())
+        if (action === 'cloud-now') await cloud.sync()
+        if (cloud.config && library.get('address')) host.stop(true)
+        if (action === 'enable') {
+          if (cloud.config) throw Error('Disconnect cloud sync first.')
+          await start(address)
+        }
+      } finally {
+        changing = false
+      }
+    }
     if (action === 'disable') host.stop(true)
-    const code = host.pairing ? JSON.stringify(host.pairing) : ''
+    const pairing = cloud.config || host.pairing
+    const code = action !== 'status' && pairing ? JSON.stringify(pairing) : ''
     return {
+      cloud: !!cloud.config,
+      canCreate: !!setup(),
+      owner: library.get('cloudOwner') === 'yes',
+      error: cloud.config ? cloud.error : '',
       addresses: addresses(),
       address: host.pairing?.address,
       configured: !!library.get('address'),
-      last: Number(library.get('last')) || null,
+      last: Number(library.get(cloud.config ? 'cloudLast' : 'last')) || null,
       code,
       qr:
         code && action !== 'status'
@@ -106,7 +156,9 @@ async function launch() {
       ],
     })
     if (result.canceled) return null
-    return library.import(result.filePaths)
+    const count = library.import(result.filePaths)
+    queue()
+    return count
   })
   ipcMain.handle('export-all', async () => {
     const { zipSync, strToU8 } = require('fflate')
@@ -194,4 +246,5 @@ async function launch() {
     ]),
   )
   await win.loadFile(join(__dirname, 'index.html'))
+  queue(0)
 }

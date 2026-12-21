@@ -1,12 +1,12 @@
 {
   "name": "easynotes-desktop",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Offline Markdown notebook and local network sync host for Easy Notes Sync on Android",
   "main": "desktop/main.cjs",
   "scripts": {
     "test": "node --test tests/*.test.cjs",
     "start": "electron .",
-    "package": "electron-packager . EasyNotes --overwrite --out=dist --asar --icon=desktop/EasyNotes.icns --app-bundle-id=me.sawaransh.easynotes --ignore=\"^/(android|tests|dist|scripts)(/|$)\" --extend-info=scripts/Info.plist && node scripts/sign-local.cjs"
+    "package": "electron-packager . EasyNotes --overwrite --out=dist --asar --icon=desktop/EasyNotes.icns --app-bundle-id=me.sawaransh.easynotes --ignore=\"^/(android|tests|dist|scripts|[.]private|relay|docs)(/|$)\" --extend-info=scripts/Info.plist && node scripts/sign-local.cjs"
   },
   "keywords": [],
   "author": "",

@@ -101,32 +101,56 @@ private fun SupportSQLiteDatabase.merge(host: String, before: Snapshot, result: 
 
 @Singleton
 class DesktopSync @Inject constructor(
-    app: Application,
+    private val app: Application,
     private val provider: NoteDatabaseProvider,
     private val mutex: Mutex
 ) {
     private val file = File(app.noBackupFilesDir, "desktop.json")
     fun current() = if (file.exists()) file.readText() else ""
-    suspend fun forget() = mutex.withLock { file.delete() }
+    fun cloudEnabled() = runCatching { current().let { it.isNotBlank() && Pairing(it).cloud != null } }.getOrDefault(false)
+    private val status = app.getSharedPreferences("sync-status",0)
+    fun lastSync() = status.getLong("last",0)
+    suspend fun forget() = mutex.withLock {
+        file.delete()
+        status.edit().clear().apply()
+        BackgroundSync.periodic(app,false)
+    }
 
-    suspend fun sync(newConfig: String? = null) = withContext(Dispatchers.IO) {
+    suspend fun sync(newConfig: String? = null, background: Boolean = false) = withContext(Dispatchers.IO) {
         mutex.withLock {
             val config = newConfig ?: current().ifBlank { return@withLock }
             val host = Pairing(config)
+            if(background && (host.cloud == null || BackgroundSync.editing)) return@withLock
             val db = provider.instance()
             synchronize(db, host)
-            if (newConfig != null) file.writeText(config)
+            status.edit().putLong("last",System.currentTimeMillis()).apply()
+            if (newConfig != null) {
+                file.writeText(config)
+                BackgroundSync.periodic(app,host.cloud!=null)
+            }
         }
     }
 }
 
 internal suspend fun synchronize(db: com.kin.easynotes.data.local.database.NoteDatabase, host: Pairing) {
     val before = db.withTransaction { db.openHelper.writableDatabase.snapshot(host.pin) }
-    val result = host.exchange(before.request()).getJSONArray("notes")
+    val previous = if(host.cloud != null) db.withTransaction {
+        val sql = db.openHelper.writableDatabase
+        sql.execSQL("CREATE TABLE IF NOT EXISTS cloud_versions (host TEXT PRIMARY KEY, version TEXT)")
+        sql.query("SELECT version FROM cloud_versions WHERE host=?",arrayOf(host.pin)).use {
+            if(it.moveToFirst())it.getString(0) else null
+        }
+    } else null
+    val response = host.cloud?.exchange(before.request(),previous) ?: host.exchange(before.request())
+    if(!response.has("notes"))return
+    val result = response.getJSONArray("notes")
     coroutineContext.ensureActive()
     db.withTransaction {
         val sql = db.openHelper.writableDatabase
         check(before == sql.snapshot(host.pin)) { "Notes changed. Retry sync." }
+        check(host.cloud == null || !BackgroundSync.editing) { "Editor opened" }
         sql.merge(host.pin, before, result)
+        if(host.cloud != null)sql.execSQL("INSERT OR REPLACE INTO cloud_versions VALUES (?,?)",
+            arrayOf(host.pin,response.getString("version")))
     }
 }
