@@ -15,7 +15,7 @@ async function adb(...args) {
 async function test() {
   const db = new Library(':memory:')
   db.add({title:'Desktop',body:'test',created:Date.now(),pinned:false})
-  const cloud = process.env.EASY_LIVE ? new Cloud(db) : null
+  const cloud = process.env.LILAC_LIVE ? new Cloud(db) : null
   const owner = cloud ? readFileSync('.private/owner','utf8').trim() : null
   const host = new Host(db)
   try {
@@ -26,7 +26,7 @@ async function test() {
       await adb('install','-r','android/app/build/outputs/apk/'+path+'.apk')
     }
     const result = await adb('shell','am','instrument','-w','-e','pairing',config,
-      'me.sawaransh.easynotes.sync.debug.test/androidx.test.runner.AndroidJUnitRunner')
+      'com.sawaransh.lilacnotes.debug.test/androidx.test.runner.AndroidJUnitRunner')
     console.log(result)
     assert.match(result,/OK \(1 test\)/)
     if (cloud) {

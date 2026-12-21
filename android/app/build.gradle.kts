@@ -7,32 +7,32 @@ plugins {
 }
 
 android {
-    namespace = "com.kin.easynotes"
+    namespace = "com.sawaransh.lilacnotes"
     compileSdk = 36
     flavorDimensions += "store"
 
     productFlavors {
         create("fdroid") {
             dimension = "store"
-            applicationId = "me.sawaransh.easynotes.sync"
+            applicationId = providers.gradleProperty("installId").getOrElse("com.sawaransh.lilacnotes")
             versionNameSuffix = "-fdroid"
             isDefault = true
         }
 
         create("playstore") {
             dimension = "store"
-            applicationId = "me.sawaransh.easynotes.sync"
+            applicationId = providers.gradleProperty("installId").getOrElse("com.sawaransh.lilacnotes")
             versionNameSuffix = "-playstore"
         }
     }
 
     defaultConfig {
-        applicationId = "me.sawaransh.easynotes.sync"
+        applicationId = providers.gradleProperty("installId").getOrElse("com.sawaransh.lilacnotes")
         minSdk = 26
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         targetSdk = 36
-        versionCode = 17
-        versionName = "1.7-sync.4"
+        versionCode = 18
+        versionName = "1.0.0"
         vectorDrawables {
             useSupportLibrary = true
         }
@@ -110,5 +110,5 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.navigation.compose)
-    "playstoreImplementation"(libs.billing)
+
 }

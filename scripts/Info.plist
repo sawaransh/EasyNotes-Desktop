@@ -3,6 +3,6 @@
 <plist version="1.0">
 <dict>
   <key>NSLocalNetworkUsageDescription</key>
-  <string>Allow paired Easy Notes Sync devices to sync your notes over your local Wi-Fi network.</string>
+  <string>Allow paired Lilac Notes devices to sync your notes over your local Wi-Fi network.</string>
 </dict>
 </plist>

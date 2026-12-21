@@ -4,10 +4,10 @@ const { mkdtempSync } = require('node:fs')
 const { tmpdir } = require('node:os')
 const { join } = require('node:path')
 const assert = require('node:assert/strict')
-const profile = mkdtempSync(join(tmpdir(), 'easy-desktop-'))
+const profile = mkdtempSync(join(tmpdir(), 'lilac-desktop-'))
 const executablePath = join(
   process.cwd(),
-  process.env.EASY_DIST || 'dist', 'EasyNotes-darwin-' + process.arch + '/EasyNotes.app/Contents/MacOS/EasyNotes',
+  process.env.LILAC_DIST || 'dist', 'Lilac Notes-darwin-' + process.arch + '/Lilac Notes.app/Contents/MacOS/Lilac Notes',
 )
 const launch = () => _electron.launch({ executablePath, args: ['--user-data-dir=' + profile] })
 async function run() {
@@ -54,6 +54,10 @@ async function run() {
     )
     await add('Train to Pune', '_Platform 3_\n~~6:15 AM~~  7:05 AM')
     await add('Packing', '[X] Notebook\n[ ] Headphones\n[ ] Passport\n[ ] Charger')
+    await click('[data-filter="lists"]')
+    assert.equal(await w.locator('.card').count(), 3)
+    await click('[data-filter="all"]')
+    assert.equal(await w.locator('.card').count(), 8)
     await shot('gridMac')
     await w.emulateMedia({ colorScheme: 'dark' })
     await shot('darkMac')
@@ -100,13 +104,17 @@ async function run() {
     await click('#return')
     await click('#options button:has-text("Device sync")')
     assert.equal(await w.isVisible('#syncDialog'), true)
+    if (process.env.LILAC_LIVE) {
+      await click('#createCloud')
+      await w.waitForSelector('#pair:not([hidden])',{timeout:12000})
+    }
     await click('#close')
     await click('#return')
-    if (process.env.EASY_LIVE) {
+    if (process.env.LILAC_LIVE) {
       const { Cloud } = require('../desktop/cloud.cjs')
       const { Library } = require('../desktop/library.cjs')
       const peer = new Cloud(new Library(':memory:'))
-      await w.evaluate(() => window.notesAPI.sync('cloud-create')).then(async ({code}) => {
+      await w.evaluate(() => window.notesAPI.sync('show')).then(async ({code}) => {
         try {
           await peer.join(code)
           const note = peer.db.all()[0]

@@ -17,7 +17,7 @@ const { Cloud, parseCode, ENDPOINT } = require('./cloud.cjs')
 const { resolve } = require('node:path')
 
 process.umask(0o077)
-app.setName('EasyNotes')
+app.setName('Lilac Notes')
 if (!app.requestSingleInstanceLock()) app.quit()
 else app.whenReady().then(launch)
 
@@ -30,7 +30,7 @@ async function launch() {
     minHeight: 470,
     titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default',
     trafficLightPosition: { x: 16, y: 13 },
-    backgroundColor: nativeTheme.shouldUseDarkColors ? '#121316' : '#faf8fe',
+    backgroundColor: nativeTheme.shouldUseDarkColors ? '#17141d' : '#faf8fc',
     webPreferences: {
       preload: join(__dirname, 'preload.cjs'),
       sandbox: true,
@@ -52,7 +52,7 @@ async function launch() {
   const host = new Host(library, (n) => send(n ? 'received' : 'synced'))
   const cloud = new Cloud(library, (changed) => send(changed ? 'received' : 'synced'))
   const setupPaths = [
-    join(app.getPath('home'), 'Projects', 'EasyNotes-Desktop', '.private', 'owner'),
+    join(app.getPath('home'), 'Projects', 'LilacNotes', '.private', 'owner'),
     app.isPackaged
       ? resolve(process.resourcesPath, '../../../../../.private/owner')
       : resolve(__dirname, '../.private/owner'),
@@ -164,8 +164,8 @@ async function launch() {
     const code = !['status', 'cloud-now'].includes(action) && pairing ? JSON.stringify(pairing) : ''
     return {
       cloud: !!cloud.config,
-      canCreate: !!setup(),
-      server: cloud.config && new URL(cloud.config.cloud).host,
+      canCreate: !!setup() && !!ENDPOINT,
+      server: cloud.config && (cloud.config.cloud === ENDPOINT ? "Lilac Notes Sync" : new URL(cloud.config.cloud).host),
       owner: library.get('cloudOwner') === 'yes',
       error: cloud.config ? cloud.error : '',
       addresses: addresses(),
@@ -185,7 +185,7 @@ async function launch() {
       properties: ['openFile', 'multiSelections'],
       filters: [
         {
-          name: 'Markdown, text or EasyNotes backup',
+          name: 'Markdown, text or Lilac Notes backup',
           extensions: ['md', 'markdown', 'txt', 'zip'],
         },
       ],
@@ -198,7 +198,7 @@ async function launch() {
   ipcMain.handle('export-all', async () => {
     const { zipSync, strToU8 } = require('fflate')
     const output = await dialog.showSaveDialog(win, {
-      defaultPath: 'EasyNotes.zip',
+      defaultPath: 'Lilac Notes.zip',
       filters: [{ name: 'ZIP', extensions: ['zip'] }],
     })
     if (output.canceled) return false

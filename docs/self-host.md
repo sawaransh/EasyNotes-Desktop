@@ -1,4 +1,4 @@
-# Host your own EasyNotes sync relay
+# Host your own Lilac Notes sync relay
 
 This proof of concept is for one person and their trusted devices. Use an always-on machine with a domain name, persistent storage, Node.js 26 and a reverse proxy such as Caddy. Your laptop and phone can connect over different networks. Neither client has to stay on. The server must be online to exchange updates.
 
@@ -8,12 +8,12 @@ This proof of concept is for one person and their trusted devices. Use an always
 2. From that directory, initialize the data directory once and save the printed setup code in a password manager.
 
    ```sh
-   export EASY_DATA="$HOME/easynotes-data"
+   export LILAC_DATA="$HOME/lilacnotes-data"
    node server.mjs init
    node server.mjs
    ```
 
-   The server stores a hash of the setup code in `owner.sha256` and encrypted libraries in `notes.db`. It listens only on `127.0.0.1:8787`. Run the last command under a service manager for automatic restarts. Keep the same user and absolute EASY_DATA path on each start. Do not run initialization as part of startup.
+   The server stores a hash of the setup code in `owner.sha256` and encrypted libraries in `notes.db`. It listens only on `127.0.0.1:8787`. Run the last command under a service manager for automatic restarts. Keep the same user and absolute LILAC_DATA path on each start. Do not run initialization as part of startup.
 3. Point a DNS name at the server. Configure HTTPS with a certificate trusted by both devices. For example, use this Caddyfile with your own domain on the same host.
 
    ```caddyfile

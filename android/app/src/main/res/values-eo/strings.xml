@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="home_screen">Notoj</string>
-    <string name="app_name">Facilaj Notoj</string>
+    <string name="app_name">Lilac Notes</string>
     <string name="grid_view">Reta vido</string>
     <string name="column_view">Kolumna vido</string>
     <string name="new_note">Nova Noto</string>
@@ -92,18 +92,18 @@
     <string name="terms_use_title">3. Uzado de la Aplikaĵo</string>
     <string name="terms_intellectual_property_title">4. Intelekta Proprieto</string>
     <string name="terms_disclaimer_title">5. Malgarantio de Garantioj</string>
-    <string name="terms_disclaimer_body">Facilaj Notoj estas provizitaj kiel estas, sen ajnaj garantioj. Ni ne garantias, ke la aplikaĵo estos libera de eraroj, sekura aŭ seninterrompa.</string>
-    <string name="terms_intellectual_property_body">Ĉiuj rajtoj pri intelekta proprieto en Facilaj Notoj estas posedataj de ni aŭ de niaj licencintoj. Via uzo de la aplikaĵo ne donas al vi proprieton de iuj rajtoj pri intelekta proprieto.</string>
+    <string name="terms_disclaimer_body">Lilac Notes estas provizitaj kiel estas, sen ajnaj garantioj. Ni ne garantias, ke la aplikaĵo estos libera de eraroj, sekura aŭ seninterrompa.</string>
+    <string name="terms_intellectual_property_body">Ĉiuj rajtoj pri intelekta proprieto en Lilac Notes estas posedataj de ni aŭ de niaj licencintoj. Via uzo de la aplikaĵo ne donas al vi proprieton de iuj rajtoj pri intelekta proprieto.</string>
     <string name="donators">Donaco</string>
     <string name="terms_liability_title">6. Limigo de Respondeco</string>
-    <string name="terms_liability_body">Ni ne respondecas pri ajnaj damaĝoj rezultantaj de via uzo de Facilaj Notoj, inkluzive de nerektaj, hazardaj aŭ konsekvencaj damaĝoj.</string>
+    <string name="terms_liability_body">Ni ne respondecas pri ajnaj damaĝoj rezultantaj de via uzo de Lilac Notes, inkluzive de nerektaj, hazardaj aŭ konsekvencaj damaĝoj.</string>
     <string name="terms_termination_title">7. Ĉesigo</string>
     <string name="terms_changes_title">8. Ŝanĝoj al Kondiĉoj</string>
-    <string name="terms_changes_body">Ni povas ĝisdatigi ĉi tiujn Kondiĉojn de Servo de tempo al tempo. Via daŭra uzo de Facilaj Notoj post iuj ŝanĝoj konsistigas akcepton de la reviziitaj kondiĉoj.</string>
+    <string name="terms_changes_body">Ni povas ĝisdatigi ĉi tiujn Kondiĉojn de Servo de tempo al tempo. Via daŭra uzo de Lilac Notes post iuj ŝanĝoj konsistigas akcepton de la reviziitaj kondiĉoj.</string>
     <string name="terms_contact_title">9. Kontaktu Nin</string>
-    <string name="terms_contact_body">Por ajnaj demandoj pri ĉi tiuj Kondiĉoj de Servo aŭ Facilaj Notoj, bonvolu kontakti nin ĉe</string>
+    <string name="terms_contact_body">Por ajnaj demandoj pri ĉi tiuj Kondiĉoj de Servo aŭ Lilac Notes, bonvolu kontakti nin ĉe</string>
     <string name="terms_privacy_title">10. Privateca Politiko</string>
-    <string name="terms_privacy_body">Facilaj Notoj ne kolektas ajnajn personajn datumojn. Por pliaj informoj, bonvolu raporti al nia Privateca Politiko disponebla ĉe</string>
+    <string name="terms_privacy_body">Lilac Notes stores notes on this device. Optional sync sends encrypted notes to your chosen relay. Read the privacy notice at</string>
     <string name="terms_effective_date">Efika Dato</string>
     <string name="agree">Konsenti</string>
     <string name="terms_of_service">Kondiĉoj de servo</string>
@@ -114,7 +114,7 @@
     <string name="file_import_description">Importi aliajn tekstajn dosierojn kiel notoj</string>
     <string name="monospace_font">Monospaca tiparo</string>
     <string name="monospace_font_description">Uzi monospacan tiparon dum redaktado de noto</string>
-    <string name="terms_termination_body">Ni povas ĉesigi aŭ suspendi vian aliron al Facilaj Notoj se vi malobservas ĉi tiujn Kondiĉojn. Post ĉesiĝo, via rajto por uzi la aplikaĵon tuj finiĝos.</string>
+    <string name="terms_termination_body">Ni povas ĉesigi aŭ suspendi vian aliron al Lilac Notes se vi malobservas ĉi tiujn Kondiĉojn. Post ĉesiĝo, via rajto por uzi la aplikaĵon tuj finiĝos.</string>
     <string name="select_all">Elekti ĉiujn</string>
     <string name="version">Versio</string>
     <string name="information">Informo</string>
@@ -132,7 +132,7 @@
     <string name="Behavior">Konduto</string>
     <string name="invalid_password">Nevalida Pasvorto</string>
     <string name="terms_acceptance_title">1. Akcepto de Kondiĉoj</string>
-    <string name="terms_license_body">Facilaj Notoj estas distribuita sub la **GNU Ĝenerala Publika Licenco (GPL) versio 3**. Ĉi tio signifas:
+    <string name="terms_license_body">Lilac Notes estas distribuita sub la **GNU Ĝenerala Publika Licenco (GPL) versio 3**. Ĉi tio signifas:
 \n
 \n- Vi rajtas uzi, modifi kaj dividi la aplikaĵon.
 \n- Se vi distribuas la aplikaĵon aŭ iujn ajn modifitajn versiojn, vi devas ankaŭ distribui la fontkodon kaj konservi la GPL-licencon.</string>

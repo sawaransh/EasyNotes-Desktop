@@ -1,4 +1,4 @@
-// Easy Notes treats each description row as a Markdown block. Keep the
+// Lilac Notes treats each description row as a Markdown block. Keep the
 // original line number on tasks so identical labels can be toggled independently.
 const md = window.markdownit({ html: false, linkify: true })
 const escapeText = md.utils.escapeHtml

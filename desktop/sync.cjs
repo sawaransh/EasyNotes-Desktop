@@ -16,7 +16,7 @@ class Host {
     this.stop()
     const db = this.library
     if (!db.get('identity')) {
-      const {private:key, cert} = await generate([{name:'commonName',value:'EasyNotes'}], {
+      const {private:key, cert} = await generate([{name:'commonName',value:'Lilac Notes'}], {
         keySize:2048, algorithm:'sha256', notAfterDate:new Date(Date.now()+10*365*86400000),
         extensions:[{name:'basicConstraints', cA:false},{name:'extKeyUsage',serverAuth:true}]
       })

@@ -1,0 +1,348 @@
+package com.sawaransh.lilacnotes.presentation.screens.home
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material3.*
+import androidx.compose.material.icons.rounded.PushPin
+import androidx.compose.material.icons.rounded.Checklist
+import androidx.compose.material.icons.rounded.Notes
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SearchBar
+import androidx.compose.material3.SearchBarDefaults
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.sawaransh.lilacnotes.R
+import com.sawaransh.lilacnotes.domain.model.Note
+import com.sawaransh.lilacnotes.presentation.components.CloseButton
+import com.sawaransh.lilacnotes.presentation.components.DeleteButton
+import com.sawaransh.lilacnotes.presentation.components.NotesButton
+import com.sawaransh.lilacnotes.presentation.components.material.MaterialScaffold
+import com.sawaransh.lilacnotes.presentation.components.material.MaterialButton
+import com.sawaransh.lilacnotes.presentation.components.PinButton
+import com.sawaransh.lilacnotes.presentation.components.SelectAllButton
+import com.sawaransh.lilacnotes.presentation.components.SettingsButton
+import com.sawaransh.lilacnotes.presentation.components.TitleText
+import com.sawaransh.lilacnotes.presentation.components.VaultButton
+import com.sawaransh.lilacnotes.presentation.components.defaultScreenEnterAnimation
+import com.sawaransh.lilacnotes.presentation.components.defaultScreenExitAnimation
+import com.sawaransh.lilacnotes.presentation.screens.home.viewmodel.HomeViewModel
+import com.sawaransh.lilacnotes.presentation.screens.home.widgets.NoteFilter
+import com.sawaransh.lilacnotes.presentation.screens.settings.model.SettingsViewModel
+import com.sawaransh.lilacnotes.presentation.screens.settings.settings.PasswordPrompt
+import com.sawaransh.lilacnotes.presentation.screens.settings.settings.shapeManager
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+
+
+@Composable
+fun HomeView (
+    viewModel: HomeViewModel = hiltViewModel(),
+    settingsModel: SettingsViewModel,
+    onSettingsClicked: () -> Unit,
+    onNoteClicked: (Int, Boolean) -> Unit
+) {
+    val context = LocalContext.current
+    if (viewModel.isPasswordPromptVisible.value) {
+        PasswordPrompt(
+            context = context,
+            text = stringResource(id = R.string.password_continue),
+            settingsViewModel = settingsModel,
+            onExit = { password ->
+                if (password != null) {
+                    if (password.text.isNotBlank()) {
+                        viewModel.encryptionHelper.setPassword(password.text)
+                        viewModel.noteUseCase.observe()
+                    }
+                }
+                viewModel.toggleIsPasswordPromptVisible(false)
+            }
+        )
+    }
+
+    LaunchedEffect(settingsModel.databaseUpdate.value) {
+        if (settingsModel.databaseUpdate.value) {
+            viewModel.noteUseCase.observe()
+            settingsModel.databaseUpdate.value = false
+        }
+    }
+    val containerColor = getContainerColor(settingsModel)
+    var filter by rememberSaveable { mutableStateOf(0) }
+    val all = viewModel.getAllNotes()
+    val descending = settingsModel.settings.value.sortDescending
+    val ordered = remember(all, descending, filter) {
+        all.filter { when (filter) {
+            1 -> it.pinned
+            2 -> checklist.containsMatchIn(it.description)
+            else -> true
+        } }.sortedWith(sorter(descending))
+    }
+    val query = viewModel.searchQuery.value
+    val visible = remember(ordered, query) {
+        if (query.isBlank()) ordered else ordered.filter {
+            it.name.contains(query, true) || it.description.contains(query, true)
+        }
+    }
+    MaterialScaffold(
+        floatingActionButton = { NewNoteButton { onNoteClicked(it, viewModel.isVaultMode.value) } },
+        topBar = {
+            AnimatedVisibility(
+                visible = viewModel.selectedNotes.isNotEmpty(),
+                enter = defaultScreenEnterAnimation(),
+                exit = defaultScreenExitAnimation()
+            ) {
+                SelectedNotesTopAppBar(
+                    selectedNotes = viewModel.selectedNotes,
+                    allNotes = visible,
+                    settingsModel = settingsModel,
+                    onPinClick = { viewModel.pinOrUnpinNotes() },
+                    onDeleteClick = { viewModel.toggleIsDeleteMode(true) },
+                    onSelectAllClick = { selectAllNotes(viewModel, visible) },
+                    onCloseClick = { viewModel.selectedNotes.clear() }
+                )
+            }
+            AnimatedVisibility(
+                viewModel.selectedNotes.isEmpty(),
+                enter = defaultScreenEnterAnimation(),
+                exit = defaultScreenExitAnimation()
+            ) {
+                NotesSearchBar(
+                    filter = filter,
+                    onFilter = { filter = it },
+                    settingsModel = settingsModel,
+                    query = viewModel.searchQuery.value,
+                    onQueryChange = { viewModel.changeSearchQuery(it) },
+                    onSettingsClick = onSettingsClicked,
+                    onClearClick = { viewModel.changeSearchQuery("") },
+                    viewModel = viewModel,
+                    onVaultClicked = {
+                        if (!viewModel.isVaultMode.value) {
+                            viewModel.toggleIsPasswordPromptVisible(true)
+                        } else {
+                            viewModel.toggleIsVaultMode(false)
+                            viewModel.encryptionHelper.removePassword()
+                        }
+                    }
+                )
+            }
+        },
+        content = {
+            com.sawaransh.lilacnotes.sync.RefreshNotes(
+                enabled = !viewModel.isVaultMode.value && viewModel.selectedNotes.isEmpty()
+            ) {
+                NoteFilter(
+                    settingsViewModel = settingsModel,
+                    containerColor = containerColor,
+                    shape = shapeManager(
+                        radius = settingsModel.settings.value.cornerRadius / 2,
+                        isBoth = true
+                    ),
+                    onNoteClicked = { onNoteClicked(it, viewModel.isVaultMode.value)  },
+                    notes = visible,
+                    selectedNotes = viewModel.selectedNotes,
+                    viewMode = settingsModel.settings.value.viewMode,
+                    searchText = viewModel.searchQuery.value.ifBlank { null },
+                    isDeleteMode = viewModel.isDeleteMode.value,
+                    onNoteUpdate = { note -> CoroutineScope(Dispatchers.IO).launch {viewModel.noteUseCase.addNote(note) } },
+                    onDeleteNote = {
+                        viewModel.toggleIsDeleteMode(false)
+                        viewModel.noteUseCase.deleteNoteById(it)
+                    },
+                )
+            }
+        }
+    )
+}
+
+@Composable
+fun getContainerColor(settingsModel: SettingsViewModel): Color {
+    return if (settingsModel.settings.value.extremeAmoledMode) Color.Black else MaterialTheme.colorScheme.surfaceContainer
+}
+
+@Composable
+private fun NewNoteButton(onNoteClicked: (Int) -> Unit) {
+    NotesButton(text = stringResource(R.string.new_note)) {
+        onNoteClicked(0)
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SelectedNotesTopAppBar(
+    selectedNotes: List<Note>,
+    allNotes: List<Note>,
+    settingsModel: SettingsViewModel,
+    onPinClick: () -> Unit,
+    onDeleteClick: () -> Unit,
+    onSelectAllClick: () -> Unit,
+    onCloseClick: () -> Unit
+) {
+    var deletelaert by remember {
+        mutableStateOf(false)
+    }
+    AnimatedVisibility(visible = deletelaert) {
+        AlertDialog(onDismissRequest = { deletelaert = false }, title = {
+            Text(
+                text = stringResource(id = R.string.alert_text)
+            )
+        }, confirmButton = {
+            TextButton(onClick = { deletelaert=false
+                onDeleteClick()
+            }) {
+                Text(text = stringResource(id = R.string.yes), color = MaterialTheme.colorScheme.error )
+            }
+        },
+            dismissButton = {
+                TextButton(onClick = { deletelaert = false }) {
+                    Text(text =stringResource(id = R.string.cancel))
+                }
+            })
+
+    }
+    TopAppBar(
+        modifier = Modifier.padding(bottom = 36.dp),
+        colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = Color.Transparent
+        ),
+        title = { TitleText(titleText = selectedNotes.size.toString()) },
+        navigationIcon = { CloseButton(onCloseClicked = onCloseClick) },
+        actions = {
+            Row {
+                PinButton(isPinned = selectedNotes.all { it.pinned }, onClick = onPinClick)
+                DeleteButton(onClick =  {deletelaert = true})
+                SelectAllButton(
+                    enabled = selectedNotes.size != allNotes.size,
+                    onClick = onSelectAllClick
+                )
+            }
+        }
+    )
+}
+
+private val checklist = Regex("""(?m)^\s*(?:[-*]\s+)?\[[ xX]\]""")
+
+@Composable
+private fun NotesSearchBar(
+    filter: Int,
+    onFilter: (Int) -> Unit,
+    settingsModel: SettingsViewModel,
+    viewModel: HomeViewModel,
+    query: String,
+    onQueryChange: (String) -> Unit,
+    onSettingsClick: () -> Unit,
+    onVaultClicked: () -> Unit,
+    onClearClick: () -> Unit
+) {
+    var searching by rememberSaveable { mutableStateOf(false) }
+    val colors = MaterialTheme.colorScheme
+    val focus = remember { FocusRequester() }
+    val closeSearch = { onClearClick(); searching = false }
+    BackHandler(searching) { closeSearch() }
+    Column(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = if (settingsModel.settings.value.makeSearchBarLonger) 12.dp else 18.dp)) {
+        Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (searching || query.isNotEmpty()) {
+                Surface(shape = CircleShape, color = colors.surfaceContainerLow, modifier = Modifier.weight(1f)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Rounded.Search, null, modifier = Modifier.padding(horizontal = 14.dp))
+                        BasicTextField(value = query, onValueChange = onQueryChange, singleLine = true,
+                            modifier = Modifier.weight(1f).focusRequester(focus),
+                            textStyle = MaterialTheme.typography.bodyLarge.copy(color = colors.onSurface),
+                            cursorBrush = androidx.compose.ui.graphics.SolidColor(colors.primary),
+                            decorationBox = { field ->
+                                if (query.isEmpty()) Text(stringResource(R.string.search), color = colors.onSurfaceVariant)
+                                field()
+                            })
+                        IconButton(onClick = closeSearch) { Icon(Icons.Rounded.Close, stringResource(R.string.cancel)) }
+                    }
+                }
+                LaunchedEffect(Unit) { focus.requestFocus() }
+            } else {
+                Icon(painterResource(R.drawable.lilac_petals), null, tint = colors.primary, modifier = Modifier.size(29.dp))
+                Text("Lilac Notes", Modifier.weight(1f).padding(start = 10.dp), fontWeight = FontWeight.Medium,
+                    fontSize = 23.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                Surface(shape = CircleShape, color = colors.surfaceContainerLow) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(onClick = { searching = true }) { Icon(Icons.Rounded.Search, stringResource(R.string.search)) }
+                        if (settingsModel.settings.value.vaultSettingEnabled) VaultButton(viewModel.isVaultMode.value, onVaultClicked)
+                        SettingsButton(onSettingsClicked = onSettingsClick)
+                    }
+                }
+            }
+        }
+        Row(Modifier.horizontalScroll(rememberScrollState()).padding(bottom = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            val titles = listOf("All notes", stringResource(R.string.pinned), "Lists")
+            val icons = listOf(Icons.Rounded.Notes, Icons.Rounded.PushPin, Icons.Rounded.Checklist)
+            titles.forEachIndexed { index, title ->
+                Surface(selected = filter == index, onClick = { onFilter(index) },
+                    shape = CircleShape,
+                    color = if (filter == index) colors.primary else colors.surfaceVariant,
+                    contentColor = if (filter == index) colors.onPrimary else colors.onSurface) {
+                    Row(Modifier.padding(horizontal = 15.dp).heightIn(min = 42.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(icons[index], null, Modifier.size(18.dp))
+                        Text(title, Modifier.padding(start = 7.dp), style = MaterialTheme.typography.labelLarge)
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun selectAllNotes(viewModel: HomeViewModel, allNotes: List<Note>) {
+    allNotes.forEach {
+        if (!viewModel.selectedNotes.contains(it)) {
+            viewModel.selectedNotes.add(it)
+        }
+    }
+}
+
+fun sorter(descending: Boolean): Comparator<Note> {
+    return if (descending) {
+        compareByDescending { it.createdAt }
+    } else {
+        compareBy { it.createdAt }
+    }
+}

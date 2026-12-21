@@ -10,7 +10,14 @@ const reply=(data,status=200)=>Response.json(data,{status,headers:{
 export default {
   async fetch(req,env) {
     const path=new URL(req.url).pathname
-    if(req.method==='GET' && path==='/')return new Response(`<!doctype html><html lang="en"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EasyNotes Sync</title><style>body{font:17px/1.55 system-ui;background:#121316;color:#e4e5f0;display:grid;place-content:center;min-height:95vh;margin:0;padding:0 24px}main{max-width:440px}svg{width:72px}h1{font-size:32px;margin:16px 0}p{color:#c1c6de}strong{color:#e4e5f0}</style><main><svg viewBox="0 0 72 72"><rect width="72" height="72" rx="16" fill="#332f2f"/><path fill="#fddbd6" d="M48 17q-4-3-7 2l-2 3 10 7 2-4q3-4-3-8M37 25 22 47l-1 9 9-4 17-21z"/></svg><h1>EasyNotes Sync</h1><p>Open <strong>Settings → Device sync</strong> on your Mac. Enable cloud sync and scan the private code from <strong>Settings → Desktop sync</strong> in Easy Notes Sync on Android.</p><p>Your notes are encrypted on your devices. Keep your pairing code private.</p></main></html>`,{headers:{'Content-Type':'text/html;charset=utf-8','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'"}})
+    if(req.method==='GET' && path==='/')return new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lilac Notes · Sync</title><style>body{font:17px/1.55 system-ui;background:#faf8fc;color:#201c29;display:grid;place-content:center;min-height:100svh;margin:0}main{max-width:440px;padding:32px}h1{font-size:32px;font-weight:600;letter-spacing:-1px;margin:16px 0}p{color:#625d6b}strong{color:#70538f}@media(prefers-color-scheme:dark){body{background:#17141d;color:#edeaf3}strong{color:#d5bced}p{color:#c9c3d2}}</style><main><svg width="78" height="78" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
+  <circle cx="54" cy="54" r="54" fill="#321352"/>
+  <path fill="#F2E6FF" d="M31,27 C43,27 51.8,34 52,48.8 Q52,52 48.8,52 C34,51.8 27,43 27,31 Q27,27 31,27 Z"/>
+  <path fill="#E4CEFF" d="M81,31 C81,43 74,51.8 59.2,52 Q56,52 56,48.8 C56.2,34 65,27 77,27 Q81,27 81,31 Z"/>
+  <path fill="#D4B4F5" d="M77,81 C65,81 56.2,74 56,59.2 Q56,56 59.2,56 C74,56.2 81,65 81,77 Q81,81 77,81 Z"/>
+  <path fill="#E4CEFF" d="M27,77 C27,65 34,56.2 48.8,56 Q52,56 52,59.2 C51.8,74 43,81 31,81 Q27,81 27,77 Z"/>
+</svg>
+<h1>Lilac Notes</h1><p>To pair your phone, open <strong>Settings → Device sync</strong> on your Mac and show your pairing code. On Android, open <strong>Settings → Desktop sync</strong> and scan the code.</p><p>Keep your code private. Anyone with it can read and edit your synced notes.</p></main></html>`,{headers:{'Content-Type':'text/html;charset=utf-8','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'"}})
     if(path!=='/api' || req.method!=='POST')return reply({},404)
     if(Number(req.headers.get('content-length'))>18*1024*1024)return reply({},413)
     let input

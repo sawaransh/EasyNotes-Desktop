@@ -11,7 +11,7 @@ function readImport(file) {
   if (ext.toLowerCase() !== '.zip') return [{
     title: basename(file, ext), body: readFileSync(file, 'utf8'), pinned: false, created: Date.now()
   }]
-  const dir = mkdtempSync(join(tmpdir(), 'easynotes-'))
+  const dir = mkdtempSync(join(tmpdir(), 'lilacnotes-'))
   let db
   try {
     const bytes = unzipSync(readFileSync(file), {

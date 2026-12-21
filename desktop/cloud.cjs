@@ -5,7 +5,15 @@ const {
   createDecipheriv,
   X509Certificate,
 } = require('node:crypto')
-const ENDPOINT = 'https://sync.example.com/api'
+// Built-in hosting is opt-in. A self-hosted installation needs only a pairing code.
+const { existsSync, readFileSync } = require('node:fs')
+const { resolve } = require('node:path')
+const { homedir } = require('node:os')
+const relayFile = [
+  resolve(homedir(), 'Projects', 'LilacNotes', '.private', 'endpoint'),
+  resolve(__dirname, '../.private/endpoint'),
+].find(p => existsSync(p))
+const ENDPOINT = relayFile ? readFileSync(relayFile, 'utf8').trim() : null
 const hex = () => randomBytes(32).toString('hex')
 const sha = (value) => createHash('sha256').update(value).digest('hex')
 function endpoint(value) {
@@ -21,7 +29,7 @@ function parseCode(raw) {
   if (
     ![cfg.key, cfg.pin, cfg.token].every((x) => typeof x === 'string' && /^[a-f0-9]{64}$/.test(x))
   )
-    throw Error('Invalid EasyNotes cloud pairing code.')
+    throw Error('Invalid Lilac Notes cloud pairing code.')
   return { cloud: cfg.cloud, token: cfg.token, key: cfg.key, pin: cfg.pin }
 }
 function seal(key, notes) {

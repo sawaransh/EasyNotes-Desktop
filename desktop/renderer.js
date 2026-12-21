@@ -24,6 +24,17 @@ let notes = api.list() || [],
 let saveTimer,
   toastTimer,
   formatPage = 0
+let activeFilter = 'all'
+const checklist = /^\s*(?:[-*]\s+)?\[[ xX]\]/m
+function filterNotes(mode) {
+  activeFilter = mode
+  for (const b of $('filters').children) b.setAttribute('aria-pressed', b.dataset.filter === mode)
+}
+for (const b of $('filters').children) b.onclick = () => {
+  filterNotes(b.dataset.filter)
+  $('collection').scrollTop = 0
+  render()
+}
 const selected = new Set()
 const body = $('body')
 const effects = () => !matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -65,7 +76,9 @@ function confirmDelete(fn) {
 function filtered() {
   const query = $('search').value.trim().toLowerCase()
   return notes
-    .filter((n) => n.deleted === inTrash && (n.title + '\n' + n.body).toLowerCase().includes(query))
+    .filter((n) => n.deleted === inTrash &&
+      (inTrash || activeFilter === 'all' || (activeFilter === 'lists' ? checklist.test(n.body) : n.pinned)) &&
+      (!query || (n.title + '\n' + n.body).toLowerCase().includes(query)))
     .sort((a, b) => (prefs.descending ? -1 : 1) * (a.created - b.created))
 }
 function layout() {
@@ -76,11 +89,14 @@ function layout() {
     const columns = Array(count).fill(0)
     const w = (width - (count - 1) * 12) / count
     for (const el of grid.children) el.style.width = w + 'px'
+    // Batch layout reads before updating positions to avoid a reflow per card.
+    const heights = Array.from(grid.children, el => el.offsetHeight)
+    let index = 0
     for (const el of grid.children) {
       const column = columns.indexOf(Math.min(...columns))
       el.style.left = (w + 12) * column + 'px'
       el.style.top = columns[column] + 'px'
-      columns[column] += el.offsetHeight + 12
+      columns[column] += heights[index++] + 12
     }
     grid.style.height = Math.max(...columns) + 'px'
   }
@@ -92,7 +108,7 @@ $('cards').addEventListener('load', layout, true)
 function selection() {
   const active = selected.size > 0
   $('selection').hidden = !active && !inTrash
-  $('searchBar').hidden = active || inTrash
+  $('mast').hidden = $('filters').hidden = active || inTrash
   $('newNote').hidden = inTrash || active
   $('count').textContent = active ? selected.size : 'Trash'
   $('cancel').firstChild.textContent = active ? 'close' : 'arrow_back'
@@ -115,6 +131,8 @@ function select(id, force = false) {
 function cardFor(n) {
   const card = make('div', 'card')
   card.dataset.id = n.id
+  if (n.pinned) card.classList.add('pin-card')
+  else if (checklist.test(n.body)) card.classList.add('list-card')
   card.tabIndex = 0
   card.setAttribute('role', 'button')
   function part(field, content) {
@@ -168,7 +186,7 @@ function render(animate = false) {
     ? 'Trash is empty.'
     : search
       ? 'No notes found.'
-      : 'No created notes.'
+      : activeFilter === 'pinned' ? 'No pinned notes' : activeFilter === 'lists' ? 'No checklists' : 'Your notes will appear here'
   root.replaceChildren()
   const pinned = list.filter((n) => n.pinned)
   function group(items, label) {
@@ -196,6 +214,7 @@ function home(clear = false) {
   current = null
   selected.clear()
   if (clear) {
+    filterNotes('all')
     $('search').value = ''
     $('collection').scrollTop = 0
   }
@@ -388,7 +407,7 @@ async function importNotes() {
     home(true)
     toast(count + ' imported. Vault notes and duplicates are skipped.')
   } catch {
-    toast('Use Markdown, text, or an unpassworded EasyNotes v4 ZIP up to 32 MB.')
+    toast('Use Markdown, text, or an unpassworded version 4 ZIP up to 32 MB.')
   }
 }
 window.addEventListener('blur', flush)

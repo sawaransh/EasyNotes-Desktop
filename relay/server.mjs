@@ -61,7 +61,7 @@ export function createRelay(path, ownerHash) {
 
 if (import.meta.main) {
   process.umask(0o077)
-  const dir = process.env.EASY_DATA || '.private/relay'
+  const dir = process.env.LILAC_DATA || '.private/relay'
   const hashFile = join(dir, 'owner.sha256')
   if (process.argv[2] === 'init') {
     mkdirSync(dir, { recursive: true, mode: 0o700 })
@@ -72,6 +72,6 @@ if (import.meta.main) {
   } else {
     const hash = readFileSync(hashFile, 'utf8').trim()
     const server = createRelay(join(dir, 'notes.db'), hash)
-    server.listen(8787, '127.0.0.1', () => console.log('EasyNotes listening on 127.0.0.1:8787'))
+    server.listen(8787, '127.0.0.1', () => console.log('Lilac Notes listening on 127.0.0.1:8787'))
   }
 }

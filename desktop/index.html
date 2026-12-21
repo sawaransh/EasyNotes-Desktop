@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; form-action 'none'; base-uri 'none'">
-<title>Easy Notes</title>
+<title>Lilac Notes</title>
 <link rel="stylesheet" href="style.css">
 <script defer src="../node_modules/markdown-it/dist/browser/markdown-it.umd.min.js"></script>
 <script defer src="markdown.js"></script>
@@ -14,13 +14,21 @@
 <body>
 <div id="drag"></div>
 <main id="home" hidden>
-  <header id="searchBar">
+  <div id="mast">
+    <div id="brand"><span aria-hidden="true"></span>Lilac Notes</div>
+    <header id="searchBar">
     <label for="search"><i>search</i></label>
-    <input id="search" type="text" placeholder="Search" aria-label="Search notes" autocomplete="off">
+    <input id="search" type="text" placeholder="Search notes" aria-label="Search notes" autocomplete="off">
     <button id="clear" title="Clear" hidden><i>close</i></button>
     <button id="refresh" title="Refresh notes" aria-label="Refresh notes" hidden><i>refresh</i></button>
     <button id="settings" title="Settings"><i>settings</i></button>
-  </header>
+    </header>
+  </div>
+  <nav id="filters" aria-label="Note filters">
+    <button data-filter="all" aria-pressed="true"><i>notes</i>All notes</button>
+    <button data-filter="pinned" aria-pressed="false"><i>push_pin</i>Pinned</button>
+    <button data-filter="lists" aria-pressed="false"><i>checklist</i>Lists</button>
+  </nav>
   <header id="selection" hidden>
     <button id="cancel" title="Close"><i>close</i></button>
     <span id="count"></span>
@@ -99,7 +107,7 @@
   <button id="enable">Enable Wi-Fi sync</button></details>
   <div id="pair" hidden>
     <img id="qr" alt="Private pairing QR code" width="210">
-    <p>Open <strong>Settings → Desktop sync</strong> in Easy Notes Sync on Android. Scan the code and tap <strong>Pair and sync</strong>.</p>
+    <p>Open <strong>Settings → Desktop sync</strong> in Lilac Notes on Android. Scan the code and tap <strong>Pair and sync</strong>.</p>
     <p>Anyone with the code can read and change your regular notes. Vault notes stay on Android.</p>
     <button id="copy"><i>content_copy</i>Copy pairing code</button>
   </div>

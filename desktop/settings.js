@@ -3,6 +3,7 @@ const systemDark = matchMedia('(prefers-color-scheme: dark)')
 let syncLabel = 'Set up sync'
 const palette = [
   '',
+  '#d4b4f5',
   '#fbd9d4',
   '#fce38a',
   '#fbffb1',
@@ -74,7 +75,7 @@ function swatches() {
   holder.id = 'swatches'
   for (const color of palette) {
     const b = make('button')
-    b.style.background = color || '#4c5e8b'
+    b.style.background = color || '#70538f'
     b.title = color || 'Default'
     if (color === (prefs.accent || '')) b.append(make('i', '', 'check'))
     b.onclick = () => {
@@ -91,17 +92,20 @@ function information() {
   img.id = 'aboutIcon'
   img.src = 'mark.svg'
   const link = make('button', '', 'Source code')
-  link.onclick = () => api.link('https://github.com/sawaransh/EasyNotes-Desktop')
+  link.onclick = () => api.link('https://github.com/sawaransh/LilacNotes')
   el.append(
     img,
-    make('p', '', 'EasyNotes Desktop 0.2.0'),
+    make('p', '', 'Lilac Notes 1.0.0'),
     make(
       'p',
       '',
-      'Based on Easy Notes by kin69 and contributors. Released under GPL-3.0-or-later.',
+      'By Sawaransh · GPL-3.0-or-later',
     ),
     link,
   )
+  const credits = make('button', '', 'Open-source notices')
+  credits.onclick = () => api.link('https://github.com/sawaransh/LilacNotes/blob/main/NOTICE.md')
+  el.append(credits)
   modal('About', el)
 }
 function settingsPage(page = 'settings', keep = false) {
@@ -148,14 +152,22 @@ function settingsPage(page = 'settings', keep = false) {
     content.append(block)
   }
   if (page === 'settings') {
-    const support = make('button', 'setting support')
-    support.append(
-      make('span', 'text', 'Support'),
-      make('small', '', 'Show your love'),
-      make('i', '', 'chevron_right'),
-    )
-    support.onclick = () => api.link('https://ko-fi.com/kin69_')
-    content.append(support)
+    const brand = make('div','identity')
+    const img = make('img')
+    img.src = 'mark.svg'
+    img.alt = ''
+    const buttons = make('div','identity-actions')
+    for (const [label, icon, url] of [
+      ['Support', 'favorite_border', 'https://buymeacoffee.com/sawaransh'],
+      ['Feedback', 'chat_bubble_outline', 'https://github.com/sawaransh/LilacNotes/issues/new'],
+    ]) {
+      const b = make('button')
+      b.append(make('i','',icon),label)
+      b.onclick = () => api.link(url)
+      buttons.append(b)
+    }
+    brand.append(img,make('strong','','Lilac Notes'),buttons)
+    content.append(brand)
     group(
       ['palette', 'Colors & Styles', 'Themes • Size • Font', () => settingsPage('colors')],
       ['text_fields', 'Behavior', 'Markdown • Editing • Preview', () => settingsPage('behavior')],

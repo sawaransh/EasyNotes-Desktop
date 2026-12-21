@@ -46,8 +46,8 @@ test('a bad change rolls the entire batch back',()=>{
   assert.equal(db.exchange([good])[0].body,'edited')
 })
 
-test('EasyNotes ZIP migration skips encrypted rows and reimports',t=>{
-  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'easy-fixture-'))
+test('LilacNotes ZIP migration skips encrypted rows and reimports',t=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'lilac-fixture-'))
   t.after(()=>fs.rmSync(dir,{recursive:true,force:true}))
   const p=path.join(dir,'note-list.db')
   const sql=new DatabaseSync(p)

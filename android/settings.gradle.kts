@@ -20,6 +20,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Easy Notes"
+rootProject.name = "Lilac Notes"
 include(":app")
  

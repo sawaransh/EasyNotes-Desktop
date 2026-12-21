@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">इज़ी नोट्स</string>
+    <string name="app_name">Lilac Notes</string>
     <string name="home_screen">नोट्स</string>
     <string name="new_note">नया नोट</string>
     <string name="dark_theme">काला थीम</string>
@@ -110,7 +110,7 @@
     <string name="terms_changes_title">8. शर्तों में परिवर्तन</string>
     <string name="terms_contact_title">9. हमसे संपर्क करें</string>
     <string name="terms_contact_body">इन सेवा की शर्तों या ईज़ी नोट्स के बारे में किसी भी प्रश्न के लिए, कृपया हमसे संपर्क करें</string>
-    <string name="terms_privacy_body">ईज़ी नोट्स कोई भी व्यक्तिगत डेटा एकत्र नहीं करता है। अधिक जानकारी के लिए, कृपया हमारी गोपनीयता नीति देखें जो यहां उपलब्ध है</string>
+    <string name="terms_privacy_body">Lilac Notes stores notes on this device. Optional sync sends encrypted notes to your chosen relay. Read the privacy notice at</string>
     <string name="terms_effective_date">प्रभावी तिथि</string>
     <string name="agree">स्वीकारें</string>
     <string name="terms_privacy_title">10. गोपनीयता नीति</string>

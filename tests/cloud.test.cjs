@@ -25,7 +25,7 @@ test('concurrent offline edits preserve both versions and retries do not duplica
  assert.deepEqual(merge([a],[{...b,deleted:true}],base).notes,[a])
  assert.equal(merge([sample],[b],base).notes[0].rev,2)
 })
-test('cloud catches up after shutdown, resolves racing writes and revokes access',{skip:!process.env.EASY_LIVE},async()=>{
+test('cloud catches up after shutdown, resolves racing writes and revokes access',{skip:!process.env.LILAC_LIVE},async()=>{
  const owner=readFileSync('.private/owner','utf8')
  const a=new Library(':memory:'),b=new Library(':memory:')
  let desktop=new Cloud(a)
