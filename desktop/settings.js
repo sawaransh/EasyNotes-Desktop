@@ -284,8 +284,12 @@ let syncState,
 async function status(action = 'status') {
   const state = await api.sync(
     action,
-    action === 'cloud-join' ? $('joinCode').value.trim() : $('address').value,
+    action === 'self-create'
+      ? { server: $('serverUrl').value.trim(), owner: $('serverOwner').value.trim() }
+      : action === 'cloud-join' ? $('joinCode').value.trim() : $('address').value,
   )
+  if (state.canceled) return state
+  $('refresh').hidden = !state.cloud
   const time = state.last ? new Date(state.last).toLocaleString() : 'Waiting for first sync'
   syncLabel = state.cloud
     ? state.error
@@ -301,16 +305,17 @@ async function status(action = 'status') {
   const sub = $('options').querySelector('.sync-label')
   if (sub) sub.textContent = syncLabel
   $('cloudStatus').textContent = state.error || 'Last synced ' + time
-  if (action === 'status') return
+  if (action === 'status' || action === 'cloud-now') return state
   syncState = state
   $('cloudActions').hidden = !state.cloud
   $('cloudDescription').textContent = state.cloud
-    ? 'Encrypted sync is on. The Mac checks for changes when it opens and every 15 seconds while running.'
+    ? 'Encrypted sync via ' + state.server + '. Refresh from the search bar or press ' + (api.mac ? '⌘R' : 'Ctrl+R') + ' to check now.'
     : 'Use Wi-Fi or mobile data. Your devices encrypt regular notes before upload. Android can sync while this Mac is off.' +
       (state.configured
         ? ' Switching to cloud replaces Wi-Fi sync. Re-pair your phones with the new code.'
         : '')
   $('createCloud').hidden = state.cloud || !state.canCreate
+  $('selfSection').hidden = state.cloud
   $('joinSection').hidden = state.cloud
   $('local').hidden = state.cloud
   $('local').open = state.configured && !state.cloud
@@ -326,7 +331,7 @@ async function status(action = 'status') {
     : 'Stop Wi-Fi sync'
   pairing = state.code
   if (state.qr) $('qr').src = state.qr
-  revealing = !!state.address || action === 'cloud-create' || (revealing && state.cloud)
+  revealing = !!state.address || ['cloud-create', 'self-create'].includes(action) || (revealing && state.cloud)
   reveal()
   $('syncInfo').textContent =
     state.error ||
@@ -353,6 +358,7 @@ dialog.onclose = () => {
   pairing = ''
   revealing = false
   syncState = null
+  $('serverOwner').value = ''
   $('joinCode').value = ''
   $('qr').removeAttribute('src')
 }
@@ -365,7 +371,10 @@ async function perform(action) {
   buttons.forEach((b) => (b.disabled = true))
   $('syncInfo').textContent = 'Connecting…'
   try {
-    await status(action)
+    const result = await status(action)
+    if (action === 'cloud-now' || result?.canceled)
+      $('syncInfo').textContent = ''
+    $('serverOwner').value = ''
     $('joinCode').value = ''
   } catch {
     $('syncInfo').textContent =
@@ -375,6 +384,27 @@ async function perform(action) {
     $('enable').disabled = !$('address').options.length
   }
 }
+async function refreshNotes() {
+  const button = $('refresh')
+  if (button.disabled || !flush()) return
+  if (button.hidden) return showSync()
+  button.disabled = true
+  try {
+    const state = await status('cloud-now')
+    if (!state.error && current && !reading && !dirty && current.rev) {
+      const fresh = api.list().find((n) => n.id === current.id)
+      if (fresh?.deleted) home()
+      else if (fresh && fresh.rev !== current.rev) openNote(fresh)
+    }
+    toast(state.error || 'Notes synced')
+  } catch {
+    toast('Could not refresh. Try again.')
+  } finally {
+    button.disabled = false
+  }
+}
+$('refresh').onclick = refreshNotes
+$('selfCreate').onclick = () => perform('self-create')
 $('createCloud').onclick = () => perform('cloud-create')
 $('joinCloud').onclick = () => perform('cloud-join')
 $('syncNow').onclick = () => perform('cloud-now')

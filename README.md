@@ -26,6 +26,7 @@ For an alternative migration, import an unpassworded EasyNotes v4 backup ZIP on 
 - The desktop follows the Android visual design with a responsive grid, Material icons and Roboto. Its light and dark defaults are based on the emulator theme. Android wallpaper colors, biometric lock, vault access, widgets and device-local media are platform-specific.
 
 
+- **Refresh now** by pulling down from the top of the regular notes list on Android, or using the refresh icon next to Settings on desktop (⌘R on Mac, Ctrl+R elsewhere). A refresh sends local changes and fetches changes already uploaded by other devices. Finish editing and let the source device sync first. A powered-off device catches up later.
 - New notes, edits, pin changes and deletions sync both ways. The Android notes list syncs on return and every 15 seconds while visible. The editor pauses sync. Use **Sync now** in Android settings for a manual check. Cloud mode also requests Android background sync after saves and periodically when online. Android may defer it for battery, data or app restrictions. Reopen the app after a force-stop. A running desktop checks on startup, focus, after edits and every 15 seconds. The Mac can be off while phones sync. It catches up the next time EasyNotes opens. Changes made offline stay local until the next successful sync.
 - Search titles and bodies with **⌘F**. Use **⌘N** for a new note, **⌘⇧P** to switch between writing and preview, **⌘O** to import and **⌘⇧S** to export Markdown. The desktop app supports text, Markdown and unpassworded v4 ZIP import up to 32 MiB. The filename becomes the title for Markdown and text.
 - Vault entries are excluded from transfers and desktop imports. Moving a previously shared note to the vault leaves its previous plaintext in desktop Trash. Trash retains content until restored. Image references remain text. Device-local attachments, settings and vault credentials do not transfer.
@@ -39,7 +40,7 @@ The Worker in `relay/worker.mjs` stores ciphertext in a Cloudflare R2 binding ca
 
 Keep the original Mac's installation credential at `.private/owner` private. It is excluded from source control and the app bundle. It authorizes creating and deleting libraries at this deployment. It cannot decrypt notes. On this Mac, **Delete cloud copy & revoke access** removes the hosted snapshot. Use it after synchronizing all devices. Other devices retain their local notes. Disconnecting a phone forgets that pairing only. To replace a leaked pairing code, revoke the old library, create a new one and pair devices again.
 
-A fresh Git clone can join an existing library with its pairing code. To host your own, generate a private random 32-byte hex ownership credential, configure its SHA-256 hex digest in the Worker, provision R2 and update both clients' fixed endpoint before building.
+A fresh installation can join an existing library with its pairing code or [host its own private relay](docs/self-host.md). The desktop setup screen accepts a custom HTTPS server. The QR code tells Android and additional desktops which server to use. Both clients work without a rebuild. Only pair devices you trust using your own code.
 
 ## Local Wi-Fi only
 
@@ -78,9 +79,11 @@ For the integration test, start a disposable Android emulator, make sure `adb` i
 ```sh
 (cd android && ./gradlew :app:assembleFdroidDebug :app:assembleFdroidDebugAndroidTest)
 node tests/emulator.cjs emulator-5586
+# From the provisioned Mac, run the same round trip on a disposable hosted library
+EASY_LIVE=1 node tests/emulator.cjs emulator-5586
 ```
 
-For the desktop interaction suite, install Playwright in your development environment and run `node tests/desktop.cjs` on macOS after packaging. This uses a disposable profile and sample notes.
+For the desktop interaction suite, install Playwright in your development environment and run `node tests/desktop.cjs` on macOS after packaging. This uses a disposable profile and sample notes. Set `EASY_LIVE=1` on the provisioned Mac to exercise the desktop refresh controls against a temporary library.
 
 ### Sync implementation
 

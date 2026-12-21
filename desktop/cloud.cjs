@@ -8,14 +8,21 @@ const {
 const ENDPOINT = 'https://sync.example.com/api'
 const hex = () => randomBytes(32).toString('hex')
 const sha = (value) => createHash('sha256').update(value).digest('hex')
+function endpoint(value) {
+  if (typeof value !== 'string' || !/^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)+(?::[0-9]{1,5})?\/api$/.test(value))
+    throw Error('Expected an HTTPS relay URL ending in /api.')
+  const url = new URL(value)
+  if (url.port === '0' || url.href !== value) throw Error('Invalid server address.')
+  return value
+}
 function parseCode(raw) {
   const cfg = JSON.parse(raw)
+  endpoint(cfg.cloud)
   if (
-    cfg.cloud !== ENDPOINT ||
     ![cfg.key, cfg.pin, cfg.token].every((x) => typeof x === 'string' && /^[a-f0-9]{64}$/.test(x))
   )
     throw Error('Invalid EasyNotes cloud pairing code.')
-  return cfg
+  return { cloud: cfg.cloud, token: cfg.token, key: cfg.key, pin: cfg.pin }
 }
 function seal(key, notes) {
   const nonce = randomBytes(12)
@@ -35,7 +42,7 @@ function open(key, box) {
   return data.notes
 }
 async function request(config, action, extra = {}) {
-  const r = await fetch(ENDPOINT, {
+  const r = await fetch(endpoint(config.cloud), {
     method: 'POST',
     redirect: 'error',
     signal: AbortSignal.timeout(18000),
@@ -94,15 +101,16 @@ class Cloud {
     this.error = ''
     this.config = db.get('cloud') ? parseCode(db.get('cloud')) : null
   }
-  async create(owner) {
-    if (this.config || !owner) throw Error('Installation credential required.')
+  async create(owner, server = ENDPOINT) {
+    endpoint(server)
+    if (this.config || typeof owner !== 'string' || !/^[a-f0-9]{64}$/.test(owner)) throw Error('Installation credential required.')
     const identity = this.db.get('identity')
     const pin = identity
       ? new X509Certificate(JSON.parse(identity).cert).fingerprint256
           .replaceAll(':', '')
           .toLowerCase()
       : hex()
-    const config = { cloud: ENDPOINT, pin, key: hex(), token: hex() }
+    const config = { cloud: server, pin, key: hex(), token: hex() }
     const local = this.db.all()
     const result = await request(config, 'create', {
       owner,
@@ -116,6 +124,7 @@ class Cloud {
     this.db.transaction(() => {
       this.db.set('cloud', JSON.stringify(config))
       this.db.set('cloudOwner', 'yes')
+      if (server !== ENDPOINT) this.db.set('selfHostOwner', owner)
       this.record(base, result.version)
     })
     this.config = config
@@ -129,6 +138,7 @@ class Cloud {
     if (!this.config) return
     if (this.running) await this.running
     if (this.db.get('cloudOwner') === 'yes') {
+      if (this.config.cloud !== ENDPOINT) owner = this.db.get('selfHostOwner')
       if (!owner) throw Error('Original installation credential required.')
       const r = await request(this.config, 'revoke', { owner })
       if (!r?.ok) throw Error('Could not revoke access.')
@@ -136,7 +146,7 @@ class Cloud {
     this.config = null
     this.error = ''
     this.db.transaction(() => {
-      for (const key of ['cloud', 'cloudOwner', 'cloudBase', 'cloudVersion', 'cloudLast'])
+      for (const key of ['cloud', 'cloudOwner', 'selfHostOwner', 'cloudBase', 'cloudVersion', 'cloudLast'])
         this.db.set(key, '')
     })
   }
@@ -147,6 +157,11 @@ class Cloud {
     open(cfg.key, reply.box)
     this.db.set('cloud', JSON.stringify(cfg))
     this.config = cfg
+    return this.sync()
+  }
+  async refresh() {
+    // An earlier poll can have started before this user action or the last save.
+    if (this.running) await this.running
     return this.sync()
   }
   sync() {
@@ -208,4 +223,4 @@ class Cloud {
     throw Error('Library busy')
   }
 }
-module.exports = { Cloud, seal, open, merge, request, parseCode, ENDPOINT }
+module.exports = { Cloud, seal, open, merge, request, parseCode, endpoint, ENDPOINT }

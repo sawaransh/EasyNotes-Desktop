@@ -131,25 +131,29 @@ fun HomeView (
             }
         },
         content = {
-            NoteFilter(
-                settingsViewModel = settingsModel,
-                containerColor = containerColor,
-                shape = shapeManager(
-                    radius = settingsModel.settings.value.cornerRadius / 2,
-                    isBoth = true
-                ),
-                onNoteClicked = { onNoteClicked(it, viewModel.isVaultMode.value)  },
-                notes = viewModel.getAllNotes().sortedWith(sorter(settingsModel.settings.value.sortDescending)),
-                selectedNotes = viewModel.selectedNotes,
-                viewMode = settingsModel.settings.value.viewMode,
-                searchText = viewModel.searchQuery.value.ifBlank { null },
-                isDeleteMode = viewModel.isDeleteMode.value,
-                onNoteUpdate = { note -> CoroutineScope(Dispatchers.IO).launch {viewModel.noteUseCase.addNote(note) } },
-                onDeleteNote = {
-                    viewModel.toggleIsDeleteMode(false)
-                    viewModel.noteUseCase.deleteNoteById(it)
-                },
-            )
+            com.kin.easynotes.sync.RefreshNotes(
+                enabled = !viewModel.isVaultMode.value && viewModel.selectedNotes.isEmpty()
+            ) {
+                NoteFilter(
+                    settingsViewModel = settingsModel,
+                    containerColor = containerColor,
+                    shape = shapeManager(
+                        radius = settingsModel.settings.value.cornerRadius / 2,
+                        isBoth = true
+                    ),
+                    onNoteClicked = { onNoteClicked(it, viewModel.isVaultMode.value)  },
+                    notes = viewModel.getAllNotes().sortedWith(sorter(settingsModel.settings.value.sortDescending)),
+                    selectedNotes = viewModel.selectedNotes,
+                    viewMode = settingsModel.settings.value.viewMode,
+                    searchText = viewModel.searchQuery.value.ifBlank { null },
+                    isDeleteMode = viewModel.isDeleteMode.value,
+                    onNoteUpdate = { note -> CoroutineScope(Dispatchers.IO).launch {viewModel.noteUseCase.addNote(note) } },
+                    onDeleteNote = {
+                        viewModel.toggleIsDeleteMode(false)
+                        viewModel.noteUseCase.deleteNoteById(it)
+                    },
+                )
+            }
         }
     )
 }

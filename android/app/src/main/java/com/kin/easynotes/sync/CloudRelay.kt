@@ -10,12 +10,14 @@ import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.SecretKeySpec
 import javax.net.ssl.HttpsURLConnection
 
-internal const val ENDPOINT = "https://sync.example.com/api"
+internal val relayAddress = Regex("""https://[a-z0-9-]+(?:\.[a-z0-9-]+)+(?::[0-9]{1,5})?/api""")
 
 internal class CloudRelay(private val config: JSONObject) {
+    private val endpoint = config.getString("cloud")
+    val server = URL(endpoint).authority
     private val key: SecretKeySpec
     init {
-        require(config.getString("cloud") == ENDPOINT)
+        require(endpoint.matches(relayAddress) && (URL(endpoint).port.let { it == -1 || it in 1..65535 }))
         val raw = config.getString("key")
         require(raw.matches(Regex("[a-f0-9]{64}")))
         key = SecretKeySpec(raw.chunked(2).map { it.toInt(16).toByte() }.toByteArray(), "AES")
@@ -40,7 +42,7 @@ internal class CloudRelay(private val config: JSONObject) {
     }
 
     private fun call(action: String, version: String?, box: String? = null): JSONObject? {
-        val url = URL(ENDPOINT).openConnection() as HttpsURLConnection
+        val url = URL(endpoint).openConnection() as HttpsURLConnection
         try {
             url.instanceFollowRedirects = false
             url.connectTimeout = 10000

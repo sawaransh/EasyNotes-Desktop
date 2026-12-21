@@ -18,6 +18,7 @@
     <label for="search"><i>search</i></label>
     <input id="search" type="text" placeholder="Search" aria-label="Search notes" autocomplete="off">
     <button id="clear" title="Clear" hidden><i>close</i></button>
+    <button id="refresh" title="Refresh notes" aria-label="Refresh notes" hidden><i>refresh</i></button>
     <button id="settings" title="Settings"><i>settings</i></button>
   </header>
   <header id="selection" hidden>
@@ -79,6 +80,12 @@
     <details id="joinSection"><summary>Join an existing library</summary>
       <input type="password" autocomplete="off" id="joinCode" placeholder="Private pairing code">
       <button id="joinCloud">Pair and sync</button>
+    </details>
+    <details id="selfSection"><summary>Use your own server</summary>
+      <p>Enter your HTTPS relay address and the setup code generated on your server. This uploads your regular notes in encrypted form.</p>
+      <input type="url" autocomplete="off" id="serverUrl" aria-label="Server URL" placeholder="https://sync.example.com/api">
+      <input type="password" autocomplete="off" id="serverOwner" aria-label="Server setup code" placeholder="Server setup code">
+      <button id="selfCreate">Create private library</button>
     </details>
     <div id="cloudActions" hidden>
       <p id="cloudStatus"></p>

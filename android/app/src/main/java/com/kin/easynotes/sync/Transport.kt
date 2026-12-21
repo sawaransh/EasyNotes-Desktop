@@ -16,7 +16,7 @@ internal fun digest(bytes: ByteArray): String = MessageDigest.getInstance("SHA-2
 internal class Pairing(text: String) {
     private val config = JSONObject(text)
     val cloud = if (config.has("cloud")) CloudRelay(config) else null
-    val address = if (cloud == null) config.getString("address") else "EasyNotes Cloud"
+    val address = if (cloud == null) config.getString("address") else cloud.server
     val pin = config.getString("pin")
     private val token = config.getString("token")
     private val port = if(cloud == null) config.getInt("port") else 443

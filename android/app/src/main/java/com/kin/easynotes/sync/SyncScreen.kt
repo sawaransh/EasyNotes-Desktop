@@ -110,7 +110,7 @@ fun SyncScreen(settings: SettingsViewModel, nav: NavController, model: SyncModel
             Text("Sync shares regular notes and deletions. Vault entries stay on this device. Moving a shared note to the vault leaves a copy in desktop Trash.",
                 style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
-            if (candidate != null) Text("Share with $candidate only if this is your computer.")
+            if (candidate != null) Text("Only pair if you trust $candidate and the device showing the code. Pairing merges your regular notes.")
             if (code.isNotBlank() && candidate == null) Text("Invalid pairing code")
             Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Button(modifier = Modifier.weight(1f).height(48.dp), enabled = !busy && (candidate != null || (code.isBlank() && address != null)), onClick = {
@@ -135,7 +135,7 @@ fun SyncScreen(settings: SettingsViewModel, nav: NavController, model: SyncModel
             if (message.isNotBlank()) Text(message, color = colors.primary, modifier = Modifier.padding(12.dp))
             if (cloud && service.lastSync()>0) Text("Last synced " + java.text.DateFormat.getDateTimeInstance().format(java.util.Date(service.lastSync())),
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
-            Text(if(cloud) "Cloud sync runs after saves, on the notes list and periodically in the background. Your computer can be off. Android may delay background checks."
+            Text(if(cloud) "Pull down on the notes list to sync now. Cloud sync also runs after saves and in the background. Your computer can be off. Android may delay background checks."
                 else "Cloud sync works over Wi-Fi or mobile data. Local sync requires the same Wi-Fi and the desktop app to stay open.",
                 style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))

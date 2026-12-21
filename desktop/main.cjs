@@ -13,7 +13,7 @@ const fs = require('node:fs')
 const { Library } = require('./library.cjs')
 const { Host, addresses } = require('./sync.cjs')
 const QRCode = require('qrcode')
-const { Cloud } = require('./cloud.cjs')
+const { Cloud, parseCode, ENDPOINT } = require('./cloud.cjs')
 const { resolve } = require('node:path')
 
 process.umask(0o077)
@@ -60,12 +60,16 @@ async function launch() {
   const setup = () => setupPaths.find((p) => fs.existsSync(p))
   const owner = () => (setup() ? fs.readFileSync(setup(), 'utf8').trim() : null)
   let delayed,
-    changing = false
+    changing = false,
+    draining = false
   function queue(ms = 800) {
     if (!cloud.config) return
     clearTimeout(delayed)
     delayed = setTimeout(() => {
-      if (!changing) cloud.sync()
+      if (!changing) {
+        delayed = null
+        cloud.sync()
+      }
     }, ms)
   }
   const poll = setInterval(() => {
@@ -76,6 +80,17 @@ async function launch() {
     clearInterval(poll)
     clearTimeout(delayed)
     host.stop()
+  })
+  // The renderer flushes on beforeunload. Give a final queued edit a chance
+  // to reach the relay, without trapping the user on a slow/offline connection.
+  app.on('will-quit', (event) => {
+    if (draining || !cloud.config || changing || (!delayed && !cloud.running)) return
+    event.preventDefault()
+    draining = true
+    clearTimeout(delayed)
+    const upload = delayed ? cloud.refresh() : cloud.running
+    Promise.race([upload, new Promise((done) => setTimeout(done, 4000))])
+      .finally(() => app.quit())
   })
   let starting = false
   async function start(address) {
@@ -113,9 +128,28 @@ async function launch() {
       changing = true
       try {
         if (action === 'cloud-create') await cloud.create(owner())
-        if (action === 'cloud-join') await cloud.join(address)
+        if (action === 'self-create') {
+          if (!address?.server || address.server === ENDPOINT) throw Error('Enter your own server.')
+          await cloud.create(address.owner, address.server)
+        }
+        if (action === 'cloud-join') {
+          const { cloud: server } = parseCode(address)
+          const { response } = await dialog.showMessageBox(win, {
+            type: 'question',
+            buttons: ['Cancel', 'Pair and sync'],
+            defaultId: 0, cancelId: 0,
+            message: 'Merge regular notes with this library?',
+            detail: 'Server: ' + new URL(server).host + '\nOnly pair using a code from your own device. Anyone with this code can read and edit your synced notes.',
+          })
+          if (response !== 1) return { canceled: true }
+          await cloud.join(address)
+        }
         if (action === 'cloud-stop') await cloud.disconnect(owner())
-        if (action === 'cloud-now') await cloud.sync()
+        if (action === 'cloud-now') {
+          clearTimeout(delayed)
+          delayed = null
+          await cloud.refresh()
+        }
         if (cloud.config && library.get('address')) host.stop(true)
         if (action === 'enable') {
           if (cloud.config) throw Error('Disconnect cloud sync first.')
@@ -127,10 +161,11 @@ async function launch() {
     }
     if (action === 'disable') host.stop(true)
     const pairing = cloud.config || host.pairing
-    const code = action !== 'status' && pairing ? JSON.stringify(pairing) : ''
+    const code = !['status', 'cloud-now'].includes(action) && pairing ? JSON.stringify(pairing) : ''
     return {
       cloud: !!cloud.config,
       canCreate: !!setup(),
+      server: cloud.config && new URL(cloud.config.cloud).host,
       owner: library.get('cloudOwner') === 'yes',
       error: cloud.config ? cloud.error : '',
       addresses: addresses(),
@@ -231,6 +266,7 @@ async function launch() {
       {
         label: 'View',
         submenu: [
+          item('Refresh Notes', 'CmdOrCtrl+R', 'refresh'),
           item('Search', 'CmdOrCtrl+F', 'search'),
           item('Toggle Preview', 'CmdOrCtrl+Shift+P', 'preview'),
           item('Settings', 'CmdOrCtrl+,', 'settings'),

@@ -20,7 +20,7 @@ export default {
     const bucket=env.BUCKET
     const {action,version,box}=input
     if(action==='create'||action==='revoke'){
-      if(!secret(input.owner)||await digest(input.owner)!==OWNER)return reply({},403)
+      if(!secret(input.owner)||await digest(input.owner)!==(env.OWNER_SHA256 ?? OWNER))return reply({},403)
       if(action==='revoke'){
         await bucket.delete(key)
         return reply({ok:true})

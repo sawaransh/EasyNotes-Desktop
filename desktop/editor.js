@@ -179,6 +179,9 @@ api.command((id) => {
   }
   if (document.querySelector('dialog[open]')) return
   switch (id) {
+    case 'refresh':
+      refreshNotes()
+      break
     case 'search':
       if (flush()) {
         inTrash = false

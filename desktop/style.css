@@ -872,7 +872,12 @@ dialog input {
 .cloud-heading,#cloudActions {display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .cloud-heading {color:var(--primary);font-size:17px}
 #cloudActions p {width:100%;margin:0}
-#createCloud,#joinCloud,#enable,#showCode {color:var(--on);background:var(--primary)}
+#searchBar input {min-width:0}
+#refresh:disabled i {animation:refresh-spin 1s linear infinite}
+@keyframes refresh-spin {to {transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce) {#refresh:disabled i {animation:none}}
+#serverOwner,#selfCreate {margin-top:10px}
+#selfCreate,#createCloud,#joinCloud,#enable,#showCode {color:var(--on);background:var(--primary)}
 #joinCloud,#enable {margin-top:10px}
 #syncDialog footer {justify-content:space-between}
 #syncDialog footer button {padding-inline:8px}

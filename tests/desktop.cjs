@@ -7,7 +7,7 @@ const assert = require('node:assert/strict')
 const profile = mkdtempSync(join(tmpdir(), 'easy-desktop-'))
 const executablePath = join(
   process.cwd(),
-  'dist/EasyNotes-darwin-' + process.arch + '/EasyNotes.app/Contents/MacOS/EasyNotes',
+  process.env.EASY_DIST || 'dist', 'EasyNotes-darwin-' + process.arch + '/EasyNotes.app/Contents/MacOS/EasyNotes',
 )
 const launch = () => _electron.launch({ executablePath, args: ['--user-data-dir=' + profile] })
 async function run() {
@@ -102,6 +102,32 @@ async function run() {
     assert.equal(await w.isVisible('#syncDialog'), true)
     await click('#close')
     await click('#return')
+    if (process.env.EASY_LIVE) {
+      const { Cloud } = require('../desktop/cloud.cjs')
+      const { Library } = require('../desktop/library.cjs')
+      const peer = new Cloud(new Library(':memory:'))
+      await w.evaluate(() => window.notesAPI.sync('cloud-create')).then(async ({code}) => {
+        try {
+          await peer.join(code)
+          const note = peer.db.all()[0]
+          peer.db.save({...note, title:'Remote update'})
+          await peer.refresh()
+          await click('#refresh')
+          await w.getByText('Remote update',{exact:true}).first().waitFor({timeout:10000})
+          await w.waitForSelector('#refresh:enabled')
+          peer.db.save({...peer.db.all()[0], title:'Second update'})
+          await peer.refresh()
+          await app.evaluate(({ Menu }) => {
+            const view = Menu.getApplicationMenu().items.find(i => i.label === 'View')
+            view.submenu.items.find(i => i.label === 'Refresh Notes').click()
+          })
+          await w.getByText('Second update',{exact:true}).first().waitFor({timeout:10000})
+          await w.waitForSelector('#refresh:enabled')
+        } finally {
+          await w.evaluate(() => window.notesAPI.sync('cloud-stop'))
+        }
+      })
+    }
     assert.equal(await w.locator('.card').count(), 8)
     assert.deepEqual(errors, [])
     await app.close()
