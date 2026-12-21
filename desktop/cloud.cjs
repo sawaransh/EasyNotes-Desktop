@@ -5,15 +5,6 @@ const {
   createDecipheriv,
   X509Certificate,
 } = require('node:crypto')
-// Built-in hosting is opt-in. A self-hosted installation needs only a pairing code.
-const { existsSync, readFileSync } = require('node:fs')
-const { resolve } = require('node:path')
-const { homedir } = require('node:os')
-const relayFile = [
-  resolve(homedir(), 'Projects', 'LilacNotes', '.private', 'endpoint'),
-  resolve(__dirname, '../.private/endpoint'),
-].find(p => existsSync(p))
-const ENDPOINT = relayFile ? readFileSync(relayFile, 'utf8').trim() : null
 const hex = () => randomBytes(32).toString('hex')
 const sha = (value) => createHash('sha256').update(value).digest('hex')
 function endpoint(value) {
@@ -109,7 +100,7 @@ class Cloud {
     this.error = ''
     this.config = db.get('cloud') ? parseCode(db.get('cloud')) : null
   }
-  async create(owner, server = ENDPOINT) {
+  async create(owner, server) {
     endpoint(server)
     if (this.config || typeof owner !== 'string' || !/^[a-f0-9]{64}$/.test(owner)) throw Error('Installation credential required.')
     const identity = this.db.get('identity')
@@ -132,7 +123,7 @@ class Cloud {
     this.db.transaction(() => {
       this.db.set('cloud', JSON.stringify(config))
       this.db.set('cloudOwner', 'yes')
-      if (server !== ENDPOINT) this.db.set('selfHostOwner', owner)
+      this.db.set('selfHostOwner', owner)
       this.record(base, result.version)
     })
     this.config = config
@@ -146,7 +137,7 @@ class Cloud {
     if (!this.config) return
     if (this.running) await this.running
     if (this.db.get('cloudOwner') === 'yes') {
-      if (this.config.cloud !== ENDPOINT) owner = this.db.get('selfHostOwner')
+      owner = this.db.get('selfHostOwner') || owner
       if (!owner) throw Error('Original installation credential required.')
       const r = await request(this.config, 'revoke', { owner })
       if (!r?.ok) throw Error('Could not revoke access.')
@@ -231,4 +222,4 @@ class Cloud {
     throw Error('Library busy')
   }
 }
-module.exports = { Cloud, seal, open, merge, request, parseCode, endpoint, ENDPOINT }
+module.exports = { Cloud, seal, open, merge, request, parseCode, endpoint }

@@ -19,7 +19,7 @@ async function test() {
   const owner = cloud ? readFileSync('.private/owner','utf8').trim() : null
   const host = new Host(db)
   try {
-    if (cloud) await cloud.create(owner)
+    if (cloud) await cloud.create(owner, readFileSync('.private/endpoint','utf8').trim())
     const pairing = cloud ? cloud.config : {...await host.start('127.0.0.1',0),address:'10.0.2.2'}
     const config = Buffer.from(JSON.stringify(pairing)).toString('base64')
     for (const path of ['fdroid/debug/app-fdroid-debug','androidTest/fdroid/debug/app-fdroid-debug-androidTest']) {

@@ -328,11 +328,10 @@ async function status(action = 'status') {
   $('cloudActions').hidden = !state.cloud
   $('cloudDescription').textContent = state.cloud
     ? 'Encrypted sync via ' + state.server + '. Refresh from the search bar or press ' + (api.mac ? '⌘R' : 'Ctrl+R') + ' to check now.'
-    : 'Use Wi-Fi or mobile data. Your devices encrypt regular notes before upload. Android can sync while this Mac is off.' +
+    : 'Notes stay on your devices. Pair with a library or connect your own server to hold an encrypted copy for offline devices.' +
       (state.configured
         ? ' Switching to cloud replaces Wi-Fi sync. Re-pair your phones with the new code.'
         : '')
-  $('createCloud').hidden = state.cloud || !state.canCreate
   $('selfSection').hidden = state.cloud
   $('joinSection').hidden = state.cloud
   $('local').hidden = state.cloud
@@ -349,7 +348,7 @@ async function status(action = 'status') {
     : 'Stop Wi-Fi sync'
   pairing = state.code
   if (state.qr) $('qr').src = state.qr
-  revealing = !!state.address || ['cloud-create', 'self-create'].includes(action) || (revealing && state.cloud)
+  revealing = !!state.address || action === 'self-create' || (revealing && state.cloud)
   reveal()
   $('syncInfo').textContent =
     state.error ||
@@ -423,7 +422,6 @@ async function refreshNotes() {
 }
 $('refresh').onclick = refreshNotes
 $('selfCreate').onclick = () => perform('self-create')
-$('createCloud').onclick = () => perform('cloud-create')
 $('joinCloud').onclick = () => perform('cloud-join')
 $('syncNow').onclick = () => perform('cloud-now')
 $('enable').onclick = () => perform('enable')

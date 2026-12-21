@@ -13,7 +13,7 @@ const fs = require('node:fs')
 const { Library } = require('./library.cjs')
 const { Host, addresses } = require('./sync.cjs')
 const QRCode = require('qrcode')
-const { Cloud, parseCode, ENDPOINT } = require('./cloud.cjs')
+const { Cloud, parseCode } = require('./cloud.cjs')
 const { resolve } = require('node:path')
 
 process.umask(0o077)
@@ -59,7 +59,13 @@ async function launch() {
       : resolve(__dirname, '../.private/owner'),
   ]
   const setup = () => setupPaths.find((p) => fs.existsSync(p))
-  const owner = () => (setup() ? fs.readFileSync(setup(), 'utf8').trim() : null)
+  // Only the original owner can revoke a preconfigured legacy pairing.
+  const owner = () => {
+    if (library.get('selfHostOwner') || !setup()) return null
+    const address = resolve(setup(), '../endpoint')
+    if (!fs.existsSync(address) || fs.readFileSync(address, 'utf8').trim() !== cloud.config?.cloud) return null
+    return fs.readFileSync(setup(), 'utf8').trim()
+  }
   let delayed,
     changing = false,
     draining = false
@@ -129,9 +135,8 @@ async function launch() {
       if (changing) throw Error('Sync setup is busy.')
       changing = true
       try {
-        if (action === 'cloud-create') await cloud.create(owner())
         if (action === 'self-create') {
-          if (!address?.server || address.server === ENDPOINT) throw Error('Enter your own server.')
+          if (!address?.server) throw Error('Enter your own server.')
           await cloud.create(address.owner, address.server)
         }
         if (action === 'cloud-join') {
@@ -166,8 +171,7 @@ async function launch() {
     const code = !['status', 'cloud-now'].includes(action) && pairing ? JSON.stringify(pairing) : ''
     return {
       cloud: !!cloud.config,
-      canCreate: !!setup() && !!ENDPOINT,
-      server: cloud.config && (cloud.config.cloud === ENDPOINT ? "Lilac Notes Sync" : new URL(cloud.config.cloud).host),
+      server: cloud.config && new URL(cloud.config.cloud).host,
       owner: library.get('cloudOwner') === 'yes',
       error: cloud.config ? cloud.error : '',
       addresses: addresses(),

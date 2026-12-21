@@ -31,7 +31,7 @@ test('cloud catches up after shutdown, resolves racing writes and revokes access
  let desktop=new Cloud(a)
  const client=new Cloud(b)
  const first=a.add(sample)
- await desktop.create(owner)
+ await desktop.create(owner, readFileSync('.private/endpoint','utf8').trim())
  const cfg=desktop.config
  try{
   await client.join(JSON.stringify(cfg))

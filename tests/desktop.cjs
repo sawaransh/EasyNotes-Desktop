@@ -105,7 +105,11 @@ async function run() {
     await click('#options button:has-text("Device sync")')
     assert.equal(await w.isVisible('#syncDialog'), true)
     if (process.env.LILAC_LIVE) {
-      await click('#createCloud')
+      const { readFileSync } = require('node:fs')
+      await click('#selfSection summary')
+      await w.fill('#serverUrl', readFileSync('.private/endpoint','utf8').trim())
+      await w.fill('#serverOwner', readFileSync('.private/owner','utf8').trim())
+      await click('#selfCreate')
       await w.waitForSelector('#pair:not([hidden])',{timeout:12000})
     }
     await click('#close')
