@@ -30,10 +30,8 @@
     <string name="version">Versiune</string>
     <string name="latest_release">Cea mai nouă lansare</string>
     <string name="start_project">Proiect stea</string>
-    <string name="donate_me">Doneazamă :)</string>
     <string name="restore">Restaurează</string>
     <string name="notes">Notițe</string>
-    <string name="support">Suport</string>
     <string name="color_styles"><![CDATA[Culori & Stiluri]]></string>
     <string name="language">Limbă</string>
     <string name="markdown">Markdown</string>
@@ -44,12 +42,10 @@
     <string name="cloud">Cloud</string>
     <string name="description_language">Font • Limbă</string>
     <string name="description_cloud">NextCloud • Local • Encripție</string>
-    <string name="description_about">Versiune • Dezvoltatori • Licența</string>
     <string name="description_widgets">Widget-uri • Markdown</string>
     <string name="description_history">Istorie • Revenire</string>
     <string name="description_tools">Creat • Șterge tot</string>
     <string name="description_markdown">Suport • Imagini</string>
-    <string name="support_description">Aratăți iubirea</string>
     <string name="select_font">Font</string>
     <string name="radius">Radius</string>
     <string name="select_radius">Selectează radius-ul</string>
@@ -74,9 +70,6 @@
     <string name="screen_protection_description">Ascunde ecranul și dezactivează capturile de ecran</string>
     <string name="build_type">Tip de Build</string>
     <string name="source_code">Cod Sursă</string>
-    <string name="support_list">Listă de suportatori</string>
-    <string name="email">Email</string>
-    <string name="discord">Discord</string>
     <string name="feature">Cereri de funcții</string>
     <string name="pinned">Fixate</string>
     <string name="others">Altele</string>
@@ -101,9 +94,6 @@
     <string name="always_edit">Prioritizează modul de editare</string>
     <string name="always_edit_description">Intră modul de editare pe notițe existente</string>
     <string name="invalid_password">Parolă invalidă</string>
-    <string name="donators">Donează</string>
-    <string name="translators">Translație</string>
-    <string name="contributors">Contribuție</string>
     <string name="gallery_sync_description">Șterge imagini din memoria aplicației când au fost șterse din galerie</string>
     <string name="gallery_sync">Syncronizație de galerie</string>
     <string name="show_only_title">Arată doar titlul</string>

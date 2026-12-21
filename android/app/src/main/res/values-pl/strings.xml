@@ -29,10 +29,8 @@
     <string name="version">Wersja</string>
     <string name="latest_release">Najnowsze Wydanie</string>
     <string name="start_project">Daj Projektowi Gwiazdkę</string>
-    <string name="donate_me">Wesprzyj Mnie :)</string>
     <string name="restore">Przywróć</string>
     <string name="notes">Notatki</string>
-    <string name="support">Wsparcie</string>
     <string name="color_styles">Kolory i Style</string>
     <string name="language">Język</string>
     <string name="markdown">Markdown</string>
@@ -43,12 +41,10 @@
     <string name="cloud">Chmura</string>
     <string name="description_language">Czcionka • Język</string>
     <string name="description_cloud">NextCloud • Lokalna • Szyfrowanie</string>
-    <string name="description_about">Wersja • Programiści • Licencja</string>
     <string name="description_widgets">Widżety • Markdown</string>
     <string name="description_history">Historia • Przywróć</string>
     <string name="description_tools">Stworzone • Usuń Wszystko</string>
     <string name="description_markdown">Wsparcie • Obrazy</string>
-    <string name="support_description">Okaż swoją miłość</string>
     <string name="select_font">Czcionka</string>
     <string name="radius">Promień</string>
     <string name="select_radius">Wybierz Promień</string>
@@ -73,9 +69,6 @@
     <string name="screen_protection_description">Schowaj w ekranie Ostatnie i wyłącz zrzuty ekranu</string>
     <string name="build_type">Typ Kompilacji</string>
     <string name="source_code">Kod Źródłowy</string>
-    <string name="support_list">Lista Wspierających</string>
-    <string name="email">E-mail</string>
-    <string name="discord">Discord</string>
     <string name="feature">Prośba o Funkcję</string>
     <string name="pinned">Przypięte</string>
     <string name="others">Inne</string>
@@ -99,12 +92,9 @@
     <string name="always_edit">Preferuj Tryb Edycji</string>
     <string name="always_edit_description">Wyświetlaj istniejące notatki w trybie edycji</string>
     <string name="invalid_password">Nieprawidłowe Hasło</string>
-    <string name="contributors">Wkład</string>
     <string name="terms_of_service">Warunki użytkowania</string>
     <string name="agree">Akceptuję</string>
     <string name="show_only_title_description">Pokazuj tylko tytuł w podglądzie</string>
-    <string name="donators">Dotacja</string>
-    <string name="translators">Tłumaczenie</string>
     <string name="gallery_sync_description">Usuwa zdjęcia z pamięci aplikacji kiedy są usunięte z galerii</string>
     <string name="gallery_sync">Synchronizacja z Galerią</string>
     <string name="show_only_title">Pokaż tylko tytuł</string>

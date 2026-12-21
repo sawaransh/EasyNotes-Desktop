@@ -21,8 +21,6 @@
     <string name="grid_view">Rasterweergave</string>
     <string name="column_view">Kolomweergave</string>
     <string name="database">Database</string>
-    <string name="donate_me">Doneren :)</string>
-    <string name="support">Ondersteuning</string>
     <string name="color_styles"><![CDATA[Kleuren & Stijlen]]></string>
     <string name="language">Taal</string>
     <string name="tools">Gereedschap</string>
@@ -33,11 +31,9 @@
     <string name="description_color_styles">Thema\'s • Grootte • Lettertype</string>
     <string name="description_language">Lettertype • Taal</string>
     <string name="description_cloud">NextCloud • Lokaal • Versleutelen</string>
-    <string name="description_about">Versie • Ontwikkelaars • Licentie</string>
     <string name="description_history">Geschiedenis • Terugkeren</string>
     <string name="description_tools">Aangemaakt • Alles Verwijderen</string>
     <string name="description_markdown">Ondersteuning • Afbeeldingen</string>
-    <string name="support_description">Toon je liefde</string>
     <string name="select_font">Lettertype</string>
     <string name="select_radius">Selecteer Radius</string>
     <string name="minimalistic_mode">Minimalistische modus</string>
@@ -57,7 +53,6 @@
     <string name="markdown_description">Markdown inschakelen in notities</string>
     <string name="build_type">Build Type</string>
     <string name="source_code">Broncode</string>
-    <string name="discord">Discord</string>
     <string name="feature">Functieverzoek</string>
     <string name="others">Overigen</string>
     <string name="copy">Kopiëren</string>
@@ -72,7 +67,6 @@
     <string name="vault">Kluis</string>
     <string name="vault_description">Versleutelde notities kluis inschakelen</string>
     <string name="language_description">Verander de taal in de app</string>
-    <string name="support_list">Supporterslijst</string>
     <string name="system_language">Systeem Taal</string>
     <string name="Behavior">Gedrag</string>
     <string name="always_edit">Prioriteit geven aan bewerkingsmodus</string>
@@ -89,7 +83,6 @@
     <string name="privacy">Privacy</string>
     <string name="unstable_feature">Onstabiel</string>
     <string name="view_style_description">Selecteer weergave stijl</string>
-    <string name="email">E-mail</string>
     <string name="pinned">Vastgepind</string>
     <string name="sort_descending">Aflopend Sorteren</string>
     <string name="encrypt_databse_description">Database versleutelen tijdens backup</string>
@@ -104,13 +97,10 @@
     <string name="file_import_partial_error">Het importeren van sommige bestanden is mislukt</string>
     <string name="file_import_title">Importeer</string>
     <string name="file_import_description">Importeer andere tekstbestanden als notities</string>
-    <string name="donators">Doneer</string>
-    <string name="translators">Vertaling</string>
     <string name="show_only_title">Enkel titel weergeven</string>
     <string name="gallery_sync_description">Verwijder afbeeldingen van de app opslag wanneer zij van de gallerij worden verwijderd</string>
     <string name="show_only_title_description">Enkel de titel in voorvertoning weergeven</string>
     <string name="gallery_sync">Gallerij Synchronisatie</string>
-    <string name="contributors">Bijdragen</string>
     <string name="agree">Akkoord</string>
     <string name="disable_swipe_edit">Vegen uitschakelen</string>
     <string name="make_search_bar_longer">Schaal Zoekbalk Breedte</string>

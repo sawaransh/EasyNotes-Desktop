@@ -25,10 +25,8 @@
     <string name="not_supported">Ne ankoraŭ subtenata</string>
     <string name="about">Pri</string>
     <string name="start_project">Steli Projekton</string>
-    <string name="donate_me">Donacu al mi :)</string>
     <string name="restore">Restarigi</string>
     <string name="notes">Notoj</string>
-    <string name="support">Subteni</string>
     <string name="language">Lingvo</string>
     <string name="tools">Iloj</string>
     <string name="history">Historio</string>
@@ -38,8 +36,6 @@
     <string name="description_color_styles">Temoj • Grandeco • Tiparo</string>
     <string name="cloud">Nubo</string>
     <string name="description_cloud">NextCloud • Loka • Ĉifrado</string>
-    <string name="description_about">Versio • Programistoj • Licenco</string>
-    <string name="support_description">Montru vian amon</string>
     <string name="select_font">Tiparo</string>
     <string name="radius">Radiuso</string>
     <string name="privacy">Privateco</string>
@@ -53,9 +49,6 @@
     <string name="screen_protection_description">Kaŝi ekranon en lastatempoj kaj malebligi ekranprenojn</string>
     <string name="build_type">Konstrua Tipo</string>
     <string name="source_code">Fontkodo</string>
-    <string name="support_list">Listo de Subtenantoj</string>
-    <string name="email">Retpoŝto</string>
-    <string name="discord">Diskordo</string>
     <string name="extreme_amoled_mode_description">Ekstrema Bateria optimumigo</string>
     <string name="minimalistic_mode">Minimalisma Reĝimo</string>
     <string name="images_supprot">Subteno de Bildoj</string>
@@ -81,8 +74,6 @@
     <string name="system_language">Sistema Lingvo</string>
     <string name="always_edit">Priorigi Redaktan Reĝimon</string>
     <string name="always_edit_description">Enigi redaktan reĝimon sur ekzistantaj notoj</string>
-    <string name="translators">Traduko</string>
-    <string name="contributors">Kontribuo</string>
     <string name="gallery_sync_description">Forigas bildojn el aplikaĵa stokado kiam ili estas forigitaj de la galerio</string>
     <string name="gallery_sync">Galeria Sinkronigo</string>
     <string name="show_only_title">Montri nur titolon</string>
@@ -94,7 +85,6 @@
     <string name="terms_disclaimer_title">5. Malgarantio de Garantioj</string>
     <string name="terms_disclaimer_body">Lilac Notes estas provizitaj kiel estas, sen ajnaj garantioj. Ni ne garantias, ke la aplikaĵo estos libera de eraroj, sekura aŭ seninterrompa.</string>
     <string name="terms_intellectual_property_body">Ĉiuj rajtoj pri intelekta proprieto en Lilac Notes estas posedataj de ni aŭ de niaj licencintoj. Via uzo de la aplikaĵo ne donas al vi proprieton de iuj rajtoj pri intelekta proprieto.</string>
-    <string name="donators">Donaco</string>
     <string name="terms_liability_title">6. Limigo de Respondeco</string>
     <string name="terms_liability_body">Ni ne respondecas pri ajnaj damaĝoj rezultantaj de via uzo de Lilac Notes, inkluzive de nerektaj, hazardaj aŭ konsekvencaj damaĝoj.</string>
     <string name="terms_termination_title">7. Ĉesigo</string>

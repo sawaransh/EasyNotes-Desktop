@@ -25,10 +25,8 @@
     <string name="not_supported">Još Nije Podržano</string>
     <string name="about">O Aplikaciji</string>
     <string name="start_project">Lajkuj Projekat</string>
-    <string name="donate_me">Doniraj mi :)</string>
     <string name="restore">Vrati</string>
     <string name="notes">Beleške</string>
-    <string name="support">Podrška</string>
     <string name="markdown">Markdown Jezik</string>
     <string name="tools">Alati</string>
     <string name="history">Istorija</string>
@@ -37,11 +35,9 @@
     <string name="cloud">Oblak</string>
     <string name="description_language">Font • Jezik</string>
     <string name="description_cloud">NektCloud • Lokalno • Šifrovanje</string>
-    <string name="description_about">Verzija • Programeri • Licenca</string>
     <string name="description_history">Istorija • Vrati</string>
     <string name="description_tools">Kreirano • Izbriši sve</string>
     <string name="description_markdown">Podrška • Slike</string>
-    <string name="support_description">Pokaži svoju ljubav</string>
     <string name="radius">Radijus</string>
     <string name="select_radius">Izaberi Radijus</string>
     <string name="minimalistic_mode">Minimalistički Režim</string>
@@ -61,8 +57,6 @@
     <string name="markdown_description">Omogućite Markdown u beleškama</string>
     <string name="screen_protection_description">Sakrij ekran u nedavnim i onemogući snimke ekrana</string>
     <string name="build_type">Build Tip Aplikacije</string>
-    <string name="support_list">Lista Podržavaoca</string>
-    <string name="email">Imejl</string>
     <string name="feature">Zahtev za funkcije</string>
     <string name="pinned">Zakačeno</string>
     <string name="others">Ostalo</string>
@@ -79,8 +73,6 @@
     <string name="Behavior">Ponašanje</string>
     <string name="always_edit">Daj prioritet režimu uređivanja</string>
     <string name="always_edit_description">Uđi u režim za uređivanje postojećih beleški</string>
-    <string name="donators">Doniraj</string>
-    <string name="translators">Prevod</string>
     <string name="gallery_sync_description">Briše slike iz skladišta aplikacije kada se uklone iz galerije</string>
     <string name="gallery_sync">Sinhronizacija Galerije</string>
     <string name="show_only_title_description">Prikaži samo naslov u pregledu</string>
@@ -114,14 +106,12 @@
     <string name="extreme_amoled_mode_description">Ekstremna optimizacija baterije</string>
     <string name="backup_description">Sačuvaj sve beleške u datoteku</string>
     <string name="source_code">Otvoreni kod</string>
-    <string name="discord">Diskord</string>
     <string name="password_prompt">Unesi lozinku</string>
     <string name="detabase_restore_error">Lozinka je nevažeća ili baza podataka nije šifrovana</string>
     <string name="sort_ascending">Sortiraj po Rastućem nizu</string>
     <string name="sort_description">Sortirajte beleške prema vremenu kreiranja</string>
     <string name="select_note">Izaberi Belešku</string>
     <string name="invalid_password">Nevažeća lozinka</string>
-    <string name="contributors">Doprinos</string>
     <string name="invalid_input">Nevažeći unos</string>
     <string name="show_only_title">Prikaži samo naslov</string>
     <string name="terms_acceptance_body">Pritiskom na Slažem se i korišćenjem Easi Notes prihvatate ove Uslove korišćenja usluge. Ako se ne slažete, nemojte koristiti aplikaciju.</string>

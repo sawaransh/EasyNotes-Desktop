@@ -77,8 +77,8 @@ fun MainSettings(settingsViewModel: SettingsViewModel, navController: NavControl
                     androidx.compose.foundation.Image(painterResource(R.drawable.splash_icon), null, Modifier.size(68.dp))
                     Text("Lilac Notes", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(vertical = 10.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilledTonalButton(modifier = Modifier.weight(1f), onClick = { links.openUri(ConnectionConst.SUPPORT) }) {
-                            Text(stringResource(R.string.support))
+                        FilledTonalButton(modifier = Modifier.weight(1f), onClick = { links.openUri(ConnectionConst.GITHUB_SOURCE_CODE) }) {
+                            Text(stringResource(R.string.source_code))
                         }
                         FilledTonalButton(modifier = Modifier.weight(1f), onClick = { links.openUri(ConnectionConst.GITHUB_FEATURE_REQUEST) }) {
                             Text("Feedback")

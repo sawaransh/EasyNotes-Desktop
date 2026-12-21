@@ -42,15 +42,11 @@
     <string name="display">Visa</string>
     <string name="description_cloud">NextCloud • Lokalt • Kryptering</string>
     <string name="description_widgets">Widgetar • Markdown</string>
-    <string name="support">Support</string>
     <string name="about">Om</string>
-    <string name="support_description">Visa din uppskattning</string>
     <string name="select_font">Typsnitt</string>
     <string name="select_radius">Välj rundning</string>
     <string name="minimalistic_mode">Minimalistiskt läge</string>
     <string name="cloud">Molnet</string>
-    <string name="donate_me">Donera till mig :)</string>
-    <string name="description_about">Version • Utvecklare • Licens</string>
     <string name="description_markdown">Support • Bilder</string>
     <string name="radius">Rundning</string>
     <string name="description_history">Historik • Återgå</string>
@@ -69,11 +65,8 @@
     <string name="markdown_description">Aktivera markdown i anteckningar</string>
     <string name="restore_description">Återställ anteckningar från säkerhetskopierad fil</string>
     <string name="source_code">Källkod</string>
-    <string name="email">Mejl</string>
     <string name="screen_protection_description">Göm skärm i nyliga appar och avaktivera skärmdumpning</string>
-    <string name="support_list">Patroner</string>
     <string name="others">Andra</string>
-    <string name="discord">Discord</string>
     <string name="pinned">Fästa</string>
     <string name="copy">Kopiera</string>
     <string name="encrypt_databse">Kryptera databas</string>
@@ -94,9 +87,6 @@
     <string name="vault">Valv</string>
     <string name="always_edit">Prioritera redigeringsläge</string>
     <string name="invalid_password">Ogiltigt lösenord</string>
-    <string name="donators">Donera</string>
-    <string name="translators">Översättning</string>
-    <string name="contributors">Bidrag</string>
     <string name="show_only_title">Visa endast rubrik</string>
     <string name="show_only_title_description">Visa endast rubrik vid förhandsgranskning</string>
     <string name="gallery_sync_description">Raderar bilder från apputrymme när de tas bort från galleriet</string>

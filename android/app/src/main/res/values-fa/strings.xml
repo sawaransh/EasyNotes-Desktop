@@ -31,10 +31,8 @@
     <string name="latest_release">تازه‌ترین نگارش</string>
     <string name="backup">پشتیبان گیری</string>
     <string name="start_project">ستاره دادن به برنامه</string>
-    <string name="donate_me">پیشکشم کنید :)</string>
     <string name="restore">بازگردانی</string>
     <string name="notes">نوشته ها</string>
-    <string name="support">همیاری</string>
     <string name="description_color_styles">تم‌ها • اندازه • کلک</string>
     <string name="cloud">ابر</string>
     <string name="language">زبان</string>
@@ -44,11 +42,9 @@
     <string name="description_language">کلک • زبان</string>
     <string name="description_cloud">NextCloud • برزنی • رمزگذاری</string>
     <string name="description_widgets">ابزارک‌ها • Markdown</string>
-    <string name="description_about">نگارش • برنامه نویسان • پروانه</string>
     <string name="description_history">پیشینه • برگشت</string>
     <string name="description_tools">ساخته شده • سِتُردن همه</string>
     <string name="description_markdown">پشتیبانی • فرتور‌ها</string>
-    <string name="support_description">دلبستگی خود را بنمایید</string>
     <string name="select_font">کلک</string>
     <string name="radius">خمیدگی</string>
     <string name="select_radius">گزیدن خمیدگی</string>
@@ -68,10 +64,7 @@
     <string name="screen_protection_description">پنهان کردن نمایشگر در تازگی‌ها و خاموش کردن نماگرفت‌ها</string>
     <string name="build_type">سردگ ساخت</string>
     <string name="source_code">بن‌مایه‌ی دستور</string>
-    <string name="support_list">پهرست پشتیبانان</string>
-    <string name="email">ایمیل</string>
     <string name="feature">درخواست ویژگی نو</string>
-    <string name="discord">دیسکورد</string>
     <string name="amoled_colors_description">میان الگو‌های رنگی تیره و روشن جابه‌جا شوید</string>
     <string name="extreme_amoled_mode_description">بهینه‌سازی بیش‌ازاندازه‌ی باتری</string>
     <string name="backup_description">انبار کردن همه‌ی نوشته‌ها در یک پرونده</string>
@@ -117,9 +110,6 @@
     <string name="file_import_success">وارد شد</string>
     <string name="file_import_title">درون‌برد</string>
     <string name="file_import_description">وارد‌کردن سایر فایلها به عنوان یادداشت</string>
-    <string name="donators">یاری‌مالی</string>
-    <string name="translators">ترگمان</string>
-    <string name="contributors">مشارکت</string>
     <string name="gallery_sync">همگام‌سازی نگارستان</string>
     <string name="show_only_title">تنها نمایش سرنام</string>
     <string name="show_only_title_description">تنها نمایش سرنام در پیش‌نمایش</string>

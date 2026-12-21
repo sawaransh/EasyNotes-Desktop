@@ -20,10 +20,8 @@
     <string name="version">版本</string>
     <string name="latest_release">最新版本</string>
     <string name="start_project">明星項目</string>
-    <string name="donate_me">贊助我 :)</string>
     <string name="restore">恢復</string>
     <string name="notes">全部筆記</string>
-    <string name="support">支援</string>
     <string name="color_styles">顏色與樣式</string>
     <string name="language">語言</string>
     <string name="markdown">Markdown</string>
@@ -33,13 +31,11 @@
     <string name="cloud">雲端</string>
     <string name="description_language">字體 • 語言</string>
     <string name="description_cloud">NextCloud • 本地 • 加密</string>
-    <string name="description_about">版本 • 開發者 • 許可</string>
     <string name="description_widgets">小工具 • Markdown</string>
     <string name="description_history">歷史紀錄 • 恢復</string>
     <string name="description_tools">已新建 • 刪除全部</string>
     <string name="description_markdown">支援 • 圖片</string>
     <string name="select_font">字體</string>
-    <string name="support_description">錢錢贊助，喜歡就贊助我:P</string>
     <string name="radius">圓弧半徑</string>
     <string name="select_radius">選擇圓弧半徑</string>
     <string name="minimalistic_mode">極簡模式</string>
@@ -63,9 +59,6 @@
     <string name="screen_protection_description">隱藏最近使用的螢幕並停用螢幕截圖</string>
     <string name="build_type">建置類型</string>
     <string name="source_code">原始碼</string>
-    <string name="support_list">支援者名單</string>
-    <string name="email">電郵</string>
-    <string name="discord">Discord</string>
     <string name="feature">功能請求</string>
     <string name="pinned">置頂</string>
     <string name="copy">複製</string>
@@ -87,9 +80,6 @@
     <string name="always_edit">優先編輯模式</string>
     <string name="always_edit_description">進入原有筆記後自動進入編輯模式</string>
     <string name="invalid_password">密碼無效</string>
-    <string name="donators">贊助</string>
-    <string name="translators">翻譯</string>
-    <string name="contributors">貢獻</string>
     <string name="gallery_sync_description">從圖庫中刪除圖片時，也會從應用程式儲存中刪除圖片</string>
     <string name="gallery_sync">圖庫同步</string>
     <string name="show_only_title">僅顯示標題</string>

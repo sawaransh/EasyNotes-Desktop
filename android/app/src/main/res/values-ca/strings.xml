@@ -30,10 +30,8 @@
     <string name="version">Versió</string>
     <string name="latest_release">Última Actualització</string>
     <string name="start_project">Dona\'ns una Estrella</string>
-    <string name="donate_me">Fes una donació :)</string>
     <string name="restore">Restaura</string>
     <string name="notes">Notes</string>
-    <string name="support">Suport</string>
     <string name="color_styles"><![CDATA[Colors i Estils]]></string>
     <string name="language">Idioma</string>
     <string name="markdown">Markdown</string>
@@ -44,12 +42,10 @@
     <string name="cloud">Núvol</string>
     <string name="description_language">Font • Idioma</string>
     <string name="description_cloud">NextCloud • Local • Encriptació</string>
-    <string name="description_about">Versió • Desenvolupadors • Llicència</string>
     <string name="description_widgets">Ginys • Markdown</string>
     <string name="description_history">Historial • Revertir</string>
     <string name="description_tools">Creat • Esborrar Tot</string>
     <string name="description_markdown">Suport • Imatges</string>
-    <string name="support_description">Mostra el teu amor</string>
     <string name="select_font">Font</string>
     <string name="radius">Radi</string>
     <string name="select_radius">Selecciona el Radi</string>
@@ -74,9 +70,6 @@
     <string name="markdown_description">Habilita Markdown a les notes</string>
     <string name="screen_protection_description">Amaga la pantalla de recents i deshabilita les captures de pantalla</string>
     <string name="source_code">Codi Font</string>
-    <string name="support_list">Llista de patrocinadors</string>
-    <string name="email">Correu electrònic</string>
-    <string name="discord">Discord</string>
     <string name="feature">Solicita Característiques</string>
     <string name="pinned">Fixat</string>
     <string name="others">Altres</string>
@@ -100,9 +93,6 @@
     <string name="always_edit">Prioritza el mode d\'edició</string>
     <string name="always_edit_description">Accedir al mode d\'edició de les notes existents</string>
     <string name="invalid_password">Contrasenya incorrecte</string>
-    <string name="donators">Dona</string>
-    <string name="translators">Traducció</string>
-    <string name="contributors">Contribució</string>
     <string name="gallery_sync_description">Esborra les imatges de l\'emmagatzematge de l\'aplicació quan són eliminades de la galeria</string>
     <string name="gallery_sync">Sincronització de la galeria</string>
     <string name="show_only_title">Mostra només el títol</string>

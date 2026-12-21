@@ -23,18 +23,15 @@
     <string name="version">Versione</string>
     <string name="latest_release">Ultimo rilascio</string>
     <string name="start_project">Supporta il progetto</string>
-    <string name="donate_me">Donami :)</string>
     <string name="restore">Ripristina</string>
     <string name="notes">Note</string>
     <string name="system_theme">Tema del sistema</string>
     <string name="cloud">Cloud</string>
-    <string name="support_description">Mostra il tuo amore</string>
     <string name="grid_view">Visualizzazione griglia</string>
     <string name="column_view">Vista colonna</string>
     <string name="information">Informazione</string>
     <string name="markdown">Markdown</string>
     <string name="language">Lingua</string>
-    <string name="support">Supporto</string>
     <string name="color_styles"><![CDATA[Colori e stili]]></string>
     <string name="tools">Strumenti</string>
     <string name="history">Cronologia</string>
@@ -42,7 +39,6 @@
     <string name="description_color_styles">Temi • Dimensioni • Caratteri</string>
     <string name="description_tools">Creato • Elimina tutto</string>
     <string name="description_history">Cronologia • Ripristina</string>
-    <string name="description_about">Versione • Sviluppatori • Licenza</string>
     <string name="description_widgets">Widget • Markdown</string>
     <string name="description_markdown">Supporto • Immagini</string>
     <string name="description_language">Caratteri • Lingua</string>
@@ -72,10 +68,7 @@
     <string name="backup_description">Salva tutte le note in un file</string>
     <string name="minimalistic_mode_description">Rimuovi i bottoni superiori dalla schermata di modifica</string>
     <string name="source_code">Codice sorgente</string>
-    <string name="support_list">Elenco dei sostenitori</string>
     <string name="build_type">Tipo di build</string>
-    <string name="email">Email</string>
-    <string name="discord">Discord</string>
     <string name="feature">Richiedi aggiunte</string>
     <string name="pinned">In evidenza</string>
     <string name="encrypt_databse">Cifra il database</string>
@@ -134,9 +127,6 @@
     <string name="terms_changes_title">8. Cambiamenti dei Termini</string>
     <string name="terms_contact_body">Per qualsiasi domanda sui Termini di Servizio o Lilac Notes, contattaci a</string>
     <string name="terms_privacy_body">Lilac Notes stores notes on this device. Optional sync sends encrypted notes to your chosen relay. Read the privacy notice at</string>
-    <string name="donators">Dona</string>
-    <string name="translators">Traduzione</string>
-    <string name="contributors">Contributo</string>
     <string name="gallery_sync_description">Elimina le immagini dalla memoria dell\'app quando vengono rimosse dalla galleria</string>
     <string name="gallery_sync">Sincronizzazione della galleria</string>
     <string name="show_only_title">Mostra solo il titolo</string>

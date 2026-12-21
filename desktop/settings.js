@@ -99,7 +99,7 @@ function information() {
     make(
       'p',
       '',
-      'By Sawaransh · GPL-3.0-or-later',
+      'GPL-3.0-or-later',
     ),
     link,
   )
@@ -159,7 +159,7 @@ function settingsPage(page = 'settings', keep = false) {
     img.alt = ''
     const buttons = make('div','identity-actions')
     for (const [label, icon, url] of [
-      ['Support', 'favorite_border', 'https://buymeacoffee.com/sawaransh'],
+      ['Source code', 'code', 'https://github.com/sawaransh/LilacNotes'],
       ['Feedback', 'chat_bubble_outline', 'https://github.com/sawaransh/LilacNotes/issues/new'],
     ]) {
       const b = make('button')
@@ -180,7 +180,7 @@ function settingsPage(page = 'settings', keep = false) {
       ['work', 'Tools', 'Notes • Trash', () => settingsPage('tools')],
     )
     group(['system_update_alt', 'Updates', 'Check for a new version', () => settingsPage('updates')])
-    group(['info', 'About', 'Version • Developers • License', information])
+    group(['info', 'About', 'Version • Source code • License', information])
   } else if (page === 'updates') {
     group(['refresh','Check for updates','Installed version 1.1.1',()=>checkUpdates(true)],
       ['schedule','Check daily on launch','Check GitHub for stable releases','updateChecks'],

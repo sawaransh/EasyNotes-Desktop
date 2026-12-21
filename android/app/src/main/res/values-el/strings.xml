@@ -28,12 +28,10 @@
     <string name="latest_release">Πιο πρόσφατη έκδοση</string>
     <string name="restore">Επανέφερε</string>
     <string name="notes">Σημειώσεις</string>
-    <string name="support">Υποστήριξη</string>
     <string name="color_styles"><![CDATA[Colors & Styles]]></string>
     <string name="language">Γλώσσα</string>
     <string name="tools">Εργαλεία</string>
     <string name="history">Ιστορικό</string>
-    <string name="description_about">Έκδοση • Προγραμματιστές • Άδεια χρήσης</string>
     <string name="description_tools">Δημιουργήθηκε • Διαγραφή όλων</string>
     <string name="select_font">Γραμματοσειρά</string>
     <string name="minimalistic_mode">Μινιμαλιστική Λειτουργία</string>
@@ -49,9 +47,6 @@
     <string name="backup_description">Αποθήκευση όλων των σημειώσεων στο αρχείο</string>
     <string name="restore_description">Επαναφορά σημειώσεων από αρχείο αντιγράφων ασφαλείας</string>
     <string name="source_code">Πηγαίος Κώδικας</string>
-    <string name="support_list">Λίστα Υποστηρικτών</string>
-    <string name="email">Ηλεκτρονικό Ταχυδρομείο</string>
-    <string name="discord">Discord</string>
     <string name="pinned">Καρφιτσωμένα</string>
     <string name="others">Άλλα</string>
     <string name="copy">Αντιγραφή</string>
@@ -64,8 +59,6 @@
     <string name="system_language">Γλώσσα Συστήματος</string>
     <string name="Behavior">Συμπεριφορά</string>
     <string name="invalid_password">Μη έγκυρος κωδικός πρόσβασης</string>
-    <string name="translators">Μετάφραση</string>
-    <string name="contributors">Συνεισφορά</string>
     <string name="gallery_sync">Συγχρονισμός Συλλογής</string>
     <string name="show_only_title">Δείξε μόνο τον τίτλο</string>
     <string name="terms_license_title">2. Άδεια</string>
@@ -91,11 +84,9 @@
     <string name="font_size">Μέγεθος Γραμματοσειράς</string>
     <string name="font_size_value">Μέγεθος Γραμματοσειράς: %1$d</string>
     <string name="font_size_preview_text">Έτσι θα φαίνονται οι σημειώσεις σου με το επιλεγμένο μέγεθος γραμματοσειράς.</string>
-    <string name="donate_me">Κάνε μια Δωρεά :)</string>
     <string name="widgets">Γραφικά Στοιχεία</string>
     <string name="description_color_styles">Θέματα • Μέγεθος • Γραμματοσειρά</string>
     <string name="description_language">Γραμματοσειρά • Γλώσσα</string>
-    <string name="support_description">Δείξε την αγάπη σου</string>
     <string name="radius">Ακτίνα</string>
     <string name="select_radius">Επιλογή Ακτίνας</string>
     <string name="screen_protection">Προστασία Οθόνης</string>

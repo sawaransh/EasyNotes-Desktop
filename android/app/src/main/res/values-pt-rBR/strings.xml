@@ -17,7 +17,6 @@
     <string name="latest_release">Última Versão</string>
     <string name="restore">Restaurar</string>
     <string name="notes">Notas</string>
-    <string name="support">Suporte</string>
     <string name="language">Linguagem</string>
     <string name="markdown">Formatação</string>
     <string name="tools">Ferramentas</string>
@@ -26,17 +25,14 @@
     <string name="cloud">Nuvem</string>
     <string name="description_language">Fonte • Linguagem</string>
     <string name="description_cloud">NextCloud • Local • Criptografia</string>
-    <string name="description_about">Versão • Desenvolvedores • Licença</string>
     <string name="database">Base de dados</string>
     <string name="history">Histórico</string>
     <string name="grid_view">Modo Grade</string>
     <string name="amoled_colors">Modo Amoled</string>
     <string name="start_project">Criar Projeto</string>
-    <string name="donate_me">Fazer doação :)</string>
     <string name="color_styles"><![CDATA[Cores & Modos]]></string>
     <string name="system_theme">Seguir Tema do Sistema</string>
     <string name="description_widgets">Widgets • Formatação</string>
-    <string name="support_description">Declare seu amor</string>
     <string name="description_history">Histórico • Reverter</string>
     <string name="description_tools">Criado • Excluir Tudo</string>
     <string name="select_font">Fonte</string>
@@ -56,7 +52,6 @@
     <string name="dynamic_colors_description">Ajusta as cores de acordo com o papel de parede</string>
     <string name="markdown_description">Habilitar Formatação nas notas</string>
     <string name="build_type">Canal da Build</string>
-    <string name="support_list">Lista de Apoiadores</string>
     <string name="screen_protection_description">Ocultar a tela em apps recentes e desativar capturas de tela</string>
     <string name="feature">Solicitar Recursos</string>
     <string name="others">Outros</string>
@@ -73,9 +68,6 @@
     <string name="always_edit">Priorizar modo de edição</string>
     <string name="invalid_password">Senha Inválida</string>
     <string name="always_edit_description">Abrir notas no modo de edição</string>
-    <string name="donators">Doar</string>
-    <string name="translators">Tradução</string>
-    <string name="contributors">Contribuição</string>
     <string name="gallery_sync_description">Exclua imagens do armazenamento do aplicativo quando elas forem removidas da galeria</string>
     <string name="gallery_sync">Sincronização da Galeria</string>
     <string name="terms_acceptance_title">1. Aceitação dos Termos</string>
@@ -110,9 +102,7 @@
     <string name="restore_description">Restaura notas do arquivo de backup</string>
     <string name="cryptocurrency">Criptomoeda</string>
     <string name="source_code">Código Fonte</string>
-    <string name="email">E-mail</string>
     <string name="password_continue">Continuar</string>
-    <string name="discord">Discord</string>
     <string name="unsuported_image_size">Tamanho de Imagem não Suportado (15mb máx)</string>
     <string name="encrypt_databse">Criptografar Base de Dados</string>
     <string name="detabase_restore_error">A senha é inválida ou o banco de dados não está criptografado</string>

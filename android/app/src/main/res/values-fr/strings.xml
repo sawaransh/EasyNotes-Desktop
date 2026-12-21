@@ -20,17 +20,14 @@
     <string name="latest_release">Dernière version</string>
     <string name="start_project">Évaluez le projet</string>
     <string name="color_styles"><![CDATA[Couleurs et styles]]></string>
-    <string name="support">Soutenir</string>
     <string name="markdown">Markdown</string>
     <string name="tools">Outils</string>
     <string name="history">Historique</string>
     <string name="widgets">Widgets</string>
     <string name="description_cloud">NextCloud • Local • Chiffrement</string>
-    <string name="description_about">Version • Développeurs • Licence</string>
     <string name="description_widgets">Widgets • Markdown</string>
     <string name="description_history">Historique • Revenir</string>
     <string name="description_tools">Créé • Supprimer tout</string>
-    <string name="support_description">Montrez votre amour</string>
     <string name="app_name">Lilac Notes</string>
     <string name="column_view">Vue en colonnes</string>
     <string name="new_note">Nouvelle note</string>
@@ -40,7 +37,6 @@
     <string name="name">Nom</string>
     <string name="description_color_styles">Thèmes • Taille • Police</string>
     <string name="information">Informations</string>
-    <string name="donate_me">Faites-moi un don :)</string>
     <string name="restore">Restaurer</string>
     <string name="notes">Notes</string>
     <string name="language">Langue</string>
@@ -77,9 +73,6 @@
     <string name="backup_description">Enregistrer toutes les notes dans un fichier</string>
     <string name="restore_description">Restaurer les notes à partir du fichier de sauvegarde</string>
     <string name="markdown_description">Activer le markdown dans les notes</string>
-    <string name="support_list">Liste des soutiens</string>
-    <string name="email">Courriel</string>
-    <string name="discord">Discord</string>
     <string name="feature">Demande de fonctionnalité</string>
     <string name="pinned">Épinglé</string>
     <string name="others">Autres</string>
@@ -107,9 +100,6 @@
     <string name="agree">Accepter</string>
     <string name="terms_of_service">Conditions d\'utilisation</string>
     <string name="terms_privacy_title">10. Politique de confidentialité</string>
-    <string name="donators">Faire un don</string>
-    <string name="translators">Traduction</string>
-    <string name="contributors">Contribution</string>
     <string name="gallery_sync_description">Supprime les images du stockage de l\'application lorsqu\'elles sont retirées de la galerie</string>
     <string name="terms_acceptance_title">1. Acceptation des conditions</string>
     <string name="terms_license_title">2. Licence</string>

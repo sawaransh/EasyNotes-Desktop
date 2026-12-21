@@ -21,9 +21,7 @@
     <string name="not_supported">Belum didukung</string>
     <string name="about">Tentang</string>
     <string name="version">Versi</string>
-    <string name="donate_me">Dukung Saya dengan Donasi :)</string>
     <string name="notes">Catatan</string>
-    <string name="support">Dukungan</string>
     <string name="language">Bahasa</string>
     <string name="markdown">Markdown</string>
     <string name="tools">Alat</string>
@@ -33,12 +31,10 @@
     <string name="cloud">Penyimpanan Cloud</string>
     <string name="description_language">Font • Bahasa</string>
     <string name="description_cloud">NextCloud • Lokal • Enkripsi</string>
-    <string name="description_about">Versi • Pengembang • Lisensi</string>
     <string name="description_widgets">Widget • Markdown</string>
     <string name="description_history">Riwayat • Kembalikan</string>
     <string name="description_tools">Dibuat • Hapus Semua</string>
     <string name="description_markdown">Dukungan • Gambar</string>
-    <string name="support_description">Tunjukkan cintamu</string>
     <string name="select_font">Font</string>
     <string name="minimalistic_mode">Mode Minimalis</string>
     <string name="extreme_amoled_mode">Warna Amoled Ekstrem</string>
@@ -60,8 +56,6 @@
     <string name="markdown_description">Aktifkan markdown di catatan</string>
     <string name="screen_protection_description">Sembunyikan layar di aplikasi terkini dan nonaktifkan tangkapan layar</string>
     <string name="source_code">Kode Sumber</string>
-    <string name="support_list">Daftar Pendukung</string>
-    <string name="discord">Discord</string>
     <string name="feature">Permintaan Fitur</string>
     <string name="vault_description">Aktifkan brankas catatan terenkripsi</string>
     <string name="password_continue">lanjutkan</string>
@@ -71,9 +65,6 @@
     <string name="always_edit">Utamakan Mode Edit</string>
     <string name="pinned">Disematkan</string>
     <string name="invalid_password">Kata Sandi Tidak Valid</string>
-    <string name="donators">Donasi</string>
-    <string name="translators">Penerjemah</string>
-    <string name="contributors">Kontribusi</string>
     <string name="gallery_sync">Sinkronisasi Galeri</string>
     <string name="show_only_title">Tampilkan hanya judul</string>
     <string name="show_only_title_description">Tampilkan hanya judul dalam pratinjau</string>
@@ -101,7 +92,6 @@
     <string name="dynamic_colors">Warna Dinamis</string>
     <string name="restore">Pulihkan</string>
     <string name="latest_release">Rilis Terbaru</string>
-    <string name="email">Surel</string>
     <string name="others">Lainnya</string>
     <string name="copy">Salin</string>
     <string name="encrypt_databse">Enkripsi Basis Data</string>

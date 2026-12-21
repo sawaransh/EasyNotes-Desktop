@@ -23,7 +23,6 @@
     <string name="version">Verzia</string>
     <string name="latest_release">Najnovšie vydanie</string>
     <string name="start_project">Hviezda projektu</string>
-    <string name="donate_me">Podpor Ma :)</string>
     <string name="restore">Obnoviť</string>
     <string name="notes">Poznámky</string>
     <string name="markdown">Markdown</string>
@@ -44,16 +43,13 @@
     <string name="delete">Odstrániť</string>
     <string name="information">Informácie</string>
     <string name="system_theme">Systémová téma</string>
-    <string name="support">Podpora</string>
     <string name="color_styles"><![CDATA[Colors & Styles]]></string>
     <string name="language">Jazyk</string>
     <string name="description_cloud">NextCloud • Lokálne • Šifrovanie</string>
-    <string name="description_about">Verzia • Vývojári • Licencia</string>
     <string name="description_widgets">Widgety • Markdown</string>
     <string name="description_history">História • Vrátiť</string>
     <string name="description_tools">Vytvorené • Odstrániť všetky</string>
     <string name="description_markdown">Podpora • Obrázky</string>
-    <string name="support_description">Ukážte svoju lásku</string>
     <string name="privacy">Súkromie</string>
     <string name="screen_protection">Ochrana obrazovky</string>
     <string name="images_supprot">Podpora obrázkov</string>
@@ -68,9 +64,6 @@
     <string name="markdown_description">Podpora markdown v poznámkach</string>
     <string name="screen_protection_description">Skrytie obrazovky a zakázanie snímok obrazovky</string>
     <string name="source_code">Zdrojový kód</string>
-    <string name="support_list">Zoznam podporovateľov</string>
-    <string name="discord">Discord</string>
-    <string name="email">Email</string>
     <string name="feature">Žiadosť o funkciu</string>
     <string name="pinned">Pripnuté</string>
     <string name="others">Iné</string>
@@ -99,10 +92,7 @@
     <string name="always_edit">Prioritný režim úprav</string>
     <string name="always_edit_description">Zadajte režim úprav na existujúcich poznámkach</string>
     <string name="invalid_password">Neplatné heslo</string>
-    <string name="donators">Darujte</string>
-    <string name="contributors">Príspevok</string>
     <string name="gallery_sync">Synchronizácia galérie</string>
-    <string name="translators">Preklad</string>
     <string name="gallery_sync_description">Odstránenie obrázkov z úložiska aplikácie po ich odstránení z galérie</string>
     <string name="show_only_title">Zobraziť iba názov</string>
     <string name="show_only_title_description">Zobrazenie iba názvu v náhľade</string>

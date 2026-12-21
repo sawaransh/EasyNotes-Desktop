@@ -1,13 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="donate_me">Donativos</string>
     <string name="widgets">Widgets</string>
     <string name="new_note">Nova Nota</string>
     <string name="notes">Notas</string>
     <string name="description">Descrição</string>
     <string name="source_code">Código Fonte</string>
     <string name="show_only_title_description">Mostrar apenas título na ante-visão</string>
-    <string name="support">Suporte</string>
     <string name="app_name">Lilac Notes</string>
     <string name="select_all">Selecionar todas</string>
     <string name="dynamic_colors">Cores Dinâmicas</string>
@@ -41,12 +39,10 @@
     <string name="description_color_styles">Temas • Tamanho • Fonte</string>
     <string name="description_language">Fonte • Idioma</string>
     <string name="description_cloud">NextCloud • Encriptação • Local</string>
-    <string name="description_about">Versão • Programadores • Licença</string>
     <string name="description_widgets">Widgets • Markdown</string>
     <string name="description_history">Histórico • Reverter</string>
     <string name="description_tools">Criadas • Apagar todas</string>
     <string name="description_markdown">Suporte • Imagens</string>
-    <string name="support_description">Mostra o teu apreço</string>
     <string name="select_font">Fonte</string>
     <string name="radius">Rácio</string>
     <string name="select_radius">Selecionar Rácio</string>
@@ -60,9 +56,6 @@
     <string name="backup_description">Gravar todas as notas num ficheiro</string>
     <string name="restore_description">Restaurar notas a partir de um ficheiro</string>
     <string name="markdown_description">Permitir quadro de verificação nas notas</string>
-    <string name="support_list">Lista de Apoiantes</string>
-    <string name="email">Email</string>
-    <string name="discord">Discord</string>
     <string name="feature">Solicitar Funcionalidades</string>
     <string name="copy">Copiar</string>
     <string name="encrypt_databse">Encriptar Base de Dados</string>
@@ -83,8 +76,6 @@
     <string name="always_edit">Priorizar Modo de Edição</string>
     <string name="always_edit_description">Entrar no modo de edição nas notas existentes</string>
     <string name="invalid_password">Palavra Passe inválida</string>
-    <string name="donators">Doar</string>
-    <string name="translators">Tradução</string>
     <string name="gallery_sync_description">Apaga imagens do armazenamento da aplicação quando removidas da galeria</string>
     <string name="terms_acceptance_title">1. Aceitação dos Termos</string>
     <string name="terms_license_title">2. Licença</string>
@@ -137,7 +128,6 @@
     <string name="monospace_font_description">Usar fonte “monospace” no modo de edição</string>
     <string name="authorize_fingerprint">Solicitar impressão digital no início</string>
     <string name="screen_protection_description">Esconder das aplicações recentes e desabilitar capturas de ecrã</string>
-    <string name="contributors">Contribuição</string>
     <string name="pinned">Fixado(a)s</string>
     <string name="setup_password">Definir código</string>
     <string name="gallery_sync">Sincronização de Galeria</string>

@@ -18,7 +18,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sawaransh.lilacnotes.R
 import com.sawaransh.lilacnotes.core.constant.ConnectionConst
-import com.sawaransh.lilacnotes.core.constant.SupportConst
 import com.sawaransh.lilacnotes.presentation.components.AgreeButton
 import com.sawaransh.lilacnotes.presentation.components.material.MaterialScaffold
 import com.sawaransh.lilacnotes.presentation.components.markdown.MarkdownText
@@ -115,6 +114,6 @@ fun getTermsOfService(): String {
         append("### ${stringResource(R.string.terms_privacy_title)}\n")
         append("${stringResource(R.string.terms_privacy_body)} **https://github.com/sawaransh/LilacNotes/blob/main/docs/privacy.md**.\n\n")
 
-        append("*${stringResource(R.string.terms_effective_date)}: ${SupportConst.TERMS_EFFECTIVE_DATE}\n")
+        append("*${stringResource(R.string.terms_effective_date)}: 2024/08/10\n")
     }
 }

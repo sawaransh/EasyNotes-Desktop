@@ -31,10 +31,8 @@
     <string name="about">Om</string>
     <string name="version">Versjon</string>
     <string name="latest_release">Siste utgåve</string>
-    <string name="donate_me">Gje ei pengegåve :)</string>
     <string name="restore">Gjenopprett</string>
     <string name="notes">Notat</string>
-    <string name="support">Støtte</string>
     <string name="color_styles"><![CDATA[Fargar og stilar]]></string>
     <string name="language">Språk</string>
     <string name="markdown">Markdown</string>
@@ -45,7 +43,6 @@
     <string name="cloud">Sky</string>
     <string name="description_language">Skrift • Språk</string>
     <string name="description_cloud">NextCloud • Lokalt • Kryptering</string>
-    <string name="description_about">Versjon • Utviklarar • Lisens</string>
     <string name="description_widgets">Skjermelement • Markdown</string>
     <string name="description_history">Logg • Tilbakestill</string>
     <string name="description_tools">Oppretta • Slett alt</string>
@@ -69,9 +66,6 @@
     <string name="markdown_description">Slå på Markdown</string>
     <string name="build_type">Byggtype</string>
     <string name="source_code">Kjeldekode</string>
-    <string name="support_list">Liste over støttespelarar</string>
-    <string name="email">E-post</string>
-    <string name="discord">Discord</string>
     <string name="feature">Funksjonsønske</string>
     <string name="pinned">Festa</string>
     <string name="others">Andre</string>
@@ -93,9 +87,6 @@
     <string name="Behavior">Åtferd</string>
     <string name="always_edit">Prioriter redigeringsmodus</string>
     <string name="invalid_password">Ugyldig passord</string>
-    <string name="donators">Gje ei pengegåve</string>
-    <string name="translators">Omsetjing</string>
-    <string name="contributors">Bidrag</string>
     <string name="show_only_title">Vis berre tittel</string>
     <string name="show_only_title_description">Vis berre tittelen ved førehandsvising</string>
     <string name="file_import_error">Klarte ikkje importera</string>

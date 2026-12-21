@@ -36,10 +36,8 @@
     <string name="version">संस्करण</string>
     <string name="start_project">परियोजना को तारांकित करें</string>
     <string name="latest_release">नवीनतम रिलीस</string>
-    <string name="donate_me">मुझे दान दें :)</string>
     <string name="restore">पुनर्स्थापित करें</string>
     <string name="notes">नोट्स</string>
-    <string name="support">समर्थन</string>
     <string name="color_styles">रंग एवं शैलियां</string>
     <string name="language">भाषा</string>
     <string name="markdown">मार्कडाउन</string>
@@ -50,12 +48,10 @@
     <string name="cloud">क्लाउड</string>
     <string name="description_language">फ़ॉन्ट • भाषा</string>
     <string name="description_cloud">NextCloud • स्थानीय • कूटलेखन</string>
-    <string name="description_about">संस्करण • डेवलपर्स • लाइसेंस</string>
     <string name="description_widgets">विजेट • मार्कडाउन</string>
     <string name="description_history">इतिहास • पूर्ववत करें</string>
     <string name="description_tools">निर्मित • सभी मिटाएं</string>
     <string name="description_markdown">सहायता • छवियां</string>
-    <string name="support_description">अपना प्यार दिखाएं</string>
     <string name="unstable_feature">अस्थिर</string>
     <string name="cryptocurrency">क्रिप्टोकरेंसी</string>
     <string name="system_theme_description">सिस्टम सेटिंग के आधार पर ऐप थीम को अनुकूलित करता है</string>
@@ -80,9 +76,6 @@
     <string name="screen_protection_description">हाल ही में स्क्रीन छिपाएं और स्क्रीनशॉट अक्षम करें</string>
     <string name="build_type">बिल्ड प्रकार</string>
     <string name="source_code">सोर्स कोड</string>
-    <string name="support_list">समर्थकों की सूची</string>
-    <string name="email">ईमेल</string>
-    <string name="discord">डिस्कॉर्ड</string>
     <string name="feature">ख़ासियत का अनुरोध</string>
     <string name="encrypt_databse_description">बैकअप के दौरान डेटाबेस कूटलेखित करें</string>
     <string name="password_prompt">पासवर्ड दर्ज करें</string>
@@ -117,10 +110,7 @@
     <string name="file_import_error">आयात नहीं किया जा सका</string>
     <string name="file_import_partial_error">कुछ फाइलों का आयात विफल हुआ</string>
     <string name="file_import_success">सफलतापूर्वक आयातित</string>
-    <string name="donators">दान करें</string>
-    <string name="translators">अनुवाद</string>
     <string name="gallery_sync_description">गैलरी से हटाए जाने पर ऐप स्टोरेज से छवियां हटा देता है</string>
-    <string name="contributors">योगदान</string>
     <string name="gallery_sync">गैलरी समन्वयन</string>
     <string name="show_only_title">केवल शीर्षक दिखाएं</string>
     <string name="show_only_title_description">पूर्वावलोकन में केवल शीर्षक दिखाएं</string>

@@ -22,7 +22,6 @@
     <string name="version">バージョン</string>
     <string name="latest_release">最新のリリース</string>
     <string name="start_project">プロジェクトにスターを付ける</string>
-    <string name="donate_me">寄付してください :)</string>
     <string name="restore">復元</string>
     <string name="notes">ノート</string>
     <string name="tools">ツール</string>
@@ -32,7 +31,6 @@
     <string name="delete">削除</string>
     <string name="system_theme">システムテーマ</string>
     <string name="information">情報</string>
-    <string name="support">サポート</string>
     <string name="color_styles">カラーとスタイル</string>
     <string name="language">言語</string>
     <string name="markdown">マークダウン</string>
@@ -58,10 +56,8 @@
     <string name="terms_of_service">利用規約</string>
     <string name="terms_privacy_title">10. プライバシーポリシー</string>
     <string name="source_code">ソースコード</string>
-    <string name="support_list">サポーターリスト</string>
     <string name="encrypt_databse">データベースを暗号化する</string>
     <string name="select_note">ノートを選択</string>
-    <string name="translators">翻訳</string>
     <string name="terms_license_body">Lilac Notesは**GNU一般公衆ライセンス（GPL）バージョン3**のもとで配布されています。これは次のことを意味します：
 \n
 \n- アプリケーションを自由に使用、変更、共有することができます。
@@ -95,11 +91,9 @@
     <string name="description_markdown">サポート • イメージ</string>
     <string name="extreme_amoled_mode">極限のアモレットカラー</string>
     <string name="description_cloud">NextCloud • ローカル • 暗号化</string>
-    <string name="description_about">バージョン • 開発者 • ライセンス</string>
     <string name="description_widgets">ウィジェット • マークダウン</string>
     <string name="description_history">歴史 • 反転</string>
     <string name="description_tools">作成 • すべて削除</string>
-    <string name="support_description">愛を示しましょう</string>
     <string name="invalid_password">無効なパスワード</string>
     <string name="privacy">プライバシー</string>
     <string name="screen_protection">画面保護</string>
@@ -117,11 +111,7 @@
     <string name="markdown_description">ノートでマークダウンを有効にする</string>
     <string name="screen_protection_description">最近使ったアプリに画面を表示せず、スクリーンショットを無効にする</string>
     <string name="build_type">ビルドタイプ</string>
-    <string name="email">電子メール</string>
-    <string name="discord">ディスコード</string>
     <string name="feature">機能要求</string>
-    <string name="donators">寄付</string>
-    <string name="contributors">貢献</string>
     <string name="gallery_sync">ギャラリー同期</string>
     <string name="show_only_title">タイトルのみ表示</string>
     <string name="show_only_title_description">プレビューにタイトルのみ表示</string>

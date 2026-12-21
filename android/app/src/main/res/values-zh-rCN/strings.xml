@@ -12,10 +12,7 @@
     <string name="always_edit">优先编辑模式</string>
     <string name="always_edit_description">进入现有笔记的默认编辑模式</string>
     <string name="invalid_password">密码无效</string>
-    <string name="donators">捐赠</string>
-    <string name="translators">翻译</string>
     <string name="terms_acceptance_title">1. 接受条款</string>
-    <string name="contributors">贡献</string>
     <string name="show_only_title">仅显示标题</string>
     <string name="gallery_sync_description">当图片从图库中移除时，也会从应用存储中删除这些图片</string>
     <string name="show_only_title_description">在预览中仅显示标题</string>
@@ -52,19 +49,15 @@
     <string name="start_project">收藏项目</string>
     <string name="restore">恢复</string>
     <string name="notes">笔记</string>
-    <string name="support">支持</string>
-    <string name="donate_me">请支持我 :)</string>
     <string name="markdown">Markdown</string>
     <string name="widgets">微件</string>
     <string name="cloud">云</string>
     <string name="description_language">字体 • 语言</string>
     <string name="description_cloud">NextCloud • 本地 • 加密</string>
-    <string name="description_about">版本 • 开发者 • 许可</string>
     <string name="description_widgets">微件 • Markdown</string>
     <string name="history">历史记录</string>
     <string name="description_tools">已创建 • 删除全部</string>
     <string name="description_markdown">支持 • 图片</string>
-    <string name="support_description">表达您的支持</string>
     <string name="select_font">字体</string>
     <string name="radius">圆角半径</string>
     <string name="select_radius">设置圆角半径</string>
@@ -83,8 +76,6 @@
     <string name="screen_protection_description">在最近屏幕中隐藏并禁用屏幕截图</string>
     <string name="build_type">构建类型</string>
     <string name="source_code">源代码</string>
-    <string name="support_list">支持者名单</string>
-    <string name="discord">Discord</string>
     <string name="feature">功能请求</string>
     <string name="pinned">固定</string>
     <string name="terms_license_title">2. 许可证</string>
@@ -126,7 +117,6 @@
     <string name="minimalistic_mode_description">从编辑屏幕中移除顶部按钮</string>
     <string name="extreme_amoled_mode_description">极致电池优化</string>
     <string name="markdown_description">在笔记中启用 Markdown</string>
-    <string name="email">邮箱</string>
     <string name="others">其他</string>
     <string name="copy">复制</string>
     <string name="encrypt_databse">加密数据库</string>

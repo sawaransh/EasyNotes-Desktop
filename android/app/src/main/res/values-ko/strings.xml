@@ -18,10 +18,8 @@
     <string name="amoled_colors">아몰레드 색상</string>
     <string name="database">데이터베이스</string>
     <string name="backup">백업</string>
-    <string name="donate_me">후원을 부탁드립니다 :)</string>
     <string name="restore">복원</string>
     <string name="notes">노트</string>
-    <string name="support">지원</string>
     <string name="markdown">마크다운</string>
     <string name="tools">도구</string>
     <string name="history">역사</string>
@@ -29,11 +27,9 @@
     <string name="cloud">클라우드</string>
     <string name="description_language">글꼴 • 언어</string>
     <string name="description_cloud">NextCloud • 로컬 • 암호화</string>
-    <string name="description_about">버전 • 개발자 • 라이선스</string>
     <string name="description_widgets">위젯 • 마크다운</string>
     <string name="description_history">역사 • 뒤로가기</string>
     <string name="description_markdown">지원 • 이미지</string>
-    <string name="support_description">관심을 보여주세요</string>
     <string name="select_font">글꼴</string>
     <string name="radius">반경</string>
     <string name="extreme_amoled_mode">극단적 아몰레드 색상</string>
@@ -52,7 +48,6 @@
     <string name="restore_description">백업 파일에서 노트 복원</string>
     <string name="markdown_description">노트에 마크다운 활성화</string>
     <string name="build_type">빌드 형태</string>
-    <string name="email">이메일</string>
     <string name="pinned">고정됨</string>
     <string name="others">기타</string>
     <string name="copy">복사</string>
@@ -70,12 +65,8 @@
     <string name="always_edit">편집 모드 우선</string>
     <string name="always_edit_description">기존 노트로 편집 모드 진입</string>
     <string name="invalid_password">잘못된 비밀번호</string>
-    <string name="donators">후원</string>
-    <string name="translators">번역</string>
-    <string name="contributors">기여</string>
     <string name="gallery_sync_description">갤러리에서 삭제된 이미지를 앱 저장소에서도 삭제</string>
     <string name="gallery_sync">갤러리 동기화</string>
-    <string name="support_list">기여자 목록</string>
     <string name="terms_license_title">2. 라이선스</string>
     <string name="terms_use_title">3. 애플리케이션 사용</string>
     <string name="terms_use_body">Lilac Notes를 합법적인 목적에만 사용하고, 이 이용 약관에 따를 것에 동의합니다. 다음 행위는 **금지**됩니다:
@@ -127,7 +118,6 @@
     <string name="screen_protection_description">최근 사용한 앱에서 화면 숨기기 및 스크린샷 비활성화</string>
     <string name="feature">기능 요구</string>
     <string name="source_code">소스 코드</string>
-    <string name="discord">디스코드</string>
     <string name="vault_description">암호화된 노트 보관고 활성화</string>
     <string name="show_only_title">제목만 표시</string>
     <string name="detabase_restore_error">비밀번호가 잘못되었거나 데이터베이스가 암호화되지 않음</string>

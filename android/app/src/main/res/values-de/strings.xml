@@ -6,7 +6,6 @@
     <string name="created_time">Erstellungszeit</string>
     <string name="information">Informationen</string>
     <string name="search">Suche</string>
-    <string name="donate_me">Schenk mir :)</string>
     <string name="restore">Wiederherstellen</string>
     <string name="notes">Notizen</string>
     <string name="start_project">Bewerten Sie das Projekt</string>
@@ -18,7 +17,6 @@
     <string name="radius">Radius</string>
     <string name="display">Anzeige</string>
     <string name="system_theme">Farbschema des Systems</string>
-    <string name="support">Unterstützung</string>
     <string name="description_tools">Erstellt • Alle löschen</string>
     <string name="dark_theme">Dunkles Farbschema</string>
     <string name="select_font">Schriftart</string>
@@ -35,10 +33,8 @@
     <string name="latest_release">Neueste Version</string>
     <string name="color_styles"><![CDATA[Farben & Stile]]></string>
     <string name="widgets">Widgets</string>
-    <string name="support_description">Zeig deine Liebe</string>
     <string name="history">Verlauf</string>
     <string name="description_cloud">NextCloud • Lokal • Verschlüsselung</string>
-    <string name="description_about">Version • Entwickler • Lizenz</string>
     <string name="description_widgets">Widgets • Markdown</string>
     <string name="description_markdown">Unterstützung • Bilder</string>
     <string name="select_radius">Wählen Sie den Radius</string>
@@ -66,10 +62,7 @@
     <string name="cryptocurrency">Kryptowährung</string>
     <string name="amoled_colors_description">Schwarze Farbe für den Hintergrund verwenden</string>
     <string name="source_code">Quellcode</string>
-    <string name="email">E-Mail</string>
     <string name="feature">Funktionsanfrage</string>
-    <string name="donators">Spenden</string>
-    <string name="translators">Übersetzung</string>
     <string name="show_only_title">Nur Titel anzeigen</string>
     <string name="show_only_title_description">Nur Titel in der Vorschau anzeigen</string>
     <string name="pinned">Angeheftet</string>
@@ -88,7 +81,6 @@
     <string name="radius_description">Rahmenradius anpassen</string>
     <string name="view_style_description">Ansichtsstil auswählen</string>
     <string name="markdown_description">Markdown in Notizen aktivieren</string>
-    <string name="discord">Discord</string>
     <string name="others">Andere</string>
     <string name="terms_acceptance_body">Beim Klicken auf \"Zustimmen\" sowie Nutzen von Lilac Notes akzeptieren Sie diese Nutzungsbedingungen. Wenn Sie nicht zustimmen, nutzen Sie diese App nicht.</string>
     <string name="terms_use_title">3. Nutzung der App</string>
@@ -104,7 +96,6 @@
     <string name="file_import_description">Andere Textdateien als Notizen importieren</string>
     <string name="backup_description">Alle Notizen als Datei speichern</string>
     <string name="restore_description">Notizen aus einer Sicherung wiederherstellen</string>
-    <string name="contributors">Beitrag</string>
     <string name="gallery_sync_description">Bilder aus dem Appspeicher löschen, wenn sie aus der Galerie entfernt werden</string>
     <string name="gallery_sync">Galerie-Synchronisation</string>
     <string name="disable_swipe_edit">Swipen deaktivieren</string>
@@ -116,7 +107,6 @@
     <string name="monospace_font_description">Monospace als Schrift beim Bearbeiten nutzen</string>
     <string name="terms_privacy_body">Lilac Notes stores notes on this device. Optional sync sends encrypted notes to your chosen relay. Read the privacy notice at</string>
     <string name="minimalistic_mode_description">Die oberen Knöpfe vom Bearbeitungsbildschirm entfernen</string>
-    <string name="support_list">Liste der Unterstützer</string>
     <string name="unsuported_image_size">Nicht unterstützte Bildgröße (max. 15MB)</string>
     <string name="language_description">Die ­­App-Sprache ändern</string>
     <string name="alert_text">Sind Sie sicher, dass Sie die ausgewählten Notizen löschen wollen</string>

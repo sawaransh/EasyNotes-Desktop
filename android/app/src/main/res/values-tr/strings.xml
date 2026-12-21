@@ -29,10 +29,8 @@
     <string name="version">Sürüm</string>
     <string name="latest_release">Son Yayın</string>
     <string name="start_project">Projeye Başla</string>
-    <string name="donate_me">Bağış Yap :)</string>
     <string name="restore">Geri Yükle</string>
     <string name="notes">Notlar</string>
-    <string name="support">Destek</string>
     <string name="color_styles"><![CDATA[ Renkler & Stiller ]]></string>
     <string name="language">Dil</string>
     <string name="markdown">Markdown</string>
@@ -43,12 +41,10 @@
     <string name="cloud">Bulut</string>
     <string name="description_language">Yazı Tipi • Dil</string>
     <string name="description_cloud">NextCloud • Yerel • Şifreleme</string>
-    <string name="description_about">Sürüm • Geliştiriciler • Lisans</string>
     <string name="description_widgets">Widget\'lar • Markdown</string>
     <string name="description_history">Geçmiş • Geri Al</string>
     <string name="description_tools">Oluşturuldu • Hepsini Sil</string>
     <string name="description_markdown">Destek • Görseller</string>
-    <string name="support_description">Sevginizi Gösterin</string>
     <string name="select_font">Yazı Tipi</string>
     <string name="radius">Yarıçap</string>
     <string name="select_radius">Yarıçap Seç</string>
@@ -66,9 +62,6 @@
     <string name="restore_description">Notları yedekleme dosyasından geri yükleyin</string>
     <string name="screen_protection_description">Ekranı son kullanılanlarda gizleyin ve ekran görüntülerini devre dışı bırakın</string>
     <string name="source_code">Kaynak Kodu</string>
-    <string name="support_list">Destekçiler Listesi</string>
-    <string name="email">E-posta</string>
-    <string name="discord">Discord</string>
     <string name="feature">Özellik İsteği</string>
     <string name="privacy">Gizlilik</string>
     <string name="system_theme_description">Uygulama temasını sistem ayarlarına göre uyarlar</string>
@@ -99,12 +92,9 @@
     <string name="always_edit">Düzenleme Moduna Öncelik Ver</string>
     <string name="always_edit_description">Var olan notlarda düzenleme moduna girin</string>
     <string name="invalid_password">Geçersiz Şifre</string>
-    <string name="contributors">Katkıda Bulun</string>
     <string name="gallery_sync_description">Galeriden kaldırıldıklarında görselleri uygulama depolama alanından siler</string>
     <string name="gallery_sync">Galeri Eşzamanlaması</string>
     <string name="show_only_title">Yalnızca bağlığı göster</string>
-    <string name="donators">Bağış Yap</string>
-    <string name="translators">Çeviri</string>
     <string name="show_only_title_description">Ön izlemede yalnızca başlığı göster</string>
     <string name="terms_use_title">3. Uygulamanın Kullanımı</string>
     <string name="terms_disclaimer_title">5. Garantilerin Reddi</string>
