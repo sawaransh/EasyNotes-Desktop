@@ -335,7 +335,7 @@ fun EditScreen(viewModel: EditViewModel,settingsViewModel: SettingsViewModel, pa
             content = {
                 CustomTextField(
                     value = viewModel.noteDescription.value,
-                    onValueChange = { viewModel.updateNoteDescription(it) },
+                    onValueChange = { viewModel.updateNoteDescription(if (settingsViewModel.settings.value.isMarkdownEnabled) continueList(viewModel.noteDescription.value, it) else it) },
                     modifier = Modifier.fillMaxSize(),
                     placeholder = stringResource(R.string.description),
                     useMonoSpaceFont = settingsViewModel.settings.value.useMonoSpaceFont

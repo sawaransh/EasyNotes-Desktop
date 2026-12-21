@@ -89,6 +89,14 @@ for (const key of ['undo', 'redo']) {
 body.onfocus = body.onblur = () => requestAnimationFrame(toolbar)
 body.onkeydown = (e) => {
   if (!prefs.markdown) return
+  if (e.key === 'Enter' && !e.isComposing && !e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey &&
+      body.selectionStart === body.selectionEnd) {
+    const op = listEdit(body.value, body.selectionStart)
+    if (!op) return
+    e.preventDefault()
+    body.setSelectionRange(op.start, body.selectionStart)
+    document.execCommand(op.insert ? 'insertText' : 'delete', false, op.insert)
+  }
   if (e.metaKey || e.ctrlKey) {
     const item = { b: tools[1][0], i: tools[1][2], u: tools[3][0] }[e.key.toLowerCase()]
     if (item) {
