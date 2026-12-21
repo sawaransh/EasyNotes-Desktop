@@ -239,3 +239,24 @@ document.addEventListener(
   },
   true,
 )
+
+body.addEventListener('paste', async event => {
+  if (!prefs.markdown || !current || reading || inTrash) return
+  const file = Array.from(event.clipboardData.files).find(f => f.type.startsWith('image/'))
+  if (!file) return
+  event.preventDefault()
+  if (file.size > 15 * 1024 ** 2) return toast('Images must be 15 MB or smaller.')
+  const { id } = current
+  const { selectionStart: start, selectionEnd: end, value } = body
+  try {
+    const key = await api.pastePhoto(new Uint8Array(await file.arrayBuffer()))
+    if (current?.id !== id || reading || body.value !== value || document.activeElement !== body)
+      return toast('Editor changed. Paste the image again.')
+    body.setSelectionRange(start, end)
+    const before = start && value[start - 1] !== '\n' ? '\n' : ''
+    const after = value[end] === '\n' ? '' : '\n'
+    document.execCommand('insertText', false, before + '!(desktop:' + key + ')' + after)
+  } catch {
+    toast('Unable to paste this image.')
+  }
+})

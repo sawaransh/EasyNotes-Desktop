@@ -5,6 +5,7 @@ contextBridge.exposeInMainWorld('notesAPI', {
   list: () => ipcRenderer.sendSync('library', 'list'),
   add: () => ipcRenderer.sendSync('library', 'add'),
   save: (note) => ipcRenderer.sendSync('library', 'save', note),
+  pastePhoto: bytes => ipcRenderer.invoke('paste-photo', bytes),
   pickPhoto: () => ipcRenderer.invoke('pick-photo'),
   photo: (id) => ipcRenderer.invoke('photo', id),
   protect: (enabled) => ipcRenderer.send('protection', enabled),

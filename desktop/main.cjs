@@ -231,13 +231,19 @@ async function launch() {
       filters: [{ name: 'Images', extensions: ['png', 'jpg', 'jpeg', 'webp'] }],
     })
     if (choice.canceled) return null
-    const image = nativeImage.createFromPath(choice.filePaths[0])
+    return saveImage(nativeImage.createFromPath(choice.filePaths[0]))
+  })
+  ipcMain.handle('paste-photo', (_, bytes) => {
+    if (!(bytes instanceof Uint8Array) || bytes.length > 15 * 1024 ** 2) throw Error('Invalid image')
+    return saveImage(nativeImage.createFromBuffer(Buffer.from(bytes)))
+  })
+  function saveImage(image) {
     if (image.isEmpty()) throw Error('Cannot load image')
     fs.mkdirSync(media, { recursive: true })
     const id = require('node:crypto').randomUUID()
     fs.writeFileSync(join(media, id + '.png'), image.toPNG())
     return id
-  })
+  }
   ipcMain.handle('photo', async (_, id) => {
     if (!/^[a-f0-9-]{36}$/.test(id)) return null
     const path = join(media, id + '.png')
