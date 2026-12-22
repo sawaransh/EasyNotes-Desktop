@@ -95,6 +95,11 @@ npm start
 
 [Build and test guide](docs/guide.md#building-and-testing) · [License](LICENSE) · [Open-source notices](NOTICE.md)
 
+## Credits
+
+- Inspired by [Easy Notes](https://github.com/Kin69/EasyNotes) by [Kin69](https://github.com/Kin69).
+- Support Easy Notes: [Ko-fi](https://ko-fi.com/kin69_) · [Telegram](https://t.me/EasyApps69) · [Discord](https://discord.gg/ZrP4G8z23H) · [EasyApps](https://easyapps.me)
+
 ---
 
 <p align="center">
