@@ -1,6 +1,6 @@
 <div align="center">
   <p><img src="docs/showcase/banner.svg" width="100%" alt="Lilac Notes — offline notes for Android and macOS"></p>
-  <p><strong>Android 8+</strong> · <strong>Apple silicon Macs</strong> · Works offline · <a href="LICENSE">GPL-3.0-or-later</a></p>
+  <p><strong>Android 8+</strong> · <strong>Apple silicon Macs</strong> · <strong>Rust + Tauri desktop</strong> · Works offline · <a href="LICENSE">GPL-3.0-or-later</a></p>
   <p>
     <a href="#downloads"><img src="docs/showcase/download.svg" height="43" alt="Downloads"></a>
     <a href="docs/guide.md"><img src="docs/showcase/guide.svg" height="43" alt="User guide"></a>
