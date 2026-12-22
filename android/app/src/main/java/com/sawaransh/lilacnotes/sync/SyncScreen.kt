@@ -39,11 +39,13 @@ class SyncModel @Inject constructor(val service: DesktopSync) : ViewModel()
 @Composable
 fun AutoSync(model: SyncModel = hiltViewModel()) {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val app = androidx.compose.ui.platform.LocalContext.current.applicationContext as com.sawaransh.lilacnotes.App
     LaunchedEffect(lifecycle) {
+        app.notes.instance().refreshReviews()
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-            delay(800)
+            // Check immediately on every return to the library.
             while (true) {
-                try { model.service.sync() }
+                try { if (!BackgroundSync.editing) model.service.sync() }
                 catch (e: CancellationException) { throw e }
                 catch (_: Exception) { /* Offline. Retry on the next tick. */ }
                 delay(15000)
@@ -63,7 +65,16 @@ fun SyncScreen(settings: SettingsViewModel, nav: NavController, model: SyncModel
     val scan = rememberLauncherForActivityResult(ScanContract()) { result ->
         result.contents?.let { code = it }
     }
-    val candidate = remember(code) { runCatching { Pairing(code.trim()).address }.getOrNull() }
+    val proposed = remember(code) { runCatching { Pairing(code.trim()) }.getOrNull() }
+    val candidate = proposed?.address
+    var verified by remember(code) { mutableStateOf(false) }
+    val window = (androidx.compose.ui.platform.LocalContext.current as? android.app.Activity)?.window
+    DisposableEffect(window) {
+        val flag = android.view.WindowManager.LayoutParams.FLAG_SECURE
+        val wasSecure = window?.attributes?.flags?.and(flag) != 0
+        window?.addFlags(flag)
+        onDispose { if (!wasSecure && !settings.settings.value.screenProtection) window?.clearFlags(flag) }
+    }
     val cloud = remember(paired) { service.cloudEnabled() }
     val address = remember(paired) { runCatching { Pairing(paired).address }.getOrNull() }
     val radius = settings.settings.value.cornerRadius
@@ -110,10 +121,23 @@ fun SyncScreen(settings: SettingsViewModel, nav: NavController, model: SyncModel
             Text("Sync shares regular notes and deletions. Vault entries stay on this device. Moving a shared note to the vault leaves a copy in desktop Trash.",
                 style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
-            if (candidate != null) Text("Only pair if you trust $candidate and the device showing the code. Pairing merges your regular notes.")
+            if (proposed != null) {
+                Card(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text("Verify $candidate", style = MaterialTheme.typography.titleMedium)
+                        Text(proposed.verification, style = MaterialTheme.typography.headlineLarge, color = colors.primary)
+                        Text("Compare with your other device. Only pair with a library you trust. This merges regular notes.")
+                        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                            Checkbox(verified, { verified = it })
+                            Text("The six digits match")
+                        }
+                    }
+                }
+            }
+            if (service.needsPairing()) Text("Android can’t open the saved pairing. Scan the code again.", color = colors.error)
             if (code.isNotBlank() && candidate == null) Text("Invalid pairing code")
             Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Button(modifier = Modifier.weight(1f).height(48.dp), enabled = !busy && (candidate != null || (code.isBlank() && address != null)), onClick = {
+                Button(modifier = Modifier.weight(1f).height(48.dp), enabled = !busy && ((candidate != null && verified) || (code.isBlank() && address != null)), onClick = {
                     busy = true
                     message = "Syncing…"
                     scope.launch {
@@ -124,6 +148,9 @@ fun SyncScreen(settings: SettingsViewModel, nav: NavController, model: SyncModel
                             message = ""
                             com.sawaransh.lilacnotes.presentation.Status.show("Notes synced")
                         } catch (e: CancellationException) { throw e }
+                        catch (e: LibraryTooLarge) {
+                            message = e.message.orEmpty()
+                        }
                         catch (_: Exception) {
                             message = ""
                             com.sawaransh.lilacnotes.presentation.Status.show("Sync failed. Check your connection and pairing code, then retry.", error = true)
@@ -138,7 +165,7 @@ fun SyncScreen(settings: SettingsViewModel, nav: NavController, model: SyncModel
             if (cloud && service.lastSync()>0) Text("Last synced " + java.text.DateFormat.getDateTimeInstance().format(java.util.Date(service.lastSync())),
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
             Text(if(cloud) "Pull down on the notes list to sync now. Cloud sync also runs after saves and in the background. Your computer can be off. Android may delay background checks."
-                else "Cloud sync works over Wi-Fi or mobile data. Local sync requires the same Wi-Fi and the desktop app to stay open.",
+                else "Local sync uses the same Wi-Fi and an open Mac app. If a paired Mac changes address, Android looks for its Bonjour service and checks its saved certificate.",
                 style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
         }

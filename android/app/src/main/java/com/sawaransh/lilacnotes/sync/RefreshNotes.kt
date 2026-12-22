@@ -18,10 +18,10 @@ import kotlinx.coroutines.launch
 fun RefreshNotes(enabled: Boolean, model: SyncModel = hiltViewModel(), content: @Composable () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var paired by remember { mutableStateOf(model.service.cloudEnabled()) }
+    var paired by remember { mutableStateOf(model.service.current().isNotBlank()) }
     var busy by remember { mutableStateOf(false) }
     LifecycleResumeEffect(model) {
-        paired = model.service.cloudEnabled()
+        paired = model.service.current().isNotBlank()
         onPauseOrDispose { }
     }
     if (!paired) {
@@ -40,6 +40,8 @@ fun RefreshNotes(enabled: Boolean, model: SyncModel = hiltViewModel(), content: 
                         Status.show(context.getString(R.string.notes_synced))
                     } catch (e: CancellationException) {
                         throw e
+                    } catch (e: LibraryTooLarge) {
+                        Status.show(e.message.orEmpty(),error = true)
                     } catch (_: Exception) {
                         Status.show(context.getString(R.string.sync_failed), error = true)
                     } finally {

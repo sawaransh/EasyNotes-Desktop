@@ -1,6 +1,5 @@
 // Only the hash of the installation credential is deployed. The worker never
 // receives the note encryption key. Access tokens address independent objects.
-const OWNER = 'ea11973c983f44ff8201f357a411f2e7d0442944683953cd8bf5ff7a93c14498'
 const digest = async text => Array.from(new Uint8Array(await crypto.subtle.digest(
   'SHA-256',new TextEncoder().encode(text))), x=>x.toString(16).padStart(2,'0')).join('')
 const secret = s => typeof s==='string' && /^[0-9a-f]{64}$/.test(s)
@@ -19,15 +18,33 @@ export default {
 </svg>
 <h1>Lilac Notes</h1><p>To pair your phone, open <strong>Settings → Device sync</strong> on your Mac and show your pairing code. On Android, open <strong>Settings → Desktop sync</strong> and scan the code.</p><p>Keep your code private. Anyone with it can read and edit your synced notes.</p></main></html>`,{headers:{'Content-Type':'text/html;charset=utf-8','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'"}})
     if(path!=='/api' || req.method!=='POST')return reply({},404)
-    if(Number(req.headers.get('content-length'))>18*1024*1024)return reply({},413)
+    if (new URL(req.url).search || req.headers.get('content-type')?.split(';')[0] !== 'application/json')
+      return reply({},415)
+    const limit=18*1024*1024
+    if (Number(req.headers.get('content-length'))>limit) return reply({},413)
     let input
-    try{ input=await req.json() }catch{return reply({},400)}
+    try {
+      const reader = req.body.getReader()
+      const decoder = new TextDecoder('utf-8',{fatal:true})
+      let raw='', size=0
+      for (;;) {
+        const {value,done}=await reader.read()
+        if(done) break
+        size+=value.byteLength
+        if(size>limit) { await reader.cancel(); return reply({},413) }
+        raw+=decoder.decode(value,{stream:true})
+      }
+      input=JSON.parse(raw+decoder.decode())
+    } catch { return reply({},400) }
+    // Never accept plaintext fields or a pairing key as part of the relay protocol.
+    if(!input || Object.keys(input).some(k=>!['action','version','token','box','owner'].includes(k)))return reply({},400)
+    if(input.version && !/^[a-f0-9]{32}$/.test(input.version))return reply({},400)
     if(!secret(input?.token))return reply({},403)
     const key='notes/'+await digest(input.token)
     const bucket=env.BUCKET
     const {action,version,box}=input
     if(action==='create'||action==='revoke'){
-      if(!secret(input.owner)||await digest(input.owner)!==(env.OWNER_SHA256 ?? OWNER))return reply({},403)
+      if(!secret(env.OWNER_SHA256)||!secret(input.owner)||await digest(input.owner)!==env.OWNER_SHA256)return reply({},403)
       if(action==='revoke'){
         await bucket.delete(key)
         return reply({ok:true})
@@ -40,7 +57,7 @@ export default {
       return reply({version:found.etag,box:await found.text()})
     }
     if(action!=='write'&&action!=='create')return reply({},400)
-    if(typeof box!=='string'||box.length<40||box.length>17*1024*1024||!/^[A-Za-z0-9+/=]+$/.test(box))return reply({},400)
+    if(typeof box!=='string'||box.length<40||box.length>4*Math.ceil((12*1024*1024+28)/3)||box.length%4!==0||!/^[A-Za-z0-9+/]+={0,2}$/.test(box))return reply({},400)
     if(action==='write' && !/^[a-f0-9]{32}$/.test(version))return reply({},400)
     const onlyIf=action==='create'?new Headers({'If-None-Match':'*'}):{etagMatches:version}
     const saved=await bucket.put(key,box,{onlyIf})

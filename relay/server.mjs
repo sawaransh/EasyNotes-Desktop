@@ -34,8 +34,11 @@ function bucket(db) {
 export function createRelay(path, ownerHash) {
   if (!/^[0-9a-f]{64}$/.test(ownerHash)) throw Error('Missing or invalid owner hash.')
   const db = new DatabaseSync(path)
+  db.exec('PRAGMA busy_timeout=5000; PRAGMA secure_delete=ON')
   const env = { BUCKET: bucket(db), OWNER_SHA256: ownerHash }
   const server = createServer(async (req, res) => {
+    res.setHeader('Cache-Control','no-store')
+    res.setHeader('X-Content-Type-Options','nosniff')
     try {
       if (req.method !== 'POST' || req.url !== '/api') return res.writeHead(404).end()
       if (req.headers['content-type']?.split(';')[0] !== 'application/json')
@@ -47,7 +50,7 @@ export function createRelay(path, ownerHash) {
         if (size > 18 * 1024 * 1024) return res.writeHead(413).end()
         chunks.push(chunk)
       }
-      const request = new Request('http://localhost/api', { method: 'POST', body: Buffer.concat(chunks) })
+      const request = new Request('http://localhost/api', { method: 'POST', headers: {'Content-Type':'application/json'}, body: Buffer.concat(chunks) })
       const response = await relay.fetch(request, env)
       res.writeHead(response.status, Object.fromEntries(response.headers))
       res.end(await response.text())
@@ -55,6 +58,10 @@ export function createRelay(path, ownerHash) {
       res.writeHead(400).end()
     }
   })
+  server.requestTimeout = 30000
+  server.headersTimeout = 10000
+  server.keepAliveTimeout = 5000
+  server.maxConnections = 16
   server.on('close', () => db.close())
   return server
 }

@@ -4,5 +4,7 @@
 <dict>
   <key>NSLocalNetworkUsageDescription</key>
   <string>Allow paired Lilac Notes devices to sync your notes over your local Wi-Fi network.</string>
+  <key>NSBonjourServices</key>
+  <array><string>_lilacnotes._tcp</string></array>
 </dict>
 </plist>

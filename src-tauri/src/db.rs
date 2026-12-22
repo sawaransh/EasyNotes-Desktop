@@ -50,6 +50,14 @@ pub fn same(a: &V, b: &V) -> bool {
             || (["title", "body", "pinned", "created"]
                 .iter()
                 .all(|k| a[*k] == b[*k])
+                && a["reviews"]
+                    .as_array()
+                    .map(Vec::as_slice)
+                    .unwrap_or_default()
+                    == b["reviews"]
+                        .as_array()
+                        .map(Vec::as_slice)
+                        .unwrap_or_default()
                 && a["rank"].as_i64().unwrap_or(0) == b["rank"].as_i64().unwrap_or(0)))
 }
 pub fn wire(n: &V) -> V {
@@ -73,19 +81,18 @@ pub fn save(db: &Connection, mut n: V, remote: bool) -> Result<V> {
         .as_u64()
         .filter(|v| *v < 9007199254740991)
         .ok_or_else(|| anyhow::anyhow!("Invalid revision"))?;
-    if old["rev"].as_u64().unwrap_or(0) != rev {
-        if !old.is_null() && (n["deleted"] == true || same(&old, &n)) {
+    let current = old["rev"].as_u64().unwrap_or_default();
+    let stale = current != rev;
+    if n["deleted"] == true && !stale && old["reviews"].as_array().is_some_and(|r| !r.is_empty()) {
+        anyhow::bail!("Review pending edits before deleting")
+    }
+    if !old.is_null() {
+        let ancestor = n["base"].clone();
+        n = crate::merge::reconcile(&old, &n, &ancestor, stale);
+        if same(&old, &n) {
             return Ok(old);
         }
-        n["id"] = json!(uuid::Uuid::new_v4().to_string());
-        n["title"] = json!(format!(
-            "{} (conflict copy)",
-            n["title"]
-                .as_str()
-                .filter(|s| !s.is_empty())
-                .unwrap_or("Untitled")
-        ));
-        rev = 0;
+        rev = current;
     }
     if n["deleted"] == true && !old.is_null() {
         n = old.clone();
@@ -107,6 +114,8 @@ pub fn save(db: &Connection, mut n: V, remote: bool) -> Result<V> {
         now()
     };
     let result = json!({"id":n["id"],"rev":rev+1,"title":n["title"],"body":n["body"],"pinned":n["pinned"],"created":n["created"],"deleted":n["deleted"],"rank":n["rank"].as_i64().or(old["rank"].as_i64()).unwrap_or(0),"modified":modified});
+    let mut result = result;
+    result["reviews"] = n["reviews"].as_array().cloned().unwrap_or_default().into();
     db.execute(
         "INSERT OR REPLACE INTO notes VALUES(?,?,?)",
         params![result["id"].as_str().unwrap(), rev + 1, result.to_string()],

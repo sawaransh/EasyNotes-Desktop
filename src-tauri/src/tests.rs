@@ -18,7 +18,8 @@ fn revisions_and_reorder() {
     assert_eq!(db::save(&db, delete, true).unwrap()["deleted"], false);
     let conflict = db::save(&db, n, false).unwrap();
     assert_ne!(conflict["title"], "Private test");
-    assert_eq!(db::all(&db).unwrap().len(), 2);
+    assert_eq!(conflict["reviews"][0]["title"], "Private test");
+    assert_eq!(db::all(&db).unwrap().len(), 1);
 }
 #[test]
 fn preferences_from_copy() {
@@ -106,11 +107,26 @@ fn android_round_trip() {
     let mut n = sample();
     n["title"] = json!("Desktop");
     db::save(&db, n, false).unwrap();
-    let host =
-        tauri::async_runtime::block_on(wifi::start(dir.path().to_owned(), "127.0.0.1", None))
-            .unwrap();
-    let mut pairing = host.code.clone();
-    pairing["address"] = json!("10.0.2.2");
+    let live = std::env::var("LILAC_LIVE").as_deref() == Ok("1");
+    let _host;
+    let pairing: V = if live {
+        let dir_private = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../.private");
+        let owner = fs::read_to_string(dir_private.join("owner")).unwrap();
+        let endpoint = fs::read_to_string(dir_private.join("endpoint")).unwrap();
+        cloud::create(
+            dir.path(),
+            &json!({"owner":owner.trim(),"server":endpoint.trim()}),
+        )
+        .unwrap();
+        serde_json::from_str(&get(&db, "cloud").unwrap()).unwrap()
+    } else {
+        _host =
+            tauri::async_runtime::block_on(wifi::start(dir.path().to_owned(), "127.0.0.1", None))
+                .unwrap();
+        let mut code = _host.code.clone();
+        code["address"] = json!("10.0.2.2");
+        code
+    };
     let out = std::process::Command::new("adb")
         .args([
             "-s",
@@ -123,18 +139,31 @@ fn android_round_trip() {
             "class",
             "com.sawaransh.lilacnotes.sync.SyncTest",
             "-e",
+            "merge",
+            "yes",
+            "-e",
+            "digits",
+            &cloud::comparison(&pairing).replace(" ", ""),
+            "-e",
             "pairing",
             &STANDARD.encode(pairing.to_string()),
             "com.sawaransh.lilacnotes.debug.test/androidx.test.runner.AndroidJUnitRunner",
         ])
-        .output()
-        .unwrap();
+        .output();
+    if live {
+        let synced = cloud::sync(dir.path());
+        cloud::disconnect(dir.path()).unwrap();
+        assert!(synced.unwrap());
+    }
+    let out = out.unwrap();
     let result = String::from_utf8_lossy(&out.stdout);
     assert!(result.contains("OK (1 test)"), "{result}");
     let rows = db::all(&db).unwrap();
-    assert!(rows
-        .iter()
-        .any(|n| n["title"] == "Android" && n["pinned"] == true && n["rank"] == 2));
+    assert!(rows.iter().any(|n| n["title"] == "Android"
+        && n["pinned"] == true
+        && n["rank"] == 2
+        && n["body"] == "6:30 PM"
+        && n["reviews"] == json!([])));
     assert!(rows
         .iter()
         .any(|n| n["title"] == "Desktop" && n["deleted"] == true));

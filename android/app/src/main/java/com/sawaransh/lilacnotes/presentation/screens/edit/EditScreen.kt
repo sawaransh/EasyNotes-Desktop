@@ -102,7 +102,10 @@ fun EditNoteView(
     val coroutineScope = rememberCoroutineScope()
 
     MaterialScaffold(
-        topBar = { if (!settingsViewModel.settings.value.minimalisticMode) TopBar(pagerState, coroutineScope,onClickBack, viewModel) },
+        topBar = { Column {
+            if (!settingsViewModel.settings.value.minimalisticMode) TopBar(pagerState, coroutineScope,onClickBack, viewModel)
+            Review(viewModel)
+        } },
         content = { PagerContent(pagerState, viewModel, settingsViewModel, onClickBack) }
     )
 }
@@ -133,6 +136,7 @@ fun TopBarActions(pagerState: PagerState, onClickBack: () -> Unit, viewModel: Ed
                 ) {
                     if (viewModel.noteId.value != 0) {
                         DropdownMenuItem(
+                            enabled = viewModel.alternatives.isEmpty(),
                             text = { Text(stringResource(R.string.delete)) },
                             leadingIcon = { Icon(Icons.Rounded.Delete, contentDescription = "Delete")},
                             onClick = {

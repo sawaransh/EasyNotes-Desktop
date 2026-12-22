@@ -1,6 +1,8 @@
 mod cloud;
 mod db;
 mod files;
+mod markdown;
+mod merge;
 mod update;
 mod wifi;
 use anyhow::{bail, ensure, Result};
@@ -33,7 +35,7 @@ fn sync_status(app: &AppHandle, action: &str, arg: &V) -> Result<V> {
     let root = &s.root;
     let db = open(root)?;
     let mut canceled = false;
-    if !matches!(action, "show" | "status") {
+    if !matches!(action, "show" | "status" | "reveal") {
         let _guard = s.sync.lock().unwrap();
         match action {
             "enable" => {
@@ -64,6 +66,9 @@ fn sync_status(app: &AppHandle, action: &str, arg: &V) -> Result<V> {
         }
         if !canceled && !get(&db, "cloud")?.is_empty() {
             let outcome = cloud::sync(root);
+            if matches!(outcome, Ok(true)) {
+                let _ = markdown::refresh(root, None, false);
+            }
             *s.error.lock().unwrap() = match &outcome {
                 Ok(_) => String::new(),
                 Err(e) if e.to_string().contains("12 MiB") => e.to_string(),
@@ -93,7 +98,7 @@ fn sync_status(app: &AppHandle, action: &str, arg: &V) -> Result<V> {
             .map(|h| h.code.clone())
             .unwrap_or(V::Null)
     };
-    let code = if !matches!(action, "status" | "cloud-now") && !pairing.is_null() {
+    let code = if matches!(action, "reveal" | "enable" | "self-create") && !pairing.is_null() {
         pairing.to_string()
     } else {
         String::new()
@@ -109,7 +114,7 @@ fn sync_status(app: &AppHandle, action: &str, arg: &V) -> Result<V> {
         Some(files::qr(&code)?)
     };
     Ok(
-        json!({"cloud":cloud,"server":server,"owner":get(&db,"cloudOwner")?=="yes","error":if cloud{s.error.lock().unwrap().clone()}else{String::new()},"addresses":wifi::addresses(),"address":pairing["address"],"configured":!get(&db,"address")?.is_empty(),"last":get(&db,if cloud{"cloudLast"}else{"last"})?.parse::<u64>().ok(),"code":code,"qr":qr,"canceled":canceled}),
+        json!({"verification":cloud::comparison(&pairing),"cloud":cloud,"server":server,"owner":get(&db,"cloudOwner")?=="yes","error":if cloud{s.error.lock().unwrap().clone()}else{String::new()},"addresses":wifi::addresses(),"address":pairing["address"],"configured":!get(&db,"address")?.is_empty(),"last":get(&db,if cloud{"cloudLast"}else{"last"})?.parse::<u64>().ok(),"code":code,"qr":qr,"canceled":canceled}),
     )
 }
 fn main_window(app: &AppHandle) -> WebviewWindow {
@@ -169,6 +174,7 @@ fn dispatch(w: WebviewWindow, op: &str, arg: V) -> Result<V> {
         "boot" => {
             let db = open(root)?;
             let _ = db::migrate(&db, root);
+            let _ = markdown::refresh(root, None, false);
             return Ok(
                 json!({"notes":db::all(&db)?,"appearance":get(&db,"appearance")?,"lastUpdateCheck":get(&db,"lastUpdateCheck")?,"version":env!("CARGO_PKG_VERSION")}),
             );
@@ -189,14 +195,29 @@ fn dispatch(w: WebviewWindow, op: &str, arg: V) -> Result<V> {
                 json!(true)
             };
             tx.commit()?;
+            if op == "save" {
+                let _ = markdown::refresh(root, out["id"].as_str(), false);
+            }
             let _ = app.emit_to("widget", "refresh", ());
             return Ok(out);
         }
         "sync" => return sync_status(app, arg[0].as_str().unwrap_or(""), &arg[1]),
         "import" => {
             let result = files::import(root)?;
+            let _ = markdown::refresh(root, None, false);
             let _ = app.emit_to("widget", "refresh", ());
             return Ok(result);
+        }
+        "markdownFolder" => {
+            markdown::refresh(root, None, false)?;
+            std::process::Command::new("/usr/bin/open")
+                .arg(root.join("Markdown"))
+                .spawn()?;
+        }
+        "readMarkdown" => {
+            let changed = markdown::refresh(root, None, true)?;
+            let _ = app.emit_to("widget", "refresh", ());
+            return Ok(json!(changed));
         }
         "exportAll" => return files::export(root, None),
         "exportFile" => return files::export(root, arg.as_str()),
@@ -280,6 +301,7 @@ fn dispatch(w: WebviewWindow, op: &str, arg: V) -> Result<V> {
                 }
             }
             s.exiting.store(true, Ordering::SeqCst);
+            s.host.lock().unwrap().take();
             app.exit(0);
         }
         #[cfg(feature = "qa")]

@@ -272,6 +272,17 @@ function settingsPage(page = 'settings', keep = false) {
     )
   } else if (page === 'backup') {
     group(
+      ['folder_open', 'Open Markdown folder', 'One readable .md file per note. Files follow deletions. Keep a separate backup.', async () => {
+        try { await api.markdownFolder() } catch { toast('Could not open the Markdown folder.') }
+      }],
+      ['sync', 'Read changes from Markdown', 'Merge edits from existing files. Keep the original filenames.', async () => {
+        try {
+          if (!await flush()) return
+          const changed = await api.readMarkdown()
+          if (changed) { notes = await api.list(); render(); scheduleSync(0) }
+          toast(changed ? 'Updated ' + changed + ' notes.' : 'No file edits found.')
+        } catch { toast('Could not read the Markdown folder.') }
+      }],
       [
         'cloud_download',
         'Import notes',
@@ -295,7 +306,7 @@ function settingsPage(page = 'settings', keep = false) {
       make(
         'p',
         '',
-        'This export includes Markdown text. Images on this computer stay in the local attachments folder.',
+        'The ZIP includes Markdown files and referenced Mac images. Review pending edits before exporting. Keep a separate backup of your profile.',
       ),
     )
   }
@@ -358,20 +369,32 @@ async function status(action = 'status') {
       ? 'Delete cloud copy & revoke access'
       : 'Disconnect this Mac'
     : 'Stop Wi-Fi sync'
+  $('showCode').hidden = !state.cloud && !state.address
+  $('verification').textContent = state.verification
   pairing = state.code
   if (state.qr) $('qr').src = state.qr
-  revealing = !!state.address || action === 'self-create' || (revealing && state.cloud)
+  revealing = !!pairing
   reveal()
   $('syncInfo').textContent =
     state.error ||
     (!state.cloud && !state.addresses.length ? 'Local sync requires a private Wi-Fi network.' : '')
 }
+let hideCodeTimer
 function reveal() {
+  clearTimeout(hideCodeTimer)
+  if (revealing) hideCodeTimer = setTimeout(() => {revealing=false;reveal()},90000)
+  else {
+    pairing = ''
+    $('qr').removeAttribute('src')
+    $('verification').textContent = ''
+    if (syncState) {syncState.code = ''; syncState.qr = null}
+  }
   $('pair').hidden = !revealing || !pairing
   $('showCode').textContent = revealing ? 'Hide pairing code' : 'Show pairing code'
 }
 $('showCode').onclick = () => {
-  revealing = !revealing
+  if (!revealing) return status('reveal')
+  revealing = false
   reveal()
 }
 $('address').onchange = () => {
@@ -386,6 +409,7 @@ $('close').onclick = () => dialog.close()
 dialog.onclose = () => {
   pairing = ''
   revealing = false
+  clearTimeout(hideCodeTimer)
   syncState = null
   $('serverOwner').value = ''
   $('joinCode').value = ''

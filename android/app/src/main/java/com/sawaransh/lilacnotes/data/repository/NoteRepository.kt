@@ -4,6 +4,8 @@ import com.sawaransh.lilacnotes.data.local.database.NoteDatabaseProvider
 import com.sawaransh.lilacnotes.domain.model.Note
 import com.sawaransh.lilacnotes.domain.repository.NoteRepository
 import kotlinx.coroutines.flow.Flow
+import com.sawaransh.lilacnotes.sync.prepareReviews
+import com.sawaransh.lilacnotes.sync.reviews
 import javax.inject.Inject
 import androidx.room.withTransaction
 import android.app.Application
@@ -23,7 +25,11 @@ class NoteRepositoryImpl @Inject constructor(
     }
 
     override suspend fun updateNote(note: Note) {
-        provider.noteDao().edit(note.id, note.name, note.description, note.pinned, note.encrypted, System.currentTimeMillis())
+        val db = provider.instance()
+        db.withTransaction {
+            if (note.encrypted && !canRemove(note.id)) return@withTransaction
+            db.noteDao().edit(note.id, note.name, note.description, note.pinned, note.encrypted, System.currentTimeMillis())
+        }
         BackgroundSync.soon(app)
         com.sawaransh.lilacnotes.widget.NotesWidget.refresh(app)
     }
@@ -37,8 +43,23 @@ class NoteRepositoryImpl @Inject constructor(
         com.sawaransh.lilacnotes.widget.NotesWidget.refresh(app)
     }
 
+    private fun canRemove(id: Int): Boolean {
+        val sql = provider.instance().openHelper.writableDatabase
+        sql.prepareReviews()
+        if (sql.reviews(id).isNotEmpty()) {
+            com.sawaransh.lilacnotes.presentation.Status.show("Review conflicting edits before removing this note.", true)
+            return false
+        }
+        val linked = sql.query("SELECT 1 FROM sqlite_master WHERE type='table' AND name='desktop_links'").use { it.moveToFirst() }
+        if (linked) sql.execSQL("UPDATE sync_base SET data='' WHERE uuid IN (SELECT uuid FROM desktop_links WHERE local=?)",arrayOf(id))
+        return true
+    }
+
     override suspend fun deleteNote(note: Note) {
-        provider.noteDao().deleteNote(note)
+        val db = provider.instance()
+        db.withTransaction {
+            if (canRemove(note.id)) db.noteDao().deleteNote(note)
+        }
         BackgroundSync.soon(app)
         com.sawaransh.lilacnotes.widget.NotesWidget.refresh(app)
     }

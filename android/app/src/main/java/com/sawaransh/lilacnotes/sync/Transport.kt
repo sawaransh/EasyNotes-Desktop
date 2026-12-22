@@ -27,6 +27,12 @@ internal class Pairing(text: String) {
     private val token = config.getString("token")
     private val port = if(cloud == null) config.getInt("port") else 443
 
+    val scope = if (cloud == null) pin else digest(token.toByteArray())
+    val verification: String by lazy {
+        val canonical = listOf("cloud","address","port","pin","token","key").joinToString("\n") { config.optString(it,"") }
+        (digest(canonical.toByteArray()).take(8).toLong(16) % 1000000L).toString().padStart(6,'0').chunked(3).joinToString(" ")
+    }
+
     init {
         if(cloud == null) {
         val parts = address.split(".").map { it.toInt() }
@@ -66,9 +72,21 @@ internal class Pairing(text: String) {
                 outputStream.use { it.write(payload.toString().toByteArray()) }
                 check(responseCode == 200) { "Desktop returned $responseCode" }
             }
-            JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
+            connection.inputStream.readResponse()
         } finally {
             connection.disconnect()
         }
     }
+}
+
+internal fun java.io.InputStream.readResponse(): JSONObject = use { input ->
+    val bytes = java.io.ByteArrayOutputStream()
+    val buf = ByteArray(8192)
+    while (true) {
+        val n = input.read(buf)
+        if (n < 0) break
+        require(bytes.size() + n <= 18 * 1024 * 1024)
+        bytes.write(buf, 0, n)
+    }
+    JSONObject(bytes.toString("UTF-8"))
 }

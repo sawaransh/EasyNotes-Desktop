@@ -7,6 +7,7 @@
 Finish editing, refresh the device where you made the change, then refresh the other device. Pull down on Android or press **⌘R** on Mac. Check that both devices are paired to the same library and using the same filter. For manual ordering, choose **Custom** on both.
 
 - **Local Wi-Fi** requires the Mac app to stay open on the same network. [Check the connection](docs/guide.md#local-wi-fi-only).
+- **Review edits** on a card means both versions are safe in that note. [Choose or combine them](docs/guide.md#when-two-devices-edit-the-same-note) before deleting or exporting.
 - **Private relay** requires an online server. Check the address in Device sync. [Review the server setup](docs/self-host.md).
 - **Images and vault notes** stay on the original device. [What syncs](docs/guide.md#sync-across-devices).
 

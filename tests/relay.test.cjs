@@ -81,3 +81,17 @@ test('personal server persists encrypted libraries and enforces version and owne
   await new Cloud(a.db).disconnect()
   await assert.rejects(request(config,'read'),/unavailable/)
 })
+
+test('worker fails closed without its own setup hash and refuses plaintext fields', async () => {
+  const {default:worker} = await import('../relay/worker.mjs')
+  const token=randomBytes(32).toString('hex')
+  const post=data=>worker.fetch(new Request('https://example.org/api',{
+    method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({token,...data})
+  }),{})
+  assert.equal((await post({action:'create',owner:token})).status,403)
+  for (const field of ['notes','key','body','title']) {
+    const r=await post({action:'write',[field]:'plain'})
+    assert.equal(r.status,400)
+    assert.equal(r.headers.get('cache-control'),'no-store')
+  }
+})

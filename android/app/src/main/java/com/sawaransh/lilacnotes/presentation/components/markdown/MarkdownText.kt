@@ -297,7 +297,10 @@ fun RenderMarkdownElement(
                         .clickable { /* Just for animation */ }
                 }
                 AsyncImage(
-                    model = element.photoUri,
+                    model = java.io.File(element.photoUri).takeIf {
+                        it.parentFile == androidx.compose.ui.platform.LocalContext.current.getExternalFilesDir(null)
+                            && it.name.matches(Regex("""[0-9]{0,10}\.jpg"""))
+                    },
                     contentDescription = "Image",
                     modifier = modifier
                 )

@@ -63,7 +63,7 @@ pub fn photo(root: &Path, op: &str, arg: &V) -> Result<V> {
     fs::write(dir.join(format!("{id}.png")), png(img)?)?;
     Ok(json!(id))
 }
-fn name(n: &V) -> String {
+pub fn name(n: &V) -> String {
     let raw = n["title"]
         .as_str()
         .filter(|s| !s.is_empty())
@@ -89,7 +89,7 @@ pub fn export(root: &Path, id: Option<&str>) -> Result<V> {
         else {
             return Ok(json!(false));
         };
-        fs::write(path, n["body"].as_str().unwrap_or(""))?;
+        fs::write(path, crate::markdown::render(&n))?;
     } else {
         let Some(path) = FileDialog::new()
             .set_file_name("Lilac Notes.zip")
@@ -108,7 +108,16 @@ pub fn export(root: &Path, id: Option<&str>) -> Result<V> {
                 file = format!("{title} ({index}).md")
             }
             archive.start_file(file, zip::write::SimpleFileOptions::default())?;
-            archive.write_all(n["body"].as_str().unwrap_or("").as_bytes())?;
+            let content = crate::markdown::render(n);
+            archive.write_all(content.as_bytes())?;
+            for id in crate::markdown::attachments(&content) {
+                let file = format!("attachments/{id}.png");
+                let path = root.join(&file);
+                if path.is_file() && !path.is_symlink() && used.insert(file.clone()) {
+                    archive.start_file(file, zip::write::SimpleFileOptions::default())?;
+                    archive.write_all(&fs::read(path)?)?;
+                }
+            }
         }
         fs::write(path, archive.finish()?.into_inner())?;
     }
@@ -121,8 +130,12 @@ fn read(path: &Path) -> Result<Vec<V>> {
         .extension()
         .is_some_and(|s| s.eq_ignore_ascii_case("zip"))
     {
+        let (title, body) = crate::markdown::parse(
+            &fs::read_to_string(path)?,
+            &path.file_stem().unwrap_or_default().to_string_lossy(),
+        );
         return Ok(vec![
-            json!({"title":path.file_stem().unwrap_or_default().to_string_lossy(),"body":fs::read_to_string(path)?,"pinned":false,"created":now()}),
+            json!({"title":title,"body":body,"pinned":false,"created":now()}),
         ]);
     }
     let mut zip = zip::ZipArchive::new(fs::File::open(path)?)?;

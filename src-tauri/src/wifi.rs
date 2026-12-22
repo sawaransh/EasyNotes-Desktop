@@ -34,10 +34,15 @@ pub fn existing_pin(db: &rusqlite::Connection) -> Result<Option<String>> {
 }
 pub struct Host {
     pub code: V,
+    bonjour: Option<std::process::Child>,
     task: tokio::task::JoinHandle<()>,
 }
 impl Drop for Host {
     fn drop(&mut self) {
+        if let Some(mut child) = self.bonjour.take() {
+            let _ = child.kill();
+            let _ = child.wait();
+        }
         self.task.abort()
     }
 }
@@ -76,6 +81,9 @@ async fn serve(
             .ok_or_else(|| anyhow::anyhow!("Missing changes"))?;
         let out = exchange(&tx, rows)?;
         tx.commit()?;
+        if !rows.is_empty() {
+            let _ = crate::markdown::refresh(&root, None, false);
+        }
         if let Some(a) = app {
             let _ = a.emit(
                 "command",
@@ -128,6 +136,7 @@ pub async fn start(root: PathBuf, address: &str, app: Option<tauri::AppHandle>) 
     let code = json!({"address":address,"port":listener.local_addr()?.port(),"pin":existing_pin(&db)?,"token":token});
     let root = Arc::new(root);
     let token = Arc::new(token);
+    let app_for_discovery = app.is_some();
     let task = tokio::spawn(async move {
         let slots = Arc::new(tokio::sync::Semaphore::new(12));
         while let Ok((stream, _)) = listener.accept().await {
@@ -164,5 +173,24 @@ pub async fn start(root: PathBuf, address: &str, app: Option<tauri::AppHandle>) 
             });
         }
     });
-    Ok(Host { code, task })
+    // Ask macOS Bonjour to announce only the service and a public certificate hint.
+    // The bearer token and QR data never go into DNS.
+    let bonjour = if app_for_discovery {
+        use std::process::{Command, Stdio};
+        let name = format!("Lilac Notes {}", &code["pin"].as_str().unwrap()[..12]);
+        Command::new("/usr/bin/dns-sd")
+            .args(["-R", &name, "_lilacnotes._tcp", "local.", "47321"])
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()
+            .ok()
+    } else {
+        None
+    };
+    Ok(Host {
+        code,
+        task,
+        bonjour,
+    })
 }

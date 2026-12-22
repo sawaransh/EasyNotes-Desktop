@@ -4,8 +4,19 @@ use anyhow::{anyhow, ensure, Result};
 use base64::{engine::general_purpose::STANDARD, Engine};
 use rusqlite::Connection;
 use serde_json::{json, Value as V};
-use sha2::{Digest, Sha256};
+
 use std::{collections::BTreeMap, io::Read, path::Path};
+pub fn comparison(cfg: &V) -> String {
+    use sha2::{Digest, Sha256};
+    let fields = ["cloud", "address", "port", "pin", "token", "key"].map(|k| match &cfg[k] {
+        V::String(s) => s.to_owned(),
+        V::Number(n) => n.to_string(),
+        _ => String::new(),
+    });
+    let digest = Sha256::digest(fields.join("\n"));
+    let code = u32::from_be_bytes(digest[..4].try_into().unwrap()) % 1_000_000;
+    format!("{:03} {:03}", code / 1000, code % 1000)
+}
 pub fn secret() -> String {
     hex::encode(rand::random::<[u8; 32]>())
 }
@@ -56,7 +67,10 @@ fn seal(cfg: &V, notes: &[V]) -> Result<String> {
 }
 fn decrypt(cfg: &V, response: &V) -> Result<Vec<V>> {
     let bytes = STANDARD.decode(string(response, "box")?)?;
-    ensure!(bytes.len() >= 28, "Missing data");
+    ensure!(
+        (28..=12 * 1024 * 1024 + 28).contains(&bytes.len()),
+        "Missing data"
+    );
     let cipher = Aes256Gcm::new_from_slice(&hex::decode(string(cfg, "key")?)?)?;
     let plain = cipher
         .decrypt(Nonce::from_slice(&bytes[..12]), &bytes[12..])
@@ -91,6 +105,11 @@ fn request(cfg: &V, mut data: V) -> Result<V> {
     Ok(serde_json::from_reader(r.take(18 * 1024 * 1024))?)
 }
 fn record(db: &Connection, base: &V, reply: &V) -> Result<()> {
+    let version = string(reply, "version")?;
+    ensure!(
+        version.len() == 32 && version.bytes().all(|c| c.is_ascii_hexdigit()),
+        "Invalid relay version"
+    );
     set(db, "cloudBase", &base.to_string())?;
     set(db, "cloudVersion", string(reply, "version")?)?;
     set(db, "cloudLast", &now().to_string())
@@ -107,7 +126,8 @@ pub fn create(root: &Path, args: &V) -> Result<()> {
     let notes = all(&db)?;
     let mut base = json!({});
     for n in &notes {
-        base[string(n, "id")?] = json!({"local":n["rev"],"remote":n["rev"]})
+        base[string(n, "id")?] =
+            json!({"local":n["rev"],"remote":n["rev"],"note":crate::merge::base(n)})
     }
     let response = request(
         &cfg,
@@ -126,7 +146,7 @@ pub fn join(root: &Path, raw: &str) -> Result<bool> {
     ensure!(get(&db, "cloud")?.is_empty(), "Already connected");
     let cfg: V = serde_json::from_str(raw)?;
     let server = validate(&cfg)?;
-    if !crate::ask(&format!("Merge notes with {server}? Only pair with your own devices. Anyone with this code can read and change your notes."),"Pair and sync"){return Ok(false)}
+    if !crate::ask(&format!("{}\n\nCompare these digits with your other Mac and verify {server}. Only continue if both match. This will merge your regular notes.",comparison(&cfg)),"Codes match"){return Ok(false)}
     decrypt(&cfg, &request(&cfg, json!({"action":"read"}))?)?;
     set(
         &db,
@@ -170,51 +190,45 @@ pub fn disconnect(root: &Path) -> Result<()> {
     Ok(())
 }
 fn merge(remote: Vec<V>, local: &[V], base: &V) -> Result<(Vec<V>, bool)> {
+    let count = remote.len();
     let mut map: BTreeMap<String, V> = remote
         .into_iter()
         .map(|n| (n["id"].as_str().unwrap().to_owned(), n))
         .collect();
+    ensure!(map.len() == count, "Duplicate remote IDs");
+    for (id, last) in base.as_object().ok_or_else(|| anyhow!("Missing base"))? {
+        let r = map.get(id).ok_or_else(|| anyhow!("Missing remote note"))?;
+        let known = last["remote"].as_u64().unwrap_or_default();
+        ensure!(
+            r["rev"].as_u64().unwrap_or(0) >= known,
+            "Older snapshot rejected"
+        );
+        if r["rev"] == last["remote"] && last["note"].is_object() {
+            ensure!(
+                crate::merge::base(r) == last["note"],
+                "Unexpected content for known revision"
+            );
+        }
+    }
     let mut changed = false;
     for n in local {
         let id = string(n, "id")?;
         if base[id]["local"] == n["rev"] {
             continue;
         }
-        let old = map.get(id);
-        if old.is_some_and(|o| same(o, n)) {
+        let old = map.get(id).unwrap_or(&V::Null);
+        let rev = old["rev"].as_u64().unwrap_or_default();
+        let mut row = crate::merge::reconcile(
+            old,
+            n,
+            &base[id]["note"],
+            rev != base[id]["remote"].as_u64().unwrap_or_default(),
+        );
+        if same(old, &row) {
             continue;
         }
-        let rev = old.and_then(|v| v["rev"].as_u64()).unwrap_or_default();
-        let mut row = wire(n);
-        if old.is_some() && rev != base[id]["remote"].as_u64().unwrap_or_default() {
-            let op = hex::encode(Sha256::digest(
-                json!([
-                    id,
-                    n["rev"],
-                    n["modified"],
-                    n["rank"],
-                    n["title"],
-                    n["body"],
-                    n["pinned"],
-                    n["deleted"]
-                ])
-                .to_string(),
-            ));
-            let copy = &op[..36];
-            if n["deleted"] == true || map.contains_key(copy) {
-                continue;
-            }
-            row["id"] = json!(copy);
-            row["rev"] = json!(1);
-            row["title"] = json!(format!(
-                "{} (conflict copy)",
-                string(n, "title").unwrap_or("Untitled")
-            ));
-            map.insert(copy.into(), row);
-        } else {
-            row["rev"] = json!(rev + 1);
-            map.insert(id.into(), row);
-        }
+        row["rev"] = json!(rev + 1);
+        map.insert(id.into(), wire(&row));
         changed = true;
     }
     Ok((map.into_values().collect(), changed))
@@ -230,16 +244,27 @@ pub fn sync(root: &Path) -> Result<bool> {
         let mut base: V = serde_json::from_str(&get(&db, "cloudBase")?).unwrap_or(json!({}));
         let local = all(&db)?;
         let mut payload = json!({"action":"read"});
-        if local
-            .iter()
-            .all(|n| base[n["id"].as_str().unwrap()]["local"] == n["rev"])
+        if base
+            .as_object()
+            .is_some_and(|m| m.values().all(|v| v["note"].is_object()))
+            && local
+                .iter()
+                .all(|n| base[n["id"].as_str().unwrap()]["local"] == n["rev"])
         {
             payload["version"] = json!(get(&db, "cloudVersion")?)
         }
+        let conditional = payload["version"].is_string();
         let reply = request(&cfg, payload)?;
         let version = string(&reply, "version")?;
+        ensure!(
+            version.len() == 32 && version.bytes().all(|c| c.is_ascii_hexdigit()),
+            "Invalid relay version"
+        );
         if reply["box"].is_null() {
-            ensure!(version == get(&db, "cloudVersion")?, "No snapshot");
+            ensure!(
+                conditional && version == get(&db, "cloudVersion")?,
+                "No snapshot"
+            );
             set(&db, "cloudLast", &now().to_string())?;
             return Ok(false);
         }
@@ -264,6 +289,7 @@ pub fn sync(root: &Path) -> Result<bool> {
             let id = string(&n, "id")?.to_owned();
             let old = lookup(&tx, &id)?.unwrap_or(V::Null);
             if n["deleted"] == true && old.is_null() {
+                base[&id] = json!({"remote":n["rev"],"note":crate::merge::base(&n)});
                 continue;
             }
             let remote = n["rev"].clone();
@@ -274,7 +300,7 @@ pub fn sync(root: &Path) -> Result<bool> {
                 refreshed = true;
                 save(&tx, n, true)?
             };
-            base[&id] = json!({"local":row["rev"],"remote":remote});
+            base[&id] = json!({"local":row["rev"],"remote":remote,"note":crate::merge::base(&row)});
         }
         record(&tx, &base, &result)?;
         tx.commit()?;
@@ -295,7 +321,18 @@ fn authenticated_round_trip_and_race() {
     stale["title"] = json!("B");
     let (updated, changed) = merge(vec![row.clone()], &[stale.clone()], &json!({})).unwrap();
     assert!(changed);
-    assert_eq!(updated.len(), 2);
+    assert_eq!(updated.len(), 1);
+    assert_eq!(updated[0]["reviews"][0]["title"], "B");
     let (retry, _) = merge(updated, &[stale], &json!({})).unwrap();
-    assert_eq!(retry.len(), 2)
+    assert_eq!(retry.len(), 1);
+    assert_eq!(retry[0]["reviews"].as_array().unwrap().len(), 1);
+    let base =
+        json!({row["id"].as_str().unwrap():{"remote":4,"local":1,"note":crate::merge::base(&row)}});
+    let mut tampered = row.clone();
+    tampered["title"] = json!("replaced");
+    assert!(merge(vec![tampered.clone()], &[], &base).is_err());
+    tampered["rev"] = json!(3);
+    assert!(merge(vec![tampered], &[], &base).is_err());
+    assert!(merge(vec![], &[], &base).is_err());
+    assert!(merge(vec![row.clone(), row], &[], &base).is_err());
 }

@@ -27,7 +27,7 @@ function renderNote(element, value, field, compact = false) {
     }
     const task = line.match(/^\s*(?:[-+*]\s+)?\[([ xX])\](?:\s(.*))?$/)
     const heading = line.match(/^(#{1,6})\s*(.*)/)
-    const photo = line.trim().match(/^!\((.*)\)$/)
+    const photo = line.trim().match(/^!(?:\[Image\])?\((.*)\)$/)
     if (task) {
       html.push(
         '<div class="task" data-indent="' + Math.min(80,line.search(/\S/)*8) + '">' +
@@ -41,7 +41,7 @@ function renderNote(element, value, field, compact = false) {
           '</span></div>',
       )
     } else if (photo) {
-      const match = photo[1].match(/^desktop:([a-f0-9-]{36})$/)
+      const match = photo[1].match(/^(?:desktop:|attachments\/)([a-f0-9-]{36})(?:\.png)?$/)
       html.push(
         match
           ? '<img data-photo="' + match[1] + '" alt="Image unavailable on this device">'

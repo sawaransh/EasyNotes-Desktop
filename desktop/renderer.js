@@ -199,6 +199,7 @@ function cardFor(n) {
     renderNote(el, content, field, true)
     card.append(el)
   }
+  if (n.reviews?.length) card.append(make('small','pending','Review edits'))
   if (n.title.trim()) part('title', n.title.charAt(0).toUpperCase() + n.title.slice(1))
   if (n.body.trim() && (!prefs.onlyTitle || !n.title.trim())) part('body', n.body)
   if (!card.childElementCount) part('title', 'Untitled')
@@ -334,8 +335,9 @@ async function bulk(update, remove = false) {
           }).finished,
       ),
     )
+  if (update.deleted && targets.some(n => n.reviews?.length)) return toast('Review conflicting edits before deleting.')
   for (const n of targets)
-    if (!await api.save({ ...n, ...update })) {
+    if (!await api.save({ ...n, base: n, ...update })) {
       toast('Could not save all changes.')
       break
     }
@@ -348,7 +350,7 @@ $('pin').onclick = () =>
 $('trash').onclick = () => confirmDelete(() => bulk({ deleted: true }, true))
 $('restore').onclick = () => bulk({ deleted: false }, true)
 
-let writing
+let writing, editorBase
 async function flush() {
   clearTimeout(saveTimer)
   if (writing && !await writing) return false
@@ -356,17 +358,23 @@ async function flush() {
   const draft = current
   dirty = false
   writing = (async () => {
-    const saved = await api.save({ ...draft })
+    const saved = await api.save({ ...draft, base: editorBase })
     if (!saved) {
       dirty = true
       toast('Could not save. Copy your text before closing.')
       return false
     }
-    if (saved.id !== draft.id) {
-      draft.id = saved.id
-      if (!dirty) draft.title = $('title').value = saved.title
-      toast('Concurrent edit saved as a conflict copy.')
+    const differs = saved.title !== draft.title || saved.body !== draft.body
+    if (differs && !dirty && current === draft) {
+      draft.body = body.value = saved.body
+      draft.title = $('title').value = saved.title
+      toast(saved.reviews?.length ? 'Conflicting edits saved. Review both versions.' : 'Edits merged.')
     }
+    editorBase = saved
+    draft.reviews = saved.reviews
+    draft.pinned = saved.pinned
+    draft.rank = saved.rank
+    $('review').hidden = !saved.reviews?.length
     draft.rev = saved.rev
     draft.modified = saved.modified
     const i = notes.findIndex(n => n.id === saved.id)
@@ -388,6 +396,7 @@ function edit() {
 }
 async function openNote(note) {
   if (!await flush()) return
+  editorBase = note
   current = note
     ? { ...note }
     : {
@@ -402,6 +411,7 @@ async function openNote(note) {
         pinned: false,
         deleted: false,
       }
+  $('review').hidden = !current.reviews?.length
   formatPage = 0
   screen('editor')
   $('title').value = current.title
@@ -523,7 +533,7 @@ document.addEventListener('change', async (event) => {
   const i = Number(input.dataset.line)
   lines[i] = lines[i].replace(/\[[ xX]\]/, input.checked ? '[X]' : '[ ]')
   input.disabled = true
-  const saved = await api.save({ ...n, [field]: lines.join('\n') })
+  const saved = await api.save({ ...n, base: n, [field]: lines.join('\n') })
   input.disabled = false
   if (!saved) {
     input.checked = !input.checked
@@ -533,7 +543,40 @@ document.addEventListener('change', async (event) => {
   notes = await api.list()
   if (card) render()
   else if (current?.id === n.id && reading && !dirty) {
-    current = saved
+    editorBase = saved
+    current = { ...saved }
     $(field).value = saved[field]
   }
 })
+
+$('reviewLater').onclick = () => $('reviewSheet').close()
+$('review').onclick = async () => {
+  if (!await flush() || !current?.reviews?.length) return
+  const note = current
+  const alternate = note.reviews[0]
+  const title = make('input')
+  const text = make('textarea')
+  title.setAttribute('aria-label','Resolved title')
+  text.setAttribute('aria-label','Resolved text')
+  const choose = v => {title.value=v.title; text.value=v.body}
+  choose(note)
+  const choices = $('choices')
+  choices.replaceChildren()
+  for (const [label,v] of [['Keep current',note],['Use other edit',alternate]]) {
+    const button = make('button','',label)
+    button.onclick = () => choose(v)
+    choices.append(button,make('pre','',v.title+'\n'+v.body))
+  }
+  choices.append(make('p','','Final note'),title,text)
+  $('applyReview').onclick = async () => {
+    $('reviewSheet').close()
+    const fresh = (await api.list()).find(n=>n.id===note.id)
+    if (fresh?.rev !== note.rev || current !== note) return toast('This note changed. Review it again.')
+    const saved = await api.save({...note,base:note,title:title.value,body:text.value,reviews:note.reviews.slice(1)})
+    if (!saved) return toast('Could not save. Try again.')
+    notes = await api.list()
+    await openNote(saved)
+    toast(saved.reviews?.length ? 'More edits to review' : 'Edits resolved')
+  }
+  $('reviewSheet').showModal()
+}

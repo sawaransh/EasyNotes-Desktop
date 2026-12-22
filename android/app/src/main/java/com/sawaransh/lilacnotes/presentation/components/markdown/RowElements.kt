@@ -12,7 +12,7 @@ data class Heading(val level: Int, val text: String) : MarkdownElement {
 
 data class CheckboxItem(val text: String, var checked: Boolean = false, var index: Int) : MarkdownElement {
     override fun render(builder: StringBuilder) {
-        builder.append("[${if (checked) "X" else " "}] $text\n")
+        builder.append("- [${if (checked) "x" else " "}] $text\n")
     }
 }
 
@@ -46,7 +46,7 @@ data class NormalText(val text: String) : MarkdownElement {
 
 data class ImageInsertion(val photoUri: String) : MarkdownElement {
     override fun render(builder: StringBuilder) {
-        builder.append("!($photoUri)\n\n")
+        builder.append("![Image]($photoUri)\n\n")
     }
 }
 

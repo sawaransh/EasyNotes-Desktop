@@ -999,3 +999,10 @@ dialog input {
 #widget footer {display:flex;margin:0;gap:6px}
 #widget footer button {flex:1;padding:0 6px;gap:5px;height:34px;color:var(--primary);font-size:13px}
 #widget i {font-size:17px}
+
+.pending, #review { color:var(--primary); font-weight:650 }
+#reviewSheet { width:min(560px,95vw) }
+#choices pre, #choices textarea { white-space:pre-wrap; overflow-wrap:anywhere; background:var(--bg); color:var(--fg); padding:12px; border-radius:14px; max-height:18vh; overflow:auto; font:inherit; margin:4px 0 10px }
+#choices textarea { width:100%; min-height:110px; border:0 }
+
+#verification { display:block; font-size:28px; text-align:center; letter-spacing:3px; color:var(--primary); margin:12px 0 }

@@ -94,6 +94,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        // Also cover launches into settings, lock screens and existing editor tasks.
+        com.sawaransh.lilacnotes.sync.BackgroundSync.soon(application)
         if (::navController.isInitialized)
             com.sawaransh.lilacnotes.sync.BackgroundSync.editing = navController.currentDestination?.route == NavRoutes.Edit.route
         settingsViewModel?.let {

@@ -42,6 +42,8 @@ const api = {
     if (count) scheduleSync()
     return count
   },
+  markdownFolder: () => invoke('markdownFolder'),
+  readMarkdown: () => invoke('readMarkdown'),
   exportAll: () => invoke('exportAll'),
   exportFile: id => invoke('exportFile', id),
   link: href => invoke('link', href),

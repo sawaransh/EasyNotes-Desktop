@@ -108,9 +108,7 @@ class ImportExportRepository(
         return try {
             withContext(dispatcher + scope.coroutineContext) {
                 mutex.withLock {
-                    provider.close()
-
-                    context.contentResolver.openInputStream(uri)?.use { inputStream ->
+                    checkNotNull(context.contentResolver.openInputStream(uri)).use { inputStream ->
                         val inputData = inputStream.readBytes()
                         val data: ByteArray
 
@@ -123,27 +121,17 @@ class ImportExportRepository(
                             data = inputData
                         }
 
-                        val tempZipFile = File.createTempFile("backup", ".zip", context.cacheDir)
-                        tempZipFile.writeBytes(data)
-
-                        ZipInputStream(FileInputStream(tempZipFile)).use { zipInputStream ->
-                            var entry: ZipEntry?
-                            while (zipInputStream.nextEntry.also { entry = it } != null) {
-                                val dbFile = context.getDatabasePath(DatabaseConst.NOTES_DATABASE_FILE_NAME)
-                                if (dbFile != null) {
-                                    dbFile.delete()
-
-                                    dbFile.outputStream().use { outputStream ->
-                                        zipInputStream.copyTo(outputStream)
-                                    }
-                                } else {
-                                    println("Database is not in backup")
-                                }
-                                zipInputStream.closeEntry()
-                                println("Writing Backup Finished")
-                            }
-                        }
-                        tempZipFile.delete()
+                        val target = context.getDatabasePath(DatabaseConst.NOTES_DATABASE_FILE_NAME)
+                        val dir = checkNotNull(target.parentFile).apply { mkdirs() }
+                        val staged = File.createTempFile("restore-", ".db", dir)
+                        try {
+                            validateBackup(data, staged)
+                            // Stop tracking old local row IDs before swapping in another library.
+                            com.sawaransh.lilacnotes.sync.MarkdownFiles.choose(context,null)
+                            provider.close()
+                            android.system.Os.rename(staged.path,target.path)
+                            for (suffix in listOf("-wal","-shm","-journal")) File(target.path + suffix).delete()
+                        } finally { staged.delete() }
                     }
                 }
             }
@@ -167,9 +155,39 @@ class ImportExportRepository(
             if (cursor.moveToFirst()) cursor.getStringOrNull(0) else ""
         } ?: ""
 
-        return Note(
-            name = name,
-            description = content,
-        )
+        if ((name.endsWith(".md",true) || name.endsWith(".markdown",true)) && content.startsWith("# ")) {
+            val raw = content.replace("\r\n","\n")
+            return Note(name = raw.substringBefore('\n').drop(2), description = raw.substringAfter('\n',"").removePrefix("\n"))
+        }
+        return Note(name = name, description = content)
+    }
+}
+
+
+// Restore accepts the single-database Android backup only. A portable Markdown
+// archive must never be unpacked into the live SQLite path.
+internal fun validateBackup(data: ByteArray, staged: File) {
+    ZipInputStream(data.inputStream()).use { zip ->
+        require(zip.nextEntry?.name == DatabaseConst.NOTES_DATABASE_FILE_NAME)
+        staged.outputStream().use { output ->
+            val buffer = ByteArray(8192)
+            var size = 0L
+            while (true) {
+                val n = zip.read(buffer)
+                if (n < 0) break
+                size += n
+                require(size <= 256L * 1024 * 1024)
+                output.write(buffer,0,n)
+            }
+        }
+        require(zip.nextEntry == null)
+    }
+    val sqlite = android.database.sqlite.SQLiteDatabase.openDatabase(staged.path,null,
+        android.database.sqlite.SQLiteDatabase.OPEN_READONLY)
+    sqlite.use {
+        require(it.version in 1..DatabaseConst.NOTES_DATABASE_VERSION && it.isDatabaseIntegrityOk)
+        it.rawQuery("SELECT id, [note-name], [note-description] FROM [notes-table] LIMIT 0",null).use { cursor ->
+            check(cursor.columnCount == 3)
+        }
     }
 }

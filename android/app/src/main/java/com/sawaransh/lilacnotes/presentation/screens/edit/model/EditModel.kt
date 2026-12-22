@@ -1,6 +1,9 @@
 package com.sawaransh.lilacnotes.presentation.screens.edit.model
 
 import androidx.compose.runtime.State
+import com.sawaransh.lilacnotes.sync.refreshReviews
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -20,11 +23,17 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.CoroutineScope
 import javax.inject.Inject
+import androidx.room.withTransaction
+import com.sawaransh.lilacnotes.sync.*
+import com.sawaransh.lilacnotes.presentation.Status
+import com.sawaransh.lilacnotes.widget.NotesWidget
+import com.sawaransh.lilacnotes.App
 
 @HiltViewModel
 class EditViewModel @Inject constructor(
     private val noteUseCase: NoteUseCase,
     private val applicationScope: CoroutineScope,
+    private val application: android.app.Application,
     private val encryption: EncryptionHelper
 ) : ViewModel() {
     private val _noteName = mutableStateOf(TextFieldValue())
@@ -55,6 +64,37 @@ class EditViewModel @Inject constructor(
     val isPinned: State<Boolean> get() = _isPinned
 
     private val undoRedoState = UndoRedoState()
+
+    internal var alternatives by mutableStateOf(emptyList<Alternative>())
+        private set
+
+    internal fun resolve(draft: Alternative, original: Alternative) {
+        val id = noteId.value
+        val expected = alternatives
+        val db = (application as App).notes.instance()
+        applicationScope.launch {
+            saves.withLock {
+                val ok = db.withTransaction {
+                    val sql = db.openHelper.writableDatabase
+                    sql.prepareReviews()
+                    val note = db.noteDao().widgetNote(id) ?: return@withTransaction false
+                    if (Alternative(note.name,note.description) != original || sql.reviews(id) != expected || expected.isEmpty()) return@withTransaction false
+                    db.noteDao().edit(id, draft.title, draft.body, isPinned.value, false, System.currentTimeMillis())
+                    sql.reviews(id, expected.drop(1))
+                    true
+                }
+                if (ok) {
+                    updateNoteName(TextFieldValue(draft.title))
+                    updateNoteDescription(TextFieldValue(draft.body))
+                    alternatives = expected.drop(1)
+                    db.refreshReviews()
+                    BackgroundSync.soon(application)
+                    NotesWidget.refresh(application)
+                    Status.show("Edits resolved")
+                } else Status.show("Note changed. Open it again to review.", true)
+            }
+        }
+    }
 
     private val saves = Mutex()
     private var deleted = false
@@ -107,6 +147,7 @@ class EditViewModel @Inject constructor(
             viewModelScope.launch {
                 noteUseCase.getNoteById(id).collectLatest { note ->
                     if (note != null) {
+                        if (!note.encrypted) alternatives = (application as App).notes.instance().pending(id)
                         syncNote(note)
                     }
                 }

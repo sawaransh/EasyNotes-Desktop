@@ -56,6 +56,7 @@
       <button id="write" title="Edit"><i>edit</i></button>
       <button id="preview" title="Preview"><i>visibility</i></button>
     </div>
+    <button id="review" title="Review conflicting edits" hidden><i>difference</i></button>
     <button id="redo" title="Redo"><i>redo</i></button>
     <button id="done" title="Save"><i>check</i></button>
     <button id="more" title="More"><i>more_vert</i></button>
@@ -84,6 +85,11 @@
   <div id="content"></div>
   <footer><button id="dismiss">Cancel</button><button id="accept">OK</button></footer>
 </dialog>
+<dialog id="reviewSheet">
+  <h2>Review edits</h2><p>Both devices edited the same text. Choose a version or combine them below.</p>
+  <section id="choices"></section>
+  <footer><button id="reviewLater">Later</button><button id="applyReview">Save resolution</button></footer>
+</dialog>
 <dialog id="syncDialog">
   <h2>Device sync</h2>
   <div id="cloudSetup">
@@ -102,16 +108,18 @@
     <div id="cloudActions" hidden>
       <p id="cloudStatus"></p>
       <button id="syncNow">Sync now</button>
-      <button id="showCode">Show pairing code</button>
+
     </div>
   </div>
   <details id="local"><summary>Local Wi-Fi sync</summary>
   <p>Both devices must share Wi-Fi and the Mac must stay on. Enabling cloud sync replaces this connection.</p>
   <select aria-label="Computer address" id="address"></select>
   <button id="enable">Enable Wi-Fi sync</button></details>
+  <button id="showCode" hidden>Show pairing code</button>
   <div id="pair" hidden>
+    <strong id="verification"></strong>
     <img id="qr" alt="Private pairing QR code" width="210">
-    <p>Open <strong>Settings → Desktop sync</strong> in Lilac Notes on Android. Scan the code and tap <strong>Pair and sync</strong>.</p>
+    <p>Open <strong>Settings → Desktop sync</strong> in Lilac Notes on Android. Scan the QR, compare the six digits, then tap <strong>Pair and sync</strong>.</p>
     <p>Anyone with the code can read and change your regular notes. Vault notes stay on Android.</p>
     <button id="copy"><i>content_copy</i>Copy pairing code</button>
   </div>

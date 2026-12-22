@@ -2,6 +2,14 @@
 
 [Latest downloads](README.md#downloads) · [Update instructions](docs/guide.md#updates) · [All releases](https://github.com/sawaransh/LilacNotes/releases)
 
+## [1.4.0](https://github.com/sawaransh/LilacNotes/releases/tag/v1.4.0) · 22 December 2026
+
+- Compare six digits when pairing. The Mac hides credentials after 90 seconds. Android moves saved pairing credentials into Keystore-protected storage.
+- The relay limits request size and rejects unexpected fields. Clients authenticate encrypted snapshots and check known revisions. [Security and limitations](docs/privacy.md)
+- Independent edits merge automatically. Overlapping edits stay inside the original note for review. Update every paired device before editing offline.
+- Open a Markdown folder on Mac or choose one on Android. New tasks use GFM syntax. Mac Markdown ZIPs include referenced local images. Android checks the archive before restoring a database.
+- Android checks sync when the library opens. Direct Wi-Fi pairing can rediscover a known Mac with Bonjour while still requiring the pinned certificate.
+
 ## [1.3.1](https://github.com/sawaransh/LilacNotes/releases/tag/v1.3.1) · 22 December 2026
 
 - Android settings now use grouped rows, leading icons, full-row switches and shortcuts to add home screen widgets.

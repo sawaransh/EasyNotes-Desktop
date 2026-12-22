@@ -10,7 +10,9 @@
   <p><a href="docs/screenshots/README.md">Screenshots</a> · <a href="CHANGELOG.md">Release notes</a> · <a href="docs/self-host.md">Host a relay</a> · <a href="docs/guide.md#building-and-testing">Build</a></p>
 </div>
 
-Write a packing list on your Mac and tick things off on your phone. Lilac Notes saves Markdown notes and checklists on each device. Use it offline without an account, or pair your devices when you’re ready.
+Write offline on Android and Apple silicon Macs. Keep readable Markdown files and sync over any network through a relay you can host yourself. No account required.
+
+**[Private sync in 1.4](docs/privacy.md)** · Notes are encrypted on your devices. Verify a new pairing with a QR code and matching digits. When offline edits overlap, [review them in one note](docs/guide.md#when-two-devices-edit-the-same-note).
 
 <a href="docs/screenshots/README.md"><img src="docs/showcase/tour.svg" width="100%" alt="Lilac Notes on Mac and Android in light and dark mode, with the editor and settings. Open the screenshot gallery."></a>
 
@@ -57,6 +59,12 @@ Write a packing list on your Mac and tick things off on your phone. Lilac Notes 
 
 ## <img src="docs/showcase/storage.svg" width="28" align="top" alt=""> Sync and backups
 
+**Your notes as files.** Open **Settings → Backup** to find the [Markdown folder](docs/guide.md#portable-markdown). Checklists use ordinary GitHub Flavored Markdown, so `- [x] Pick up coffee` is readable in other editors.
+
+**Private by design.** Your devices encrypt the library with AES-256-GCM before upload. The relay sees access tokens, traffic sizes and timing. The key travels in the private pairing code. [See the full security model and its limits](docs/privacy.md).
+
+**One note after a conflict.** Edits to different lines can merge automatically. If two people change the same time to different values, both versions stay inside the original note. Choose one or combine the text. [See examples](docs/guide.md#when-two-devices-edit-the-same-note).
+
 | Where you work | How to connect |
 | --- | --- |
 | One device | Start writing. No setup required. |
@@ -64,11 +72,13 @@ Write a packing list on your Mac and tick things off on your phone. Lilac Notes 
 | Different networks | [Host a private relay](docs/self-host.md) to exchange encrypted notes even when the Mac is off. |
 
 > [!IMPORTANT]
-> Sync also sends deletions. [Back up your notes](docs/guide.md#backups-and-restore) before pairing or restoring. Keep pairing codes private. Anyone with the code can read and edit the shared library.
+> Update all paired devices before editing offline. Earlier clients can create conflict copies or drop pending reviews. Sync also sends deletions. [Back up your notes](docs/guide.md#backups-and-restore) before pairing or restoring. Keep pairing codes private. Anyone with the code can read and edit the shared library.
 
 [What syncs](docs/guide.md#sync-across-devices) · [Privacy](docs/privacy.md) · [Troubleshooting](SUPPORT.md)
 
 ## <img src="docs/showcase/code.svg" width="28" align="top" alt=""> Build
+
+**Future platforms** include Windows and Linux. There are no builds or release dates for either yet.
 
 The [Android app](android/) uses Kotlin and Jetpack Compose. The [Mac app](src-tauri/) uses Rust, Tauri, SQLite and the [Lilac interface](desktop/) in macOS WebKit. [See the migration and measurements](docs/desktop-migration.md). The optional [relay](relay/) runs on Node.js.
 

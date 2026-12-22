@@ -1,7 +1,7 @@
 const tools = [
   [
     ['format_list_bulleted', 'Bullet List', '- '],
-    ['check_box', 'Checkbox', '[ ] '],
+    ['check_box', 'Checkbox', '- [ ] '],
     ['image', 'Insert Image'],
   ],
   [
@@ -25,7 +25,7 @@ async function insert([icon, , prefix, suffix]) {
     try {
       const key = await api.pickPhoto()
       if (!key || id !== current?.id) return
-      prefix = '!(desktop:' + key + ')'
+      prefix = '![Image](attachments/' + key + '.png)'
     } catch {
       toast('Unable to read image.')
       return
@@ -183,9 +183,9 @@ await api.command(async (id) => {
     inTrash = false
     await openNote(notes.find(n => !n.deleted && n.id === id.slice(5)))
     if (id === 'jump:list' && current) {
-      body.value = '[ ] '
+      body.value = '- [ ] '
       body.focus()
-      body.setSelectionRange(4,4)
+      body.setSelectionRange(6,6)
     }
     return
   }
@@ -199,10 +199,10 @@ await api.command(async (id) => {
     status()
     if (id === 'synced' || !await flush()) return
     notes = await api.list()
-    if (current && reading) {
+    if (current && (reading || !dirty && !writing)) {
       const fresh = notes.find((n) => n.id === current.id)
       if (fresh && fresh.deleted !== inTrash) home()
-      else if (fresh && fresh.rev !== current.rev) openNote(fresh)
+      else if (fresh && fresh.rev !== current.rev) { const wasReading = reading; await openNote(fresh); if (!wasReading) await mode(false,false) }
     } else if (!$('home').hidden) render()
     return
   }
@@ -283,7 +283,7 @@ body.addEventListener('paste', async event => {
     body.setSelectionRange(start, end)
     const before = start && value[start - 1] !== '\n' ? '\n' : ''
     const after = value[end] === '\n' ? '' : '\n'
-    document.execCommand('insertText', false, before + '!(desktop:' + key + ')' + after)
+    document.execCommand('insertText', false, before + '![Image](attachments/' + key + '.png)' + after)
   } catch {
     toast('Unable to paste this image.')
   }

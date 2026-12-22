@@ -37,6 +37,7 @@ class BackgroundSync(context: Context, params: WorkerParameters) : CoroutineWork
         }
 
         fun soon(context: Context) {
+            MarkdownFiles.enqueue(context)
             if (!(context.applicationContext as App).sync.cloudEnabled()) return
             WorkManager.getInstance(context).enqueueUniqueWork("cloud-write", ExistingWorkPolicy.REPLACE,
                 OneTimeWorkRequestBuilder<BackgroundSync>().setConstraints(connected)

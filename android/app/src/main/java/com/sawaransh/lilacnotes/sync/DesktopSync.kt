@@ -19,19 +19,48 @@ import javax.inject.Singleton
 import kotlin.coroutines.coroutineContext
 
 private data class Mapping(val local: Int, val id: String, val rev: Int, val hash: String)
-private data class Snapshot(val notes: Map<Int, Note>, val links: List<Mapping>)
+private data class Common(val revision: Int, val json: String)
+private data class Snapshot(val notes: Map<Int, Note>, val links: List<Mapping>,
+    val base: Map<String,Common>, val reviews: Map<Int,String>)
 
 private fun Note.content() = JSONObject().put("title", name).put("body", description)
     .put("created", createdAt).put("pinned", pinned)
     .also { if (rank != 0L) it.put("rank", rank) }
-private fun Note.hash() = digest(content().toString().toByteArray())
+private fun Note.hash(reviews: String?) = digest((content().toString() + reviews.orEmpty()).toByteArray())
+
+private fun Snapshot.validateRemote(rows: JSONArray) {
+    val seen = hashSetOf<String>()
+    for (i in 0 until rows.length()) {
+        val row = rows.getJSONObject(i)
+        val id = row.getString("id")
+        require(id.matches(Regex("[a-fA-F0-9-]{36}")) && seen.add(id) && row.getInt("rev") > 0)
+        if (!row.getBoolean("deleted")) {
+            require(row.get("title") is String && row.get("body") is String && row.get("pinned") is Boolean)
+            require(row.getLong("created") >= 0)
+        }
+        val last = base[id] ?: continue
+        require(row.getInt("rev") >= last.revision) { "Older snapshot rejected" }
+        if (row.getInt("rev") == last.revision && last.json.isNotEmpty())
+            require(sameContent(row, JSONObject(last.json))) { "Changed known revision" }
+    }
+    require(seen.containsAll(base.keys)) { "Missing remote notes" }
+}
 
 // Keep the identity map in the same SQLite transaction as the note mutations.
 // The original Room entity stays compatible with LilacNotes v4 backups.
-private fun SupportSQLiteDatabase.snapshot(host: String): Snapshot {
+private fun SupportSQLiteDatabase.snapshot(host: String, scope: String): Snapshot {
     execSQL("""CREATE TABLE IF NOT EXISTS desktop_links (
         host TEXT, local INTEGER, uuid TEXT, revision INTEGER, hash TEXT,
         PRIMARY KEY(host,local))""")
+    prepareReviews()
+    val base = mutableMapOf<String,Common>()
+    query("SELECT uuid,revision,data FROM sync_base WHERE host=?", arrayOf(scope)).use {
+        while (it.moveToNext()) base[it.getString(0)] = Common(it.getInt(1),it.getString(2))
+    }
+    val pending = mutableMapOf<Int,String>()
+    query("SELECT local,versions FROM pending_edits").use {
+        while (it.moveToNext()) pending[it.getInt(0)] = it.getString(1)
+    }
     val rows = mutableMapOf<Int,Note>()
     query("SELECT id, `note-name`, `note-description`, pinned, created_at, rank, modified FROM `notes-table` WHERE encrypted=0").use {
         while (it.moveToNext()) {
@@ -50,31 +79,39 @@ private fun SupportSQLiteDatabase.snapshot(host: String): Snapshot {
         execSQL("INSERT INTO desktop_links VALUES(?,?,?,0,'')", arrayOf<Any>(host,local,id))
         links.add(Mapping(local,id,0,""))
     }
-    return Snapshot(rows, links.sortedBy { it.local })
+    return Snapshot(rows, links.sortedBy { it.local }, base, pending)
 }
 
 private fun Snapshot.request(): JSONObject {
     val changes = JSONArray()
     for (link in links) {
         val note = notes[link.local]
-        val hash = note?.hash() ?: "deleted"
+        val hash = note?.hash(reviews[link.local]) ?: "deleted"
         if (hash == link.hash) continue
-        val op = digest("${link.id}:${link.rev}:$hash".toByteArray())
+        val revision = base[link.id]?.revision ?: link.rev
+        val op = digest("${link.id}:$revision:$hash".toByteArray())
         val data = note?.content()?.put("modified", note.modified.takeIf { it > 0 } ?: note.createdAt) ?: JSONObject().put("title","").put("body","")
             .put("pinned",false).put("created",0)
-        changes.put(data.put("id",link.id).put("rev",link.rev).put("op",op).put("deleted",note == null))
+        if (note != null) data.put("rank",note.rank).put("reviews",JSONArray(reviews[link.local] ?: "[]"))
+        base[link.id]?.json?.takeIf { it.isNotEmpty() && note != null }?.let { data.put("base", JSONObject(it)) }
+        changes.put(data.put("id",link.id).put("rev",revision).put("op",op).put("deleted",note == null))
     }
     return JSONObject().put("changes", changes)
 }
 
-private fun SupportSQLiteDatabase.merge(host: String, before: Snapshot, result: JSONArray) {
+private fun SupportSQLiteDatabase.merge(host: String, scope: String, before: Snapshot, result: JSONArray) {
     val byId = before.links.associateBy { it.id }
     for (i in 0 until result.length()) {
         val item = result.getJSONObject(i)
         val id = item.getString("id")
         val local = byId[id]?.local
         val old = before.notes[local]
+        if (before.base[id]?.revision != item.getInt("rev")) {
+            execSQL("INSERT OR REPLACE INTO sync_base VALUES (?,?,?,?)",
+                arrayOf(scope,id,item.getInt("rev"),item.toString()))
+        }
         if (item.getBoolean("deleted")) {
+            if (local != null) reviews(local,emptyList())
             if (old != null) execSQL("DELETE FROM `notes-table` WHERE id=? AND encrypted=0", arrayOf(old.id))
             if (local != null) execSQL("DELETE FROM desktop_links WHERE host=? AND local=?", arrayOf<Any>(host,local))
             continue
@@ -93,9 +130,12 @@ private fun SupportSQLiteDatabase.merge(host: String, before: Snapshot, result: 
             old.id
         }
         val revision = item.getInt("rev")
-        if (byId[id]?.rev != revision || old != note) {
+        val alternatives = item.optJSONArray("reviews")?.alternatives().orEmpty()
+        val versions = alternatives.takeIf { it.isNotEmpty() }?.encode()?.toString()
+        if (before.reviews[target] != versions) reviews(target,alternatives)
+        if (byId[id]?.rev != revision || old != note || before.reviews[target] != versions) {
             execSQL("INSERT OR REPLACE INTO desktop_links VALUES(?,?,?,?,?)",
-                arrayOf<Any>(host, target, id, revision, note.hash()))
+                arrayOf<Any>(host, target, id, revision, note.hash(versions)))
         }
     }
 }
@@ -106,13 +146,14 @@ class DesktopSync @Inject constructor(
     private val provider: NoteDatabaseProvider,
     private val mutex: Mutex
 ) {
-    private val file = File(app.noBackupFilesDir, "desktop.json")
-    fun current() = if (file.exists()) file.readText() else ""
+    private val credentials = PairingStore(app)
+    fun current() = runCatching { credentials.read() }.getOrDefault("")
+    fun needsPairing() = runCatching { credentials.read() }.isFailure
     fun cloudEnabled() = runCatching { current().let { it.isNotBlank() && Pairing(it).cloud != null } }.getOrDefault(false)
     private val status = app.getSharedPreferences("sync-status",0)
     fun lastSync() = status.getLong("last",0)
     suspend fun forget() = mutex.withLock {
-        file.delete()
+        credentials.clear()
         status.edit().clear().apply()
         BackgroundSync.periodic(app,false)
     }
@@ -123,36 +164,53 @@ class DesktopSync @Inject constructor(
             val host = Pairing(config)
             if(background && (host.cloud == null || BackgroundSync.editing)) return@withLock
             val db = provider.instance()
-            synchronize(db, host)
-            com.sawaransh.lilacnotes.widget.NotesWidget.refresh(app)
+            var effective = config
+            val changed = try {
+                synchronize(db,host)
+            } catch (e: java.io.IOException) {
+                if (host.cloud != null || newConfig != null || background) throw e
+                val address = discover(app,host) ?: throw e
+                effective = JSONObject(config).put("address",address).toString()
+                synchronize(db,Pairing(effective))
+            }
+            if (changed) {
+                db.refreshReviews()
+                com.sawaransh.lilacnotes.widget.NotesWidget.refresh(app)
+                MarkdownFiles.enqueue(app)
+            }
             status.edit().putLong("last",System.currentTimeMillis()).apply()
-            if (newConfig != null) {
-                file.writeText(config)
+            if (newConfig != null || effective != config) {
+                credentials.save(effective)
                 BackgroundSync.periodic(app,host.cloud!=null)
             }
         }
     }
 }
 
-internal suspend fun synchronize(db: com.sawaransh.lilacnotes.data.local.database.NoteDatabase, host: Pairing) {
-    val before = db.withTransaction { db.openHelper.writableDatabase.snapshot(host.pin) }
+internal suspend fun synchronize(db: com.sawaransh.lilacnotes.data.local.database.NoteDatabase, host: Pairing): Boolean {
+    val before = db.withTransaction { db.openHelper.writableDatabase.snapshot(host.pin,host.scope) }
     val previous = if(host.cloud != null) db.withTransaction {
         val sql = db.openHelper.writableDatabase
         sql.execSQL("CREATE TABLE IF NOT EXISTS cloud_versions (host TEXT PRIMARY KEY, version TEXT)")
-        sql.query("SELECT version FROM cloud_versions WHERE host=?",arrayOf(host.pin)).use {
+        sql.query("SELECT version FROM cloud_versions WHERE host=?",arrayOf(host.scope)).use {
             if(it.moveToFirst())it.getString(0) else null
         }
     } else null
-    val response = host.cloud?.exchange(before.request(),previous) ?: host.exchange(before.request())
-    if(!response.has("notes"))return
+    val request = before.request()
+    val response = host.cloud?.exchange(request,previous?.takeIf { before.base.isNotEmpty() },before::validateRemote) ?: host.exchange(request)
+    if(!response.has("notes"))return false
     val result = response.getJSONArray("notes")
     coroutineContext.ensureActive()
     db.withTransaction {
         val sql = db.openHelper.writableDatabase
-        check(before == sql.snapshot(host.pin)) { "Notes changed. Retry sync." }
-        check(host.cloud == null || !BackgroundSync.editing) { "Editor opened" }
-        sql.merge(host.pin, before, result)
+        check(before == sql.snapshot(host.pin,host.scope)) { "Notes changed. Retry sync." }
+        check(!BackgroundSync.editing) { "Editor opened" }
+        sql.merge(host.pin,host.scope, before, result)
         if(host.cloud != null)sql.execSQL("INSERT OR REPLACE INTO cloud_versions VALUES (?,?)",
-            arrayOf(host.pin,response.getString("version")))
+            arrayOf(host.scope,response.getString("version")))
     }
+    return (0 until result.length()).any {
+        val item = result.getJSONObject(it)
+        before.base[item.getString("id")]?.revision != item.getInt("rev")
+    } || request.getJSONArray("changes").length() > 0
 }
