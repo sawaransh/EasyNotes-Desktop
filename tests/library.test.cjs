@@ -6,8 +6,8 @@ const fs = require('node:fs')
 const path = require('node:path')
 const os = require('node:os')
 const { zipSync } = require('fflate')
-const { Library } = require('../desktop/library.cjs')
-const { Host } = require('../desktop/sync.cjs')
+const { Library } = require('./legacy/library.cjs')
+const { Host } = require('./legacy/sync.cjs')
 
 function fixture() {
   const db = new Library(':memory:')

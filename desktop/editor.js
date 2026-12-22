@@ -173,12 +173,32 @@ document.addEventListener('keydown', (e) => {
     }
   }
 })
-api.command((id) => {
+let zoom = 1
+await api.command(async (id) => {
+  if (id === 'quit' || id === 'install') return quit(id)
+  if (id === 'widget') return invoke('widget')
+  if (id.startsWith('jump:')) {
+    if (!await flush()) return
+    notes = await api.list()
+    inTrash = false
+    await openNote(notes.find(n => !n.deleted && n.id === id.slice(5)))
+    if (id === 'jump:list' && current) {
+      body.value = '[ ] '
+      body.focus()
+      body.setSelectionRange(4,4)
+    }
+    return
+  }
+  if (['zoomIn','zoomOut','resetZoom'].includes(id)) {
+    zoom = id === 'resetZoom' ? 1 : Math.max(.7,Math.min(1.8,zoom + (id === 'zoomIn' ? .1 : -.1)))
+    document.documentElement.style.zoom = zoom
+    return layout()
+  }
   if (id === 'downloading') return toast('Downloading and verifying update…')
   if (id === 'received' || id === 'synced') {
     status()
-    if (id === 'synced' || !flush()) return
-    notes = api.list()
+    if (id === 'synced' || !await flush()) return
+    notes = await api.list()
     if (current && reading) {
       const fresh = notes.find((n) => n.id === current.id)
       if (fresh && fresh.deleted !== inTrash) home()
@@ -192,9 +212,9 @@ api.command((id) => {
       refreshNotes()
       break
     case 'search':
-      if (flush()) {
+      if (await flush()) {
         inTrash = false
-        home()
+        await home()
         $('search').focus()
       }
       break
@@ -211,7 +231,7 @@ api.command((id) => {
       showSync()
       break
     case 'settings':
-      if (flush()) {
+      if (await flush()) {
         current = null
         inTrash = false
         settingsPage()
@@ -272,13 +292,13 @@ body.addEventListener('paste', async event => {
 const tasks = $('readBody')
 const taskIndex = row => Number(row.querySelector('input').dataset.line)
 let movingTask
-function reorderTask(from, to) {
-  if (!reading || inTrash || !current || !flush()) return
+async function reorderTask(from, to) {
+  if (!reading || inTrash || !current || !await flush()) return
   const text = moveTask(current.body, from, to)
   if (text === current.body) return
   body.value = text
   edit()
-  if (flush()) renderNote(tasks, current.body, 'body')
+  if (await flush()) renderNote(tasks, current.body, 'body')
 }
 tasks.addEventListener('dragstart', e => {
   if (!e.target.closest('.grip')) return

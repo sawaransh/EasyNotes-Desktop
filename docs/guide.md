@@ -38,6 +38,12 @@ The sorting mode stays on each device. Manual positions sync with paired devices
 
 On Mac, right-click or ⌘-click a card to select it. Click more cards to pin or delete a group. Press Escape to leave selection mode. On Android, switch out of Custom before holding a card to select it.
 
+## Widgets
+
+**Mac** — Choose **File → Quick Note Widget** or press **⌘⇧K**. The floating panel shows the most recently edited pinned note, falling back to the latest note when none are pinned. Click the preview to open it, or choose New note or Checklist. Close the panel to hide the preview. It runs inside Lilac Notes and closes when the app quits.
+
+**Android** — Touch and hold an empty part of your home screen, open **Widgets** and look for **Lilac Notes**. Choose the quick action for a new note or select a note for the preview. Widget layout and placement depend on your launcher.
+
 ## Sync across devices
 
 New installations start with local storage. Pick one library to restore from a backup before pairing. Restoring the same backup independently on several devices can create duplicates.
@@ -59,6 +65,8 @@ The running Mac app checks at startup, on focus, after edits and every 15 second
 Recover recently deleted Mac notes in **Settings → Tools → Trash**. Keep independent backups because deletions propagate to paired devices.
 
 ## Updates
+
+Before updating your Mac to 1.3.0, [back up your profile](#backups-and-restore). The new app uses the same database, attachment folder and pairing details. Run only one version at a time. [Migration details](desktop-migration.md)
 
 On Mac, open **Settings → Updates**. On Android, open **Settings → About → Check for updates**. Versions before 1.1.0 need a [manual upgrade](../README.md#downloads) first.
 
@@ -84,12 +92,12 @@ If a connection fails, make sure Wi-Fi allows devices to reach one another, the 
 
 ## Building and testing
 
-The local builds in `dist/` and all private data are excluded from Git. The repository contains the full source. Tested with Node 26, JDK 17, Android SDK 36 and Apple silicon macOS.
+The local builds in `dist/` and all private data are excluded from Git. The repository contains the full source. On an Apple silicon Mac, install Xcode Command Line Tools and stable Rust with Cargo on your PATH. Tested with Node 26, JDK 17, Android SDK 36 and Apple silicon macOS.
 
 ```sh
 npm ci
-npx install-electron
 npm test
+npm run test:web
 npm start
 npm run package
 ```
@@ -106,18 +114,19 @@ cp android/app/build/outputs/apk/fdroid/release/app-fdroid-release.apk dist/Lila
 
 For an in-place update of a personal Android installation with a different application ID, use the original signing key and add `-PinstallId=your.previous.package` to the release build. Keep this identifier for future updates. A fresh installation uses `com.sawaransh.lilacnotes`.
 
-For optional live tests, put your relay URL in `.private/endpoint` and the setup code in `.private/owner`. Keep both files out of Git. Run `LILAC_LIVE=1 npm test` to exercise the hosted endpoint with disposable data and revoke the test library.
+For optional live tests, put your relay URL in `.private/endpoint` and the setup code in `.private/owner`. Keep both files out of Git. Run `LILAC_LIVE=1 npm test` to exercise the hosted endpoint with disposable data and revoke the test library. Use `node tests/compat.cjs` to check the Rust client against a previous desktop client on the same test relay.
 
 For the integration test, start a disposable Android emulator, make sure `adb` is on PATH and substitute its serial below. This installs debug and test APKs on the emulator. Two in-memory Room databases exercise the real host over HTTPS.
 
 ```sh
 (cd android && ./gradlew :app:assembleFdroidDebug :app:assembleFdroidDebugAndroidTest)
 node tests/emulator.cjs emulator-5586
+QA_EMULATOR=emulator-5586 cargo test --manifest-path src-tauri/Cargo.toml --release android_round_trip -- --ignored
 # From the provisioned Mac, run the same round trip on a disposable hosted library
 LILAC_LIVE=1 node tests/emulator.cjs emulator-5586
 ```
 
-For the desktop interaction suite, install Playwright in your development environment and run `node tests/desktop.cjs` on macOS after packaging. This uses a disposable profile and sample notes. Set `LILAC_LIVE=1` on the provisioned Mac to exercise the desktop refresh controls against a temporary library.
+The desktop interaction suite runs in a real Tauri window with a temporary library of 1,000 notes. The previous client code in `tests/legacy` supplies compatibility checks and sample data. The Mac bundle contains no Node.js runtime. Running `npm start` opens your normal profile, so quit other copies first.
 
 ### Sync implementation
 
@@ -125,8 +134,8 @@ In Wi-Fi mode the host stores UUIDs and monotonic revisions in SQLite. Android s
 
 ### Preparing later versions
 
-Increase the package version, Android version name and Android version code. Use matching stable GitHub tags such as `v1.1.0`. Build both APKs with their original IDs and signing key. Keep the filenames above. Archive the signed Mac app using `ditto -c -k --keepParent "dist/Lilac Notes-darwin-arm64/Lilac Notes.app" dist/LilacNotes-macOS-arm64.zip`. Run `node scripts/sign-update.cjs` and include the resulting ZIP signature alongside the ZIP. Keep the private signing key in `.private/update.pem` backed up outside Git. The desktop updater pins its public key. Upload all assets before publishing the release.
+Update the versions in package.json, package-lock.json and src-tauri/Cargo.toml, regenerate Cargo.lock, and increase the Android version name and version code. Use matching stable GitHub tags such as `v1.1.0`. Build both APKs with their original IDs and signing key. Keep the filenames above. Run `npm run package` to create the locally signed Mac app and `dist/LilacNotes-macOS-arm64.zip`. Run `node scripts/sign-update.cjs` and include the resulting ZIP signature alongside the ZIP. Keep the private signing key in `.private/update.pem` backed up outside Git. The desktop updater pins its public key. Upload all assets before publishing the release.
 
 ### Updating this guide
 
-The [gallery](screenshots/README.md) uses the PNGs in `docs/`. Set `SCREENSHOTS` to an output directory when running the desktop interaction suite to capture sample views. After replacing the PNGs, regenerate the [tour](showcase/tour.svg) with `node docs/showcase/tour.mjs`.
+The [gallery](screenshots/README.md) uses the PNGs in `docs/`. Capture sample views with a test library that contains no personal notes. After replacing the PNGs, regenerate the [tour](showcase/tour.svg) with `node docs/showcase/tour.mjs`.

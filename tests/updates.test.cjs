@@ -1,6 +1,6 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
-const {newer,latest,stage} = require('../desktop/updates.cjs')
+const {newer,latest,stage} = require('./legacy/updates.cjs')
 const fs = require('node:fs')
 const path = require('node:path')
 test('updates compare numeric releases and reject malformed tags',()=>{

@@ -1,0 +1,177 @@
+use anyhow::{ensure, Result};
+use rusqlite::{params, Connection, OptionalExtension};
+use serde_json::{json, Value as V};
+use std::{
+    path::Path,
+    time::{SystemTime, UNIX_EPOCH},
+};
+pub fn now() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_millis() as u64
+}
+pub fn open(root: &Path) -> Result<Connection> {
+    let db = Connection::open(root.join("library.db"))?;
+    db.busy_timeout(std::time::Duration::from_secs(5))?;
+    db.execute_batch(
+        "PRAGMA journal_mode=WAL;
+ CREATE TABLE IF NOT EXISTS notes(id TEXT PRIMARY KEY,revision INTEGER,data TEXT);
+ CREATE TABLE IF NOT EXISTS applied(op TEXT PRIMARY KEY);
+ CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY,value TEXT);",
+    )?;
+    Ok(db)
+}
+pub fn get(db: &Connection, k: &str) -> Result<String> {
+    Ok(db
+        .query_row("SELECT value FROM settings WHERE key=?", [k], |r| r.get(0))
+        .optional()?
+        .unwrap_or_default())
+}
+pub fn set(db: &Connection, k: &str, v: &str) -> Result<()> {
+    db.execute("INSERT OR REPLACE INTO settings VALUES(?,?)", params![k, v])?;
+    Ok(())
+}
+pub fn all(db: &Connection) -> Result<Vec<V>> {
+    let mut q = db.prepare("SELECT data FROM notes")?;
+    let mut rows = q.query([])?;
+    let mut out = vec![];
+    while let Some(r) = rows.next()? {
+        out.push(serde_json::from_str(&r.get::<_, String>(0)?)?)
+    }
+    Ok(out)
+}
+pub fn valid(s: &str) -> bool {
+    s.len() == 36 && s.bytes().all(|b| b.is_ascii_hexdigit() || b == b'-')
+}
+pub fn same(a: &V, b: &V) -> bool {
+    a["deleted"] == b["deleted"]
+        && (a["deleted"] == true
+            || (["title", "body", "pinned", "created"]
+                .iter()
+                .all(|k| a[*k] == b[*k])
+                && a["rank"].as_i64().unwrap_or(0) == b["rank"].as_i64().unwrap_or(0)))
+}
+pub fn wire(n: &V) -> V {
+    if n["deleted"] == true {
+        json!({"deleted":true,"id":n["id"],"rev":n["rev"]})
+    } else {
+        n.clone()
+    }
+}
+pub fn lookup(db: &Connection, id: &str) -> Result<Option<V>> {
+    let row: Option<String> = db
+        .query_row("SELECT data FROM notes WHERE id=?", [id], |r| r.get(0))
+        .optional()?;
+    Ok(row.map(|s| serde_json::from_str(&s)).transpose()?)
+}
+pub fn save(db: &Connection, mut n: V, remote: bool) -> Result<V> {
+    let id = n["id"].as_str().unwrap_or_default();
+    ensure!(valid(id) && n["deleted"].is_boolean(), "Invalid note");
+    let old = lookup(db, id)?.unwrap_or(V::Null);
+    let mut rev = n["rev"]
+        .as_u64()
+        .filter(|v| *v < 9007199254740991)
+        .ok_or_else(|| anyhow::anyhow!("Invalid revision"))?;
+    if old["rev"].as_u64().unwrap_or(0) != rev {
+        if !old.is_null() && (n["deleted"] == true || same(&old, &n)) {
+            return Ok(old);
+        }
+        n["id"] = json!(uuid::Uuid::new_v4().to_string());
+        n["title"] = json!(format!(
+            "{} (conflict copy)",
+            n["title"]
+                .as_str()
+                .filter(|s| !s.is_empty())
+                .unwrap_or("Untitled")
+        ));
+        rev = 0;
+    }
+    if n["deleted"] == true && !old.is_null() {
+        n = old.clone();
+        n["deleted"] = json!(true);
+    }
+    ensure!(
+        n["title"].is_string()
+            && n["body"].is_string()
+            && n["pinned"].is_boolean()
+            && n["created"].as_u64().is_some_and(|i| i <= 8640000000000000),
+        "Malformed note"
+    );
+    let modified = if remote {
+        n["modified"]
+            .as_u64()
+            .filter(|v| *v > 0)
+            .unwrap_or_else(now)
+    } else {
+        now()
+    };
+    let result = json!({"id":n["id"],"rev":rev+1,"title":n["title"],"body":n["body"],"pinned":n["pinned"],"created":n["created"],"deleted":n["deleted"],"rank":n["rank"].as_i64().or(old["rank"].as_i64()).unwrap_or(0),"modified":modified});
+    db.execute(
+        "INSERT OR REPLACE INTO notes VALUES(?,?,?)",
+        params![result["id"].as_str().unwrap(), rev + 1, result.to_string()],
+    )?;
+    Ok(result)
+}
+pub fn reorder(db: &Connection, rows: &V) -> Result<()> {
+    for row in rows
+        .as_array()
+        .ok_or_else(|| anyhow::anyhow!("Invalid order"))?
+    {
+        let mut n = lookup(db, row["id"].as_str().unwrap_or(""))?
+            .ok_or_else(|| anyhow::anyhow!("Missing note"))?;
+        ensure!(
+            row["rev"] == n["rev"] && n["deleted"] == false && row["rank"].is_i64(),
+            "Stale order"
+        );
+        n["rank"] = row["rank"].clone();
+        save(db, n, true)?;
+    }
+    Ok(())
+}
+pub fn exchange(db: &Connection, changes: &[V]) -> Result<V> {
+    for n in changes {
+        let op = n["op"].as_str().unwrap_or("");
+        ensure!(
+            (36..=64).contains(&op.len()) && op.bytes().all(|c| c.is_ascii_hexdigit() || c == b'-'),
+            "Invalid operation"
+        );
+        if db.execute("INSERT OR IGNORE INTO applied VALUES(?)", [op])? > 0 {
+            save(db, n.clone(), true)?;
+        }
+    }
+    set(db, "last", &now().to_string())?;
+    Ok(json!({"notes":all(db)?.iter().map(wire).collect::<Vec<_>>()}))
+}
+
+// Read only a temporary copy of Chromium's preferences. Never open its live LevelDB.
+pub fn migrate(db: &Connection, root: &Path) -> Result<()> {
+    if !get(db, "appearance")?.is_empty() {
+        return Ok(());
+    }
+    let dir = root.join("Local Storage/leveldb");
+    if !dir.exists() {
+        return Ok(());
+    }
+    let copy = tempfile::tempdir()?;
+    for entry in std::fs::read_dir(dir)? {
+        let entry = entry?;
+        if entry.file_type()?.is_file() && entry.file_name() != "LOCK" {
+            std::fs::copy(entry.path(), copy.path().join(entry.file_name()))?;
+        }
+    }
+    use rusty_leveldb::{LdbIterator, DB};
+    let mut src = DB::open(copy.path(), Default::default())?;
+    let mut it = src.new_iter()?;
+    while let Some((key, value)) = it.next() {
+        for k in ["appearance", "lastUpdateCheck"] {
+            if key.ends_with(format!("\0\x01{k}").as_bytes()) && value.first() == Some(&1) {
+                let value = std::str::from_utf8(&value[1..])?;
+                if serde_json::from_str::<V>(value).is_ok() {
+                    set(db, k, value)?
+                }
+            }
+        }
+    }
+    Ok(())
+}

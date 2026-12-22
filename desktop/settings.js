@@ -57,7 +57,7 @@ function appearance() {
 }
 function change(key, value) {
   prefs[key] = value
-  localStorage.setItem('appearance', JSON.stringify(prefs))
+  remember('appearance', JSON.stringify(prefs))
   appearance()
 }
 systemDark.onchange = appearance
@@ -101,7 +101,7 @@ function information() {
   link.onclick = () => api.link('https://github.com/sawaransh/LilacNotes')
   el.append(
     img,
-    make('p', '', 'Lilac Notes 1.2.0'),
+    make('p', '', 'Lilac Notes ' + boot.version),
     make(
       'p',
       '',
@@ -139,7 +139,7 @@ function settingsPage(page = 'settings', keep = false) {
       const glyph = make('i', '', icon)
       if (description)
         text.append(make('small', title === 'Device sync' ? 'sync-label' : '', description))
-      if (page === 'settings') b.append(text, glyph)
+      if (page === 'settings') b.append(glyph, text, make('i','','chevron_right'))
       else {
         b.classList.add('sub')
         b.append(glyph, text)
@@ -153,6 +153,8 @@ function settingsPage(page = 'settings', keep = false) {
         if (typeof action === 'function') return action()
         change(action, !prefs[action])
         settingsPage(page, true)
+        const replacement = [...content.querySelectorAll('.setting')].find(el => el.querySelector('.text')?.firstChild?.textContent === title)
+        replacement?.focus({preventScroll:true})
       }
       block.append(b)
     }
@@ -175,20 +177,24 @@ function settingsPage(page = 'settings', keep = false) {
     }
     brand.append(img,make('strong','','Lilac Notes'),buttons)
     content.append(brand)
+    content.append(make('h2','sectionTitle','Settings'))
     group(
       ['palette', 'Colors & Styles', 'Themes • Size • Font', () => settingsPage('colors')],
       ['text_fields', 'Behavior', 'Markdown • Editing • Preview', () => settingsPage('behavior')],
     )
+    content.append(make('h2','sectionTitle','Data & backup'))
     group(
       ['cloud', 'Device sync', syncLabel, showSync],
       ['backup', 'Backup', 'Import • Export', () => settingsPage('backup')],
       ['privacy_tip', 'Privacy', 'Screen protection', () => settingsPage('privacy')],
       ['work', 'Tools', 'Notes • Trash', () => settingsPage('tools')],
+      ['widgets', 'Quick note widget', 'Keep a note and quick actions on top', () => invoke('widget')],
     )
-    group(['system_update_alt', 'Updates', 'Check for a new version', () => settingsPage('updates')])
-    group(['info', 'About', 'Version • Source code • License', information])
+    content.append(make('h2','sectionTitle','About & updates'))
+    group(['system_update_alt', 'Updates', 'Check for a new version', () => settingsPage('updates')],
+      ['info', 'About', 'Version • Source code • License', information])
   } else if (page === 'updates') {
-    group(['refresh','Check for updates','Installed version 1.2.0',()=>checkUpdates(true)],
+    group(['refresh','Check for updates','Installed version ' + boot.version,()=>checkUpdates(true)],
       ['schedule','Check daily on launch','Check GitHub for stable releases','updateChecks'],
       ['download','Download updates automatically','Ask before installing','autoDownload'])
   } else if (page === 'colors') {
@@ -386,7 +392,7 @@ dialog.onclose = () => {
   $('qr').removeAttribute('src')
 }
 $('copy').onclick = async () => {
-  await navigator.clipboard.writeText(pairing)
+  await api.copy(pairing)
   $('syncInfo').textContent = 'Private pairing code copied.'
 }
 async function perform(action) {
@@ -409,13 +415,13 @@ async function perform(action) {
 }
 async function refreshNotes() {
   const button = $('refresh')
-  if (button.disabled || !flush()) return
+  if (button.disabled || !await flush()) return
   if (button.hidden) return showSync()
   button.disabled = true
   try {
     const state = await status('cloud-now')
     if (!state.error && current && !reading && !dirty && current.rev) {
-      const fresh = api.list().find((n) => n.id === current.id)
+      const fresh = (await api.list()).find((n) => n.id === current.id)
       if (fresh?.deleted) home()
       else if (fresh && fresh.rev !== current.rev) openNote(fresh)
     }
@@ -442,15 +448,17 @@ $('disable').onclick = () => {
   )
 }
 appearance()
-home()
-status()
+await home()
+await status().catch(() => toast('Sync settings unavailable. Local notes are still available.'))
+await invoke('ready')
+scheduleSync(0)
 
 async function checkUpdates(manual) {
   if (manual) toast('Checking GitHub…')
-  localStorage.setItem('lastUpdateCheck',String(Date.now()))
+  remember('lastUpdateCheck',String(Date.now()))
   const result = await api.updates(manual,!!prefs.autoDownload)
   if (manual && result) toast(result)
 }
 if (prefs.updateChecks === undefined) prefs.updateChecks = true
-if (prefs.updateChecks && Date.now()-Number(localStorage.getItem('lastUpdateCheck'))>86400000)
+if (prefs.updateChecks && Date.now()-Number(boot.lastUpdateCheck)>86400000)
   checkUpdates(false)

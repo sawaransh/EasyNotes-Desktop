@@ -1,0 +1,8 @@
+{
+  "productName":"Lilac Notes",
+  "identifier":"com.sawaransh.lilacnotes",
+  "build":{"frontendDist":"../dist/web"},
+  "app":{"withGlobalTauri":true,"windows":[{"title":"Lilac Notes","width":1030,"height":766,"minWidth":390,"minHeight":470,"titleBarStyle":"Overlay","hiddenTitle":true,"dragDropEnabled":false,"visible":false}],
+  "security":{"capabilities":[{"identifier":"main","windows":["main","widget"],"permissions":["core:event:allow-listen","core:event:allow-unlisten","core:window:allow-start-dragging"]}]}},
+  "bundle":{"icon":["icons/icon.png","../desktop/LilacNotes.icns"]}
+}

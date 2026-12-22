@@ -2,8 +2,8 @@ const test=require('node:test')
 const assert=require('node:assert/strict')
 const {randomBytes,randomUUID}=require('node:crypto')
 const {readFileSync}=require('node:fs')
-const {Cloud,merge,open,seal,request,parseCode}=require('../desktop/cloud.cjs')
-const {Library}=require('../desktop/library.cjs')
+const {Cloud,merge,open,seal,request,parseCode}=require('./legacy/cloud.cjs')
+const {Library}=require('./legacy/library.cjs')
 const sample={id:randomUUID(),rev:1,title:'Example',body:'This is private',deleted:false,created:123,pinned:false,modified:124}
 test('encrypted snapshot needs the pairing key and rejects tampering',()=>{
  const key=randomBytes(32).toString('hex'),box=seal(key,[sample])

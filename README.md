@@ -35,6 +35,8 @@ Write a packing list on your Mac and tick things off on your phone. Lilac Notes 
 
 **Put important notes first.** Pin a note, sort by title or date, or choose **Custom** and drag cards into place. Choose Custom on each paired device to see the same order.
 
+**Keep a note in view.** On Mac, press **⌘⇧K** for the floating Quick Note panel. Open a pinned note or start a checklist. On Android, look for Lilac Notes in your launcher’s widget picker.
+
 **Find a note.** Search titles and text, or switch to **Pinned** or **Lists**. Change the grid, colors and typography in **Settings → Colors & Styles**.
 
 <details>
@@ -43,6 +45,7 @@ Write a packing list on your Mac and tick things off on your phone. Lilac Notes 
 | Action | Shortcut |
 | --- | --- |
 | New note | ⌘N |
+| Quick Note widget | ⌘⇧K |
 | Search | ⌘F |
 | Switch between writing and preview | ⌘⇧P |
 | Refresh synced notes | ⌘R |
@@ -67,12 +70,11 @@ Write a packing list on your Mac and tick things off on your phone. Lilac Notes 
 
 ## <img src="docs/showcase/code.svg" width="28" align="top" alt=""> Build
 
-The [Android app](android/) uses Kotlin and Jetpack Compose. The [Mac app](desktop/) uses Electron and SQLite. The optional [relay](relay/) runs on Node.js.
+The [Android app](android/) uses Kotlin and Jetpack Compose. The [Mac app](src-tauri/) uses Rust, Tauri, SQLite and the [Lilac interface](desktop/) in macOS WebKit. [See the migration and measurements](docs/desktop-migration.md). The optional [relay](relay/) runs on Node.js.
 
 ```sh
-# Desktop
+# Apple silicon Mac with Rust, Cargo, Xcode Command Line Tools and Node 26
 npm ci
-npx install-electron
 npm test
 npm start
 

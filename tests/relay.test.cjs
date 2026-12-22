@@ -5,8 +5,8 @@ const { once } = require('node:events')
 const { mkdtempSync, rmSync } = require('node:fs')
 const { tmpdir } = require('node:os')
 const { join } = require('node:path')
-const { Library } = require('../desktop/library.cjs')
-const { Cloud, endpoint, request } = require('../desktop/cloud.cjs')
+const { Library } = require('./legacy/library.cjs')
+const { Cloud, endpoint, request } = require('./legacy/cloud.cjs')
 
 test('server URLs require a clean HTTPS API path', () => {
   for (const url of ['http://sync.example.com/api', 'https://alice@sync.example.com/api',

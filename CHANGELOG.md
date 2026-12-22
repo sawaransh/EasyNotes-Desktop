@@ -2,6 +2,13 @@
 
 [Latest downloads](README.md#downloads) · [Update instructions](docs/guide.md#updates) · [All releases](https://github.com/sawaransh/LilacNotes/releases)
 
+## [1.3.0](https://github.com/sawaransh/LilacNotes/releases/tag/v1.3.0) · 22 December 2026
+
+- The Mac app uses Rust and Tauri. It opens the existing library in place and loads cards in batches. [Migration and performance](docs/desktop-migration.md)
+- Open **File → Quick Note Widget** to keep a pinned or recent note visible and start a note or checklist.
+- Mac settings now group related controls and use Lilac Files styling. Status messages have icons, clearer spacing and longer display times for warnings.
+- Android keeps the existing interface and behavior. Both APKs carry the matching version for in-app updates.
+
 ## [1.2.0](https://github.com/sawaransh/LilacNotes/releases/tag/v1.2.0) · 21 December 2026
 
 - Sort by creation date, last change or title. Drag cards in Custom mode and sync their order.
@@ -12,10 +19,10 @@
 
 Android upgrades the notes database to v5. Back up first and update all paired devices before using custom order.
 
-## [1.1.1](https://github.com/sawaransh/LilacNotes/releases/tag/v1.1.1) · 21 December 2026
+## [1.1.1](https://github.com/sawaransh/LilacNotes/tree/v1.1.1) · 21 December 2026
 
 The page and petal icon distinguishes Lilac Notes from Lilac Files in the Dock, Android launcher and app headers.
 
-## [1.1.0](https://github.com/sawaransh/LilacNotes/releases/tag/v1.1.0) · 21 December 2026
+## [1.1.0](https://github.com/sawaransh/LilacNotes/tree/v1.1.0) · 21 December 2026
 
 Added in-app update checks, optional automatic downloads and package verification for Android and Apple silicon Macs.

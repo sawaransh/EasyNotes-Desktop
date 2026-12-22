@@ -973,3 +973,29 @@ dialog input {
   #filters button,#sortNotes {font-size:12px;padding-inline:5px}
   #brand {font-size:19px}
 }
+
+/* Shared Lilac settings surfaces */
+#options .sectionTitle {color:var(--primary);font-size:14px;font-weight:600;margin:18px 10px 9px}
+#options .block {gap:3px;border-radius:min(25px,var(--radius));margin-bottom:16px}
+#options .block .setting {border-radius:min(5px,var(--radius));padding:12px 20px;gap:15px}
+#options .setting i:first-child {color:var(--fg);font-size:21px;width:24px;height:30px}
+#options .setting i:last-child {font-size:18px;color:var(--sub)}
+#options .setting small {margin-top:3px}
+#options .identity-actions button {border-radius:26px;height:42px;font-weight:500}
+#options .identity-actions button:first-child {background:var(--high)}
+#options .switch {flex:none}
+#toast {display:flex;align-items:center;gap:11px;font-size:14px;line-height:1.4;font-weight:500;
+  padding:12px 19px 12px 14px;border-radius:24px;pointer-events:none;
+  background:color-mix(in srgb,var(--fg) 89%,var(--primary));box-shadow:0 6px 24px #160b3026}
+#toast i {font-size:21px;color:color-mix(in srgb,var(--bg) 70%,var(--primary))}
+#toast.warning {border-radius:16px}
+#toast.warning i {color:var(--bg)}
+#widget {display:flex;flex-direction:column;padding:10px;gap:8px}
+#quickOpen {display:flex;align-items:start;justify-content:start;gap:5px;flex-direction:column;flex:1;min-height:0;overflow:hidden;text-align:left;border-radius:17px;background:var(--high);padding:12px 15px}
+#quickOpen small {color:var(--primary);font-weight:600}
+#quickOpen strong,#quickOpen span {overflow:hidden;max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
+#quickOpen strong {white-space:nowrap;text-overflow:ellipsis;flex-shrink:0;font-size:16px}
+#quickBody {font-size:14px;line-height:1.45}
+#widget footer {display:flex;margin:0;gap:6px}
+#widget footer button {flex:1;padding:0 6px;gap:5px;height:34px;color:var(--primary);font-size:13px}
+#widget i {font-size:17px}

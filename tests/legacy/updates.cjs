@@ -5,7 +5,7 @@ const { spawn, execFile } = require('node:child_process')
 const run = require('node:util').promisify(execFile)
 const repo = 'sawaransh/LilacNotes'
 const asset = 'LilacNotes-macOS-arm64.zip'
-const key = fs.readFileSync(path.join(__dirname,'update.pub'))
+const key = fs.readFileSync(path.join(__dirname,'../../desktop/update.pub'))
 const version = /^v(\d{1,6})\.(\d{1,6})\.(\d{1,6})$/
 function newer(tag, installed) {
   if (!version.test(tag)) throw Error('Invalid release')

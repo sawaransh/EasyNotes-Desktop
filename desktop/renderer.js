@@ -1,4 +1,3 @@
-const api = window.notesAPI
 const $ = (id) => document.getElementById(id)
 const make = (tag, cls, text) => {
   const el = document.createElement(tag)
@@ -14,9 +13,9 @@ const prefs = {
   markdown: true,
   radius: 32,
   font: 16,
-  ...JSON.parse(localStorage.getItem('appearance') || '{}'),
+  ...initialPreferences,
 }
-let notes = api.list() || [],
+let notes = boot.notes,
   current = null,
   dirty = false,
   reading = false,
@@ -40,9 +39,15 @@ const body = $('body')
 const effects = () => !matchMedia('(prefers-reduced-motion: reduce)').matches
 function toast(text) {
   clearTimeout(toastTimer)
-  $('toast').textContent = text
+  const warn = /could not|unable|failed|retry|limit|conflict/i.test(text)
+  const icon = warn ? 'error_outline' : /checking|downloading/i.test(text) ? 'sync' :
+    /synced/i.test(text) ? 'cloud_done' : 'check_circle_outline'
+  const panel = $('toast')
+  panel.classList.toggle('warning', warn)
+  panel.replaceChildren(make('i','',icon),make('span','',text))
   $('toast').hidden = false
-  toastTimer = setTimeout(() => ($('toast').hidden = true), 3000)
+  if (effects()) panel.animate([{opacity:0,translate:'0 8px'},{}],{duration:165,easing:'ease-out'})
+  toastTimer = setTimeout(() => (panel.hidden = true), warn ? 5400 : 2700)
 }
 function screen(id) {
   $('menu').hidden = true
@@ -76,7 +81,7 @@ function confirmDelete(fn) {
 $('sortNotes').value = prefs.sort || 'created'
 $('sortNotes').onchange = () => {
   prefs.sort = $('sortNotes').value
-  localStorage.setItem('appearance', JSON.stringify(prefs))
+  remember('appearance', JSON.stringify(prefs))
   render()
   if (prefs.sort === 'custom') toast('Drag notes within Pinned or Others to reorder.')
 }
@@ -112,7 +117,7 @@ function enableMove(card, note) {
     card.classList.add('drop')
   }
   card.ondragleave = () => card.classList.remove('drop')
-  card.ondrop = e => {
+  card.ondrop = async e => {
     e.preventDefault()
     if (!sourceCard || sourceCard.pinned !== note.pinned) return
     const group = notes.filter(n => !n.deleted && n.pinned === note.pinned).sort(manualOrder)
@@ -121,8 +126,8 @@ function enableMove(card, note) {
     if (a < 0 || b < 0 || a === b) return
     group.splice(b, 0, group.splice(a, 1)[0])
     const updates = group.flatMap(({id,rev,rank},i) => rank === i+1 ? [] : [{id,rev,rank:i+1}])
-    if (!api.reorder(updates)) toast('Notes changed. Drag again to reorder.')
-    notes = api.list()
+    if (!await api.reorder(updates)) toast('Notes changed. Drag again to reorder.')
+    notes = await api.list()
     render(true)
   }
 }
@@ -154,7 +159,7 @@ function layout() {
     grid.style.height = Math.max(...columns) + 'px'
   }
 }
-new ResizeObserver(layout).observe($('collection'))
+new ResizeObserver(() => { layout(); requestAnimationFrame(fillCards) }).observe($('collection'))
 document.fonts.ready.then(layout)
 $('cards').addEventListener('load', layout, true)
 
@@ -167,7 +172,7 @@ function selection() {
   $('cancel').firstChild.textContent = active ? 'close' : 'arrow_back'
   $('pin').hidden = $('trash').hidden = inTrash
   $('restore').hidden = !inTrash || !active
-  $('all').disabled = selected.size === filtered().length
+  $('all').disabled = active && selected.size === filtered().length
   const pinned = notes.filter((n) => selected.has(n.id)).every((n) => n.pinned)
   $('pin').title = pinned ? 'Unpin' : 'Pin'
   $('pin').firstChild.classList.toggle('outline', !pinned)
@@ -228,7 +233,21 @@ function cardFor(n) {
   }
   return card
 }
+let pendingCards = []
+function fillCards() {
+  const scroller = $('collection')
+  if ($('home').hidden || !pendingCards.length) return
+  const {grid, items} = pendingCards[0]
+  if (grid.getBoundingClientRect().bottom > scroller.getBoundingClientRect().bottom + 480) return
+  for (const n of items.splice(0, 36)) grid.append(cardFor(n))
+  if (!items.length) pendingCards.shift()
+  layout()
+  selection()
+  requestAnimationFrame(fillCards)
+}
+$('collection').addEventListener('scroll', fillCards)
 function render(animate = false) {
+  pendingCards = []
   const root = $('cards'),
     list = filtered()
   const search = $('search').value.trim()
@@ -248,7 +267,9 @@ function render(animate = false) {
     if (!items.length) return
     if (label) root.append(make('div', 'group', label))
     const grid = make('div', 'grid')
-    for (const n of items) grid.append(cardFor(n))
+    const initial = 36 + Math.ceil($('collection').scrollTop / 45) * (prefs.grid ? 4 : 1)
+    for (const n of items.slice(0,initial)) grid.append(cardFor(n))
+    if (items.length > initial) pendingCards.push({grid,items:items.slice(initial)})
     root.append(grid)
   }
   if (inTrash) group(list)
@@ -261,11 +282,12 @@ function render(animate = false) {
   }
   layout()
   selection()
+  requestAnimationFrame(fillCards)
   if (animate && effects())
     root.animate([{ opacity: 0.1, transform: 'translateY(9px)' }, {}], { duration: 220 })
 }
-function home(clear = false) {
-  if (!flush()) return
+async function home(clear = false) {
+  if (!await flush()) return
   current = null
   selected.clear()
   if (clear) {
@@ -277,8 +299,8 @@ function home(clear = false) {
   render(true)
 }
 $('search').oninput = () => {
-  render()
   $('collection').scrollTop = 0
+  render()
 }
 $('search').onkeydown = (e) => {
   if (e.key === 'Enter' && filtered().length) openNote(filtered()[0])
@@ -313,11 +335,11 @@ async function bulk(update, remove = false) {
       ),
     )
   for (const n of targets)
-    if (!api.save({ ...n, ...update })) {
+    if (!await api.save({ ...n, ...update })) {
       toast('Could not save all changes.')
       break
     }
-  notes = api.list()
+  notes = await api.list()
   selected.clear()
   render(true)
 }
@@ -326,22 +348,35 @@ $('pin').onclick = () =>
 $('trash').onclick = () => confirmDelete(() => bulk({ deleted: true }, true))
 $('restore').onclick = () => bulk({ deleted: false }, true)
 
-function flush() {
+let writing
+async function flush() {
   clearTimeout(saveTimer)
+  if (writing && !await writing) return false
   if (!current || !dirty) return true
-  const saved = api.save(current)
-  if (!saved) {
-    toast('Could not save. Copy your text before closing.')
-    return false
-  }
-  if (saved.id !== current.id) {
-    $('title').value = saved.title
-    toast('Concurrent edit saved as a conflict copy.')
-  }
+  const draft = current
   dirty = false
-  current = saved
-  notes = api.list()
-  return true
+  writing = (async () => {
+    const saved = await api.save({ ...draft })
+    if (!saved) {
+      dirty = true
+      toast('Could not save. Copy your text before closing.')
+      return false
+    }
+    if (saved.id !== draft.id) {
+      draft.id = saved.id
+      if (!dirty) draft.title = $('title').value = saved.title
+      toast('Concurrent edit saved as a conflict copy.')
+    }
+    draft.rev = saved.rev
+    draft.modified = saved.modified
+    const i = notes.findIndex(n => n.id === saved.id)
+    if (i === -1) notes.push(saved)
+    else notes[i] = saved
+    return true
+  })()
+  const result = await writing
+  writing = null
+  return result && (!dirty || flush())
 }
 function edit() {
   current.title = $('title').value
@@ -351,12 +386,15 @@ function edit() {
   saveTimer = setTimeout(flush, 300)
   toolbar()
 }
-function openNote(note) {
-  if (!flush()) return
+async function openNote(note) {
+  if (!await flush()) return
   current = note
     ? { ...note }
     : {
-        id: crypto.randomUUID(),
+        id: crypto.randomUUID?.() || 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+          const byte = crypto.getRandomValues(new Uint8Array(1))[0]
+          return (c === 'x' ? byte & 15 : (byte & 3) | 8).toString(16)
+        }),
         rev: 0,
         created: Date.now(),
         title: '',
@@ -369,11 +407,11 @@ function openNote(note) {
   $('title').value = current.title
   body.value = current.body
   body.scrollTop = 0
-  mode(!!note && (!prefs.edit || inTrash), false)
+  await mode(!!note && (!prefs.edit || inTrash), false)
   if (!reading) $('title').focus()
 }
-function mode(preview, animate = true) {
-  if (!flush()) return
+async function mode(preview, animate = true) {
+  if (!await flush()) return
   reading = preview
   $('menu').hidden = true
   $('title').hidden = body.hidden = $('done').hidden = reading
@@ -422,13 +460,13 @@ $('remove').onclick = () =>
     current.deleted = dirty = true
     home()
   })
-$('togglePin').onclick = () => {
+$('togglePin').onclick = async () => {
   current.pinned = !current.pinned
   dirty = true
-  if (flush()) toast(current.pinned ? 'Pinned' : 'Unpinned')
+  if (await flush()) toast(current.pinned ? 'Pinned' : 'Unpinned')
 }
 $('copyText').onclick = async () => {
-  await navigator.clipboard.writeText(current.body)
+  await api.copy(current.body)
   toast('Copied')
 }
 $('info').onclick = () => {
@@ -445,7 +483,7 @@ $('info').onclick = () => {
   modal('Information', items)
 }
 $('exportNote').onclick = async () => {
-  if (!current || !flush() || !current.rev) return
+  if (!current || !await flush() || !current.rev) return
   try {
     await api.exportFile(current.id)
   } catch {
@@ -453,22 +491,20 @@ $('exportNote').onclick = async () => {
   }
 }
 async function importNotes() {
-  if (!flush()) return
+  if (!await flush()) return
   try {
     const count = await api.importFiles()
     if (count === null) return
-    notes = api.list()
+    notes = await api.list()
     inTrash = false
     home(true)
     toast(count + ' imported. Vault notes and duplicates are skipped.')
   } catch {
-    toast('Use Markdown, text, or an unpassworded version 4 ZIP up to 32 MB.')
+    toast('Use Markdown, text, or an unpassworded v4 or v5 ZIP up to 32 MB.')
   }
 }
 window.addEventListener('blur', flush)
-window.addEventListener('beforeunload', (e) => {
-  if (!flush()) e.returnValue = false
-})
+
 
 document.addEventListener('click', (event) => {
   const a = event.target.closest('.md a')
@@ -477,7 +513,7 @@ document.addEventListener('click', (event) => {
     if (!selected.size) api.link(a.href)
   }
 })
-document.addEventListener('change', (event) => {
+document.addEventListener('change', async (event) => {
   const input = event.target
   if (!input.matches('input[data-line]') || inTrash) return
   const card = input.closest('.card')
@@ -486,15 +522,17 @@ document.addEventListener('change', (event) => {
   const lines = n[field].split('\n')
   const i = Number(input.dataset.line)
   lines[i] = lines[i].replace(/\[[ xX]\]/, input.checked ? '[X]' : '[ ]')
-  const saved = api.save({ ...n, [field]: lines.join('\n') })
+  input.disabled = true
+  const saved = await api.save({ ...n, [field]: lines.join('\n') })
+  input.disabled = false
   if (!saved) {
     input.checked = !input.checked
     toast('Unable to save task.')
     return
   }
-  notes = api.list()
+  notes = await api.list()
   if (card) render()
-  else {
+  else if (current?.id === n.id && reading && !dirty) {
     current = saved
     $(field).value = saved[field]
   }

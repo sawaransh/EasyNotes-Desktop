@@ -1,4 +1,4 @@
-// Run after npm run package with Playwright available. Uses an isolated library.
+// Legacy 1.2.0 regression suite. Run against an extracted Electron release using LILAC_DIST with Playwright available. Uses an isolated library.
 const { _electron } = require('playwright')
 const { mkdtempSync } = require('node:fs')
 const { tmpdir } = require('node:os')
@@ -148,8 +148,8 @@ async function run() {
     await click('#close')
     await click('#return')
     if (process.env.LILAC_LIVE) {
-      const { Cloud } = require('../desktop/cloud.cjs')
-      const { Library } = require('../desktop/library.cjs')
+      const { Cloud } = require('./legacy/cloud.cjs')
+      const { Library } = require('./legacy/library.cjs')
       const peer = new Cloud(new Library(':memory:'))
       await w.evaluate(() => window.notesAPI.sync('show')).then(async ({code}) => {
         try {

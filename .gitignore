@@ -6,3 +6,5 @@ dist/
 .env*
 *.pem
 .private/
+src-tauri/target/
+src-tauri/gen/
