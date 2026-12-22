@@ -2,6 +2,15 @@
 
 [Latest downloads](README.md#downloads) · [Update instructions](docs/guide.md#updates) · [All releases](https://github.com/sawaransh/LilacNotes/releases)
 
+## [1.3.1](https://github.com/sawaransh/LilacNotes/releases/tag/v1.3.1) · 22 December 2026
+
+- Android settings now use grouped rows, leading icons, full-row switches and shortcuts to add home screen widgets.
+- Sync, backup and import results use an animated in-app message. Errors stay visible longer.
+- Add **New Note** or **Note preview** from **Settings → Home screen widgets**. The preview follows saved edits, checklist changes and sync. A deleted note returns to the picker.
+- App lock and Screen Protection hide previews. Vault notes are excluded from the picker.
+- Fixed an Android editor crash when the open note was deleted.
+- The Mac build carries the matching release version. Desktop behavior is unchanged.
+
 ## [1.3.0](https://github.com/sawaransh/LilacNotes/releases/tag/v1.3.0) · 22 December 2026
 
 - The Mac app uses Rust and Tauri. It opens the existing library in place and loads cards in batches. [Migration and performance](docs/desktop-migration.md)

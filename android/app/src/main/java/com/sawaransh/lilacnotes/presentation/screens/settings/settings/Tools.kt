@@ -16,7 +16,7 @@ import com.sawaransh.lilacnotes.presentation.screens.settings.widgets.SettingsBo
 
 @Composable
 fun ToolsScreen(navController: NavController, settingsViewModel: SettingsViewModel) {
-    settingsViewModel.noteUseCase.observe()
+    androidx.compose.runtime.LaunchedEffect(settingsViewModel) { settingsViewModel.noteUseCase.observe() }
     SettingsScaffold(
         settingsViewModel = settingsViewModel,
         title = stringResource(id = R.string.tools),

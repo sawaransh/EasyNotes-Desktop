@@ -1,0 +1,22 @@
+<resources>
+    <string name="settings_back">Back</string>
+    <string name="widget_note">Note preview</string>
+    <string name="widget_add_description">Start a new note with one tap.</string>
+    <string name="widget_note_description">Keep a note or checklist on your home screen.</string>
+    <string name="widget_hidden">Open Lilac Notes to view your notes.</string>
+    <string name="widget_empty">Choose a note to show here.</string>
+    <string name="widget_untitled">Untitled</string>
+    <string name="widget_hint">Tap a widget to add it. You can also press and hold your home screen and choose Widgets → Lilac Notes.</string>
+    <string name="widget_help">Press and hold your home screen and choose Widgets → Lilac Notes.</string>
+    <string name="widget_privacy">Anyone who sees your home screen can read the preview. Vault notes are excluded. App lock and screen protection hide previews.</string>
+    <string name="widget_no_notes">Create a regular note in Lilac Notes first.</string>
+    <string name="data_backup">Data &amp; backup</string>
+    <string name="about_updates">About &amp; updates</string>
+    <string name="feedback">Feedback</string>
+    <string name="desktop_sync">Desktop sync</string>
+    <string name="notes_synced">Notes synced</string>
+    <string name="sync_failed">Couldn’t sync. Pull down to retry.</string>
+    <color name="widget_surface">#F2E9FF</color>
+    <color name="widget_ink">#281B38</color>
+    <color name="widget_accent">#5F3787</color>
+</resources>

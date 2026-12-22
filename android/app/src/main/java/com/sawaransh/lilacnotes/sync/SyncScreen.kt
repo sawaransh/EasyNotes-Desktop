@@ -121,15 +121,17 @@ fun SyncScreen(settings: SettingsViewModel, nav: NavController, model: SyncModel
                             service.sync(code.trim().ifEmpty { null })
                             paired = service.current()
                             code = ""
-                            message = "Synced successfully"
+                            message = ""
+                            com.sawaransh.lilacnotes.presentation.Status.show("Notes synced")
                         } catch (e: CancellationException) { throw e }
                         catch (_: Exception) {
-                            message = "Sync failed. Check your connection and pairing code, then retry."
+                            message = ""
+                            com.sawaransh.lilacnotes.presentation.Status.show("Sync failed. Check your connection and pairing code, then retry.", error = true)
                         } finally { busy = false }
                     }
                 }) { Text(if (candidate != null) "Pair and sync" else "Sync now") }
                 if (paired.isNotEmpty()) TextButton(enabled = !busy, onClick = {
-                    scope.launch { service.forget(); paired = service.current(); code = ""; message = "Disconnected" }
+                    scope.launch { service.forget(); paired = service.current(); code = ""; message = ""; com.sawaransh.lilacnotes.presentation.Status.show("Disconnected") }
                 }) { Text("Disconnect") }
             }
             if (message.isNotBlank()) Text(message, color = colors.primary, modifier = Modifier.padding(12.dp))

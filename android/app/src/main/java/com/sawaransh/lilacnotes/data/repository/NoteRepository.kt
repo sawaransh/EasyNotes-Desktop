@@ -16,14 +16,16 @@ class NoteRepositoryImpl @Inject constructor(
         return provider.noteDao().getAllNotes()
     }
 
-    override suspend fun addNote(note: Note) {
-        provider.noteDao().addNote(note)
+    override suspend fun addNote(note: Note): Long {
+        val id = provider.noteDao().addNote(note)
         BackgroundSync.soon(app)
+        return id
     }
 
     override suspend fun updateNote(note: Note) {
         provider.noteDao().edit(note.id, note.name, note.description, note.pinned, note.encrypted, System.currentTimeMillis())
         BackgroundSync.soon(app)
+        com.sawaransh.lilacnotes.widget.NotesWidget.refresh(app)
     }
 
     suspend fun reorder(ranks: Map<Int, Long>) {
@@ -32,18 +34,16 @@ class NoteRepositoryImpl @Inject constructor(
             ranks.forEach { (id, rank) -> db.noteDao().setRank(id, rank) }
         }
         BackgroundSync.soon(app)
+        com.sawaransh.lilacnotes.widget.NotesWidget.refresh(app)
     }
 
     override suspend fun deleteNote(note: Note) {
         provider.noteDao().deleteNote(note)
         BackgroundSync.soon(app)
+        com.sawaransh.lilacnotes.widget.NotesWidget.refresh(app)
     }
 
-    override fun getNoteById(id: Int): Flow<Note> {
+    override fun getNoteById(id: Int): Flow<Note?> {
         return provider.noteDao().getNoteById(id)
-    }
-
-    override fun getLastNoteId(): Long? {
-        return provider.noteDao().getLastNoteId()
     }
 }

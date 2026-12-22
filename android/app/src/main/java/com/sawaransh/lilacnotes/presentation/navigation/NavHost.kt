@@ -1,36 +1,37 @@
 package com.sawaransh.lilacnotes.presentation.navigation
 
-import android.app.Activity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import coil.util.Logger
 import com.sawaransh.lilacnotes.presentation.screens.settings.settings.lock.LockScreen
 import com.sawaransh.lilacnotes.presentation.screens.edit.EditNoteView
 import com.sawaransh.lilacnotes.presentation.screens.home.HomeView
 import com.sawaransh.lilacnotes.presentation.screens.settings.model.SettingsViewModel
 import com.sawaransh.lilacnotes.presentation.screens.terms.TermsScreen
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withContext
 
 @Composable
-fun AppNavHost(settingsModel: SettingsViewModel,navController: NavHostController = rememberNavController(), noteId: Int, defaultRoute: String) {
+fun AppNavHost(settingsModel: SettingsViewModel,navController: NavHostController = rememberNavController(), noteId: Int, defaultRoute: String, consumed: () -> Unit) {
 
-    val activity = (LocalContext.current as? Activity)
-    val startRoute = if (defaultRoute != NavRoutes.LockScreen.route && noteId != -1) NavRoutes.Edit.route else defaultRoute
+    val app = LocalContext.current.applicationContext as com.sawaransh.lilacnotes.App
+    val entry by navController.currentBackStackEntryAsState()
+    val startRoute = remember { defaultRoute }
+    LaunchedEffect(noteId, entry) {
+        val route = entry?.destination?.route
+        if (noteId < 0 || route == null || route == NavRoutes.LockScreen.route) return@LaunchedEffect
+        val available = noteId == 0 || app.notes.noteDao().widgetNote(noteId) != null
+        consumed()
+        if (available) {
+            navController.navigate(NavRoutes.Edit.createRoute(noteId, false)) {
+                popUpTo(NavRoutes.Home.route)
+            }
+        }
+    }
 
     NavHost(navController, startDestination = startRoute) {
         animatedComposable(NavRoutes.Home.route) {
@@ -62,8 +63,6 @@ fun AppNavHost(settingsModel: SettingsViewModel,navController: NavHostController
             } else {
                 ActionType.valueOf(actionString)
             }
-            println(actionString)
-            println(action)
             LockScreen(
                 settingsViewModel = settingsModel,
                 navController = navController,
@@ -80,16 +79,9 @@ fun AppNavHost(settingsModel: SettingsViewModel,navController: NavHostController
             }
             EditNoteView(
                 settingsViewModel = settingsModel,
-                id = if (noteId == -1) id else noteId,
-                encrypted = encrypted,
-                isWidget = noteId != -1
-            ) {
-                if (noteId == -1) {
-                    navController.navigateUp()
-                } else {
-                    activity?.finish()
-                }
-            }
+                id = id,
+                encrypted = encrypted
+            ) { navController.navigateUp() }
         }
 
         settingScreens.forEach { (route, screen) ->
@@ -104,22 +96,4 @@ fun AppNavHost(settingsModel: SettingsViewModel,navController: NavHostController
             }
         }
     }
-}
-
-suspend fun getDefaultRoute(
-    settingsModel: SettingsViewModel,
-    noteId: Int
-): String {
-    val routeFlow = MutableStateFlow<String?>(null)
-    runBlocking {
-            val route = when {
-                settingsModel.settings.value.passcode != null -> NavRoutes.LockScreen.route
-                !settingsModel.settings.value.termsOfService -> NavRoutes.Terms.route
-                noteId == -1 -> NavRoutes.Home.route
-                else -> NavRoutes.Edit.createRoute(noteId, false)
-            }
-            routeFlow.value = route
-        }
-
-    return routeFlow.filterNotNull().first()
 }

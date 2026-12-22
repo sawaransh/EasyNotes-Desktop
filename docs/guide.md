@@ -42,7 +42,11 @@ On Mac, right-click or ⌘-click a card to select it. Click more cards to pin or
 
 **Mac** — Choose **File → Quick Note Widget** or press **⌘⇧K**. The floating panel shows the most recently edited pinned note, falling back to the latest note when none are pinned. Click the preview to open it, or choose New note or Checklist. Close the panel to hide the preview. It runs inside Lilac Notes and closes when the app quits.
 
-**Android** — Touch and hold an empty part of your home screen, open **Widgets** and look for **Lilac Notes**. Choose the quick action for a new note or select a note for the preview. Widget layout and placement depend on your launcher.
+**Android** — Open **Settings → Home screen widgets**. Tap a widget and confirm placement. If your launcher requires manual placement, touch and hold an empty spot on your home screen and choose **Widgets → Lilac Notes**.
+
+- **New Note** opens a blank editor. Save with the checkmark.
+- **Note preview** shows a regular note. Tap **Select Note** on the widget if the picker does not open during setup. Tap the preview to open the note and check off items. Changes appear after saving or syncing. Long-press to resize or reconfigure on supported launchers.
+- The home screen is visible to anyone using the phone. Vault notes are excluded. App lock and Screen Protection hide previews. Deleting a note or replacing your database clears its selection. Tap the widget to choose again.
 
 ## Sync across devices
 
@@ -121,6 +125,7 @@ For the integration test, start a disposable Android emulator, make sure `adb` i
 ```sh
 (cd android && ./gradlew :app:assembleFdroidDebug :app:assembleFdroidDebugAndroidTest)
 node tests/emulator.cjs emulator-5586
+adb -s emulator-5586 shell am instrument -w -e class com.sawaransh.lilacnotes.widget.WidgetTest com.sawaransh.lilacnotes.debug.test/androidx.test.runner.AndroidJUnitRunner
 QA_EMULATOR=emulator-5586 cargo test --manifest-path src-tauri/Cargo.toml --release android_round_trip -- --ignored
 # From the provisioned Mac, run the same round trip on a disposable hosted library
 LILAC_LIVE=1 node tests/emulator.cjs emulator-5586

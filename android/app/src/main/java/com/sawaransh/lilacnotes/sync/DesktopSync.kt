@@ -124,6 +124,7 @@ class DesktopSync @Inject constructor(
             if(background && (host.cloud == null || BackgroundSync.editing)) return@withLock
             val db = provider.instance()
             synchronize(db, host)
+            com.sawaransh.lilacnotes.widget.NotesWidget.refresh(app)
             status.edit().putLong("last",System.currentTimeMillis()).apply()
             if (newConfig != null) {
                 file.writeText(config)

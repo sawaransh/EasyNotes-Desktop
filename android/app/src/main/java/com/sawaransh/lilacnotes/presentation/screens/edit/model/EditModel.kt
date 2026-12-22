@@ -16,11 +16,15 @@ import com.sawaransh.lilacnotes.presentation.screens.edit.components.UndoRedoSta
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.CoroutineScope
 import javax.inject.Inject
 
 @HiltViewModel
 class EditViewModel @Inject constructor(
     private val noteUseCase: NoteUseCase,
+    private val applicationScope: CoroutineScope,
     private val encryption: EncryptionHelper
 ) : ViewModel() {
     private val _noteName = mutableStateOf(TextFieldValue())
@@ -52,27 +56,32 @@ class EditViewModel @Inject constructor(
 
     private val undoRedoState = UndoRedoState()
 
-    fun saveNote(id: Int) {
-        if (noteName.value.text.isNotEmpty() || noteDescription.value.text.isNotBlank()) {
-            viewModelScope.launch {
-                noteUseCase.addNote(
-                    Note(
-                        id = id,
-                        name = noteName.value.text,
-                        description = noteDescription.value.text,
-                        pinned = isPinned.value,
-                        encrypted = isEncrypted.value,
-                        createdAt = if (noteCreatedTime.value != 0L) noteCreatedTime.value else System.currentTimeMillis(),
-                    )
-                )
+    private val saves = Mutex()
+    private var deleted = false
 
-                fetchLastNoteAndUpdate()
+    fun saveNote() {
+        if (deleted || (noteName.value.text.isEmpty() && noteDescription.value.text.isBlank())) return
+        val draft = Note(
+            name = noteName.value.text,
+            description = noteDescription.value.text,
+            pinned = isPinned.value,
+            encrypted = isEncrypted.value,
+            createdAt = noteCreatedTime.value
+        )
+        // Navigation may clear the editor before Room finishes. Serialize overlapping stops
+        // and use the insert result even if a sync or another editor adds a note meanwhile.
+        applicationScope.launch {
+            saves.withLock {
+                if (deleted) return@withLock
+                val id = noteUseCase.addNote(draft.copy(id = noteId.value))
+                if (noteId.value == 0 && id > 0) updateNoteId(id)
             }
         }
     }
 
     fun deleteNote(id: Int) {
-        noteUseCase.deleteNoteById(id = id)
+        deleted = true
+        noteUseCase.deleteNoteById(id)
     }
 
     private fun syncNote(note: Note) {
@@ -104,21 +113,6 @@ class EditViewModel @Inject constructor(
             }
         }
     }
-
-    private fun fetchLastNoteAndUpdate() {
-        if (noteName.value.text.isNotEmpty() || noteDescription.value.text.isNotBlank()) {
-            if (noteId.value == 0) {
-                viewModelScope.launch {
-                    noteUseCase.getLastNoteId { lastId ->
-                        viewModelScope.launch {
-                            setupNoteData(lastId?.toInt() ?: 1)
-                        }
-                    }
-                }
-            }
-        }
-    }
-
 
     fun toggleEditMenuVisibility(value: Boolean) {
         _isEditMenuVisible.value = value

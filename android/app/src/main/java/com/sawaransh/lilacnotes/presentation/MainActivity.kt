@@ -2,6 +2,11 @@ package com.sawaransh.lilacnotes.presentation
 import com.sawaransh.lilacnotes.UpdateDialog
 
 import android.os.Bundle
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
+import com.sawaransh.lilacnotes.widget.NotesWidget
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import android.provider.MediaStore
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -31,16 +36,28 @@ class MainActivity : AppCompatActivity() {
     private lateinit var navController: NavHostController
     private var settingsViewModel: SettingsViewModel? = null
 
+    private var requestedNote by androidx.compose.runtime.mutableIntStateOf(-1)
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        requestedNote = intent.getIntExtra("noteId", -1)
+        intent.removeExtra("noteId")
+    }
+
     private var watchingGallery = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         installSplashScreen()
         enableEdgeToEdge()
+        lifecycleScope.launch { NotesWidget.rebind(application) }
 
+        requestedNote = intent.getIntExtra("noteId", -1)
+        intent.removeExtra("noteId")
         setContent {
             settingsViewModel = hiltViewModel<SettingsViewModel>()
-            val noteId = intent?.getIntExtra("noteId", -1) ?: -1
+
 
             if (settingsViewModel!!.settings.value.gallerySync && !watchingGallery) {
                 watchingGallery = true
@@ -56,8 +73,9 @@ class MainActivity : AppCompatActivity() {
                     color = MaterialTheme.colorScheme.background,
                 ) {
                     navController = rememberNavController()
-                    AppNavHost(settingsViewModel!!, navController, noteId, settingsViewModel!!.defaultRoute!!)
+                    AppNavHost(settingsViewModel!!, navController, requestedNote, settingsViewModel!!.defaultRoute!!) { requestedNote = -1 }
                     UpdateDialog()
+                    Status.Host()
                 }
             }
         }

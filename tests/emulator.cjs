@@ -25,7 +25,7 @@ async function test() {
     for (const path of ['fdroid/debug/app-fdroid-debug','androidTest/fdroid/debug/app-fdroid-debug-androidTest']) {
       await adb('install','-r','android/app/build/outputs/apk/'+path+'.apk')
     }
-    const result = await adb('shell','am','instrument','-w','-e','pairing',config,
+    const result = await adb('shell','am','instrument','-w','-e','class','com.sawaransh.lilacnotes.sync.SyncTest','-e','pairing',config,
       'com.sawaransh.lilacnotes.debug.test/androidx.test.runner.AndroidJUnitRunner')
     console.log(result)
     assert.match(result,/OK \(1 test\)/)

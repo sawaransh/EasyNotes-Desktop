@@ -10,9 +10,14 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface NoteDao {
+    @Query("SELECT * FROM `notes-table` WHERE encrypted=0 AND id=:id")
+    suspend fun widgetNote(id: Int): Note?
+
+    @Query("SELECT * FROM `notes-table` WHERE encrypted=0 ORDER BY pinned DESC, created_at DESC")
+    fun widgetChoices(): Flow<List<Note>>
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun addNote(note: Note)
+    suspend fun addNote(note: Note): Long
 
     @Query("SELECT * FROM `notes-table`")
     fun getAllNotes(): Flow<List<Note>>
@@ -27,8 +32,5 @@ interface NoteDao {
     suspend fun deleteNote(note: Note)
 
     @Query("SELECT * FROM `notes-table` WHERE id=:id")
-    fun getNoteById(id: Int): Flow<Note>
-
-    @Query("SELECT id FROM `notes-table` ORDER BY id DESC LIMIT 1")
-    fun getLastNoteId(): Long?
+    fun getNoteById(id: Int): Flow<Note?>
 }

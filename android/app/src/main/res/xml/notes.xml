@@ -1,10 +1,16 @@
-<?xml version="1.0" encoding="utf-8"?>
-<appwidget-provider
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:configure="com.sawaransh.lilacnotes.widget.NotesWidgetActivity"
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    android:minHeight="50.dp"
-    android:minWidth="100.dp"
+    android:widgetFeatures="reconfigurable"
+    android:minResizeWidth="110dp"
+    android:minResizeHeight="90dp"
+    android:minWidth="180dp"
+    android:minHeight="110dp"
+    android:targetCellWidth="3"
+    android:targetCellHeight="2"
     android:resizeMode="horizontal|vertical"
+    android:description="@string/widget_note_description"
+    android:initialLayout="@layout/widget_preview"
+    android:previewLayout="@layout/widget_preview"
     android:previewImage="@drawable/splash_icon"
-    android:widgetCategory="home_screen">
-</appwidget-provider>
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen" />

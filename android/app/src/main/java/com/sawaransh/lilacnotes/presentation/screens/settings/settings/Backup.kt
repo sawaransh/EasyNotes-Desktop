@@ -1,7 +1,7 @@
 package com.sawaransh.lilacnotes.presentation.screens.settings.settings
 
 import android.content.Context
-import android.widget.Toast
+import com.sawaransh.lilacnotes.presentation.Status
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -244,7 +244,7 @@ fun PasswordPrompt(context: Context, text: String, settingsViewModel: SettingsVi
                                 onExit(password)
                                 onBackup()
                             } else {
-                                Toast.makeText(context, R.string.invalid_input, Toast.LENGTH_SHORT).show()
+                                Status.show(context.getString(R.string.invalid_input), true)
                             }
                         },
                         content = {

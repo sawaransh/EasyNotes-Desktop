@@ -1,6 +1,7 @@
 package com.sawaransh.lilacnotes.sync
 
-import android.widget.Toast
+import com.sawaransh.lilacnotes.presentation.Status
+import com.sawaransh.lilacnotes.R
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -36,11 +37,11 @@ fun RefreshNotes(enabled: Boolean, model: SyncModel = hiltViewModel(), content: 
                 scope.launch {
                     try {
                         model.service.sync()
-                        Toast.makeText(context, "Notes synced", Toast.LENGTH_SHORT).show()
+                        Status.show(context.getString(R.string.notes_synced))
                     } catch (e: CancellationException) {
                         throw e
                     } catch (_: Exception) {
-                        Toast.makeText(context, "Couldn’t sync. Pull down to retry.", Toast.LENGTH_SHORT).show()
+                        Status.show(context.getString(R.string.sync_failed), error = true)
                     } finally {
                         busy = false
                     }

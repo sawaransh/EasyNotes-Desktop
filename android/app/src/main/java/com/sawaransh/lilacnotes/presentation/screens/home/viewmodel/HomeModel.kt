@@ -1,7 +1,7 @@
 package com.sawaransh.lilacnotes.presentation.screens.home.viewmodel
 
 import android.content.Context
-import android.widget.Toast
+import com.sawaransh.lilacnotes.presentation.Status
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -88,7 +88,7 @@ class HomeViewModel @Inject constructor(
             }
             DecryptionResult.BAD_PASSWORD, DecryptionResult.BLANK_DATA, DecryptionResult.INVALID_DATA -> {
                 toggleIsVaultMode(false)
-                Toast.makeText(context, context.getString(R.string.invalid_password), Toast.LENGTH_SHORT).show()
+                Status.show(context.getString(R.string.invalid_password), true)
                 encryptionHelper.removePassword()
             }
             else -> { toggleIsVaultMode(true) }

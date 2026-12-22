@@ -24,6 +24,9 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -103,26 +106,24 @@ fun SettingsBox(
     AnimatedVisibility(visible = isEnabled) {
         Box(
             modifier = Modifier
-                .padding(bottom = dimensionResource(id = R.dimen.card_padding_bottom))
-                .clip(radius ?: RoundedCornerShape(6.dp))
-                .background(MaterialTheme.colorScheme.surfaceContainer)
-                .clickable {
-                    handleAction(
-                        context,
-                        actionType,
-                        variable,
-                        switchEnabled,
-                        { showCustomAction = !showCustomAction },
-                        linkClicked,
-                        clipboardText
-                    )
-                }
+                .padding(bottom = 4.dp)
+                .clip(radius ?: RoundedCornerShape(8.dp))
+                .background(settingsSurface())
+                .then(when (actionType) {
+                    ActionType.TEXT -> Modifier
+                    ActionType.SWITCH -> Modifier.toggleable(variable == true, role = Role.Switch, onValueChange = switchEnabled)
+                    ActionType.RADIOBUTTON -> Modifier.clickable(role = Role.RadioButton) { switchEnabled(true) }
+                    ActionType.CUSTOM -> Modifier.clickable { showCustomAction = true }
+                    ActionType.LINK -> Modifier.clickable(onClick = linkClicked)
+                    ActionType.CLIPBOARD -> Modifier.clickable { copyToClipboard(context, clipboardText) }
+                })
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
+                    .heightIn(min = 54.dp)
                     .padding(
-                        horizontal = dimensionResource(id = R.dimen.card_padding_horizontal),
+                        horizontal = 16.dp,
                         vertical = size
                     )
                     .fillMaxWidth()
@@ -133,58 +134,30 @@ fun SettingsBox(
                     horizontalArrangement = Arrangement.Start
                 ) {
                     icon?.let {
-                        CircleWrapper(
-                            size = 12.dp,
-                            color = MaterialTheme.colorScheme.background
-                        ) {
-                            Icon(
-                                imageVector = icon,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(10.dp))
+                        Icon(icon, null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.onSurface)
+                        Spacer(modifier = Modifier.width(13.dp))
                     }
                     if (actionType != ActionType.LINK && !description.isNullOrBlank()) {
                         MaterialText(
                             title = title,
                             description = description.ifBlank { clipboardText },
-                            titleSize = 13.sp,
-                            descriptionSize = 10.sp
+                            titleSize = 15.sp,
+                            descriptionSize = 13.sp
                         )
                     } else {
                         Text(
                             title,
                             color = MaterialTheme.colorScheme.onSurface,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Normal,
+                            fontSize = 15.sp,
                             textAlign = if (isCentered) TextAlign.Center else TextAlign.Start,
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
                 }
-                RenderActionComponent(actionType, variable, switchEnabled, linkClicked, customText, customButton)
+                RenderActionComponent(actionType, variable, customText, customButton)
             }
         }
-    }
-}
-
-private fun handleAction(
-    context: Context,
-    actionType: ActionType,
-    variable: Boolean?,
-    onSwitchEnabled: (Boolean) -> Unit,
-    customAction: () -> Unit,
-    onLinkClicked: () -> Unit,
-    clipboardText: String
-) {
-    when (actionType) {
-        ActionType.RADIOBUTTON -> onSwitchEnabled(variable == false)
-        ActionType.SWITCH -> onSwitchEnabled(variable == false)
-        ActionType.LINK -> onLinkClicked()
-        ActionType.CUSTOM -> customAction()
-        ActionType.CLIPBOARD -> copyToClipboard(context, clipboardText)
-        ActionType.TEXT -> { /* No action needed */ }
     }
 }
 
@@ -208,15 +181,13 @@ fun copyToClipboard(context: Context, clipboardText: String) {
 private fun RenderActionComponent(
     actionType: ActionType,
     variable: Boolean?,
-    onSwitchEnabled: (Boolean) -> Unit,
-    onLinkClicked: () -> Unit,
     customText: String,
     customButton: @Composable () -> Unit
 ) {
     when (actionType) {
-        ActionType.RADIOBUTTON -> RenderRadioButton(variable, onSwitchEnabled)
-        ActionType.SWITCH -> RenderSwitch(variable, onSwitchEnabled)
-        ActionType.LINK -> RenderLinkIcon(onLinkClicked)
+        ActionType.RADIOBUTTON -> RenderRadioButton(variable)
+        ActionType.SWITCH -> RenderSwitch(variable)
+        ActionType.LINK -> RenderLinkIcon()
         ActionType.TEXT -> RenderText(customText)
         ActionType.CLIPBOARD -> RenderClipboardIcon()
         ActionType.CUSTOM -> customButton()
@@ -224,18 +195,18 @@ private fun RenderActionComponent(
 }
 
 @Composable
-private fun RenderRadioButton(variable: Boolean?, onSwitchEnabled: (Boolean) -> Unit) {
+private fun RenderRadioButton(variable: Boolean?) {
     RadioButton(
         selected = variable == true,
-        onClick = { onSwitchEnabled(true) }
+        onClick = null
     )
 }
 
 @Composable
-private fun RenderSwitch(variable: Boolean?, onSwitchEnabled: (Boolean) -> Unit) {
+private fun RenderSwitch(variable: Boolean?) {
     Switch(
         checked = variable == true,
-        onCheckedChange = { onSwitchEnabled(it) },
+        onCheckedChange = null,
         modifier = Modifier
             .scale(0.9f)
             .padding(0.dp)
@@ -243,13 +214,12 @@ private fun RenderSwitch(variable: Boolean?, onSwitchEnabled: (Boolean) -> Unit)
 }
 
 @Composable
-private fun RenderLinkIcon(onLinkClicked: () -> Unit) {
+private fun RenderLinkIcon() {
     Icon(
         imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
         contentDescription = null,
         modifier = Modifier
-            .padding(dimensionResource(id = R.dimen.icon_padding))
-            .clickable { onLinkClicked() },
+            .padding(dimensionResource(id = R.dimen.icon_padding)),
         tint = MaterialTheme.colorScheme.primary
     )
 }
@@ -269,7 +239,7 @@ fun RenderCustomIcon() {
 private fun RenderText(customText: String) {
     Text(
         text = customText,
-        fontSize = 13.sp,
+        fontSize = 15.sp,
         modifier = Modifier.padding(dimensionResource(id = R.dimen.icon_padding))
     )
 }

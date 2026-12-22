@@ -14,7 +14,7 @@ Write a packing list on your Mac and tick things off on your phone. Lilac Notes 
 
 <a href="docs/screenshots/README.md"><img src="docs/showcase/tour.svg" width="100%" alt="Lilac Notes on Mac and Android in light and dark mode, with the editor and settings. Open the screenshot gallery."></a>
 
-<p align="center"><a href="docs/screenshots/README.md"><strong>Browse all 7 screenshots →</strong></a></p>
+<p align="center"><a href="docs/screenshots/README.md"><strong>Browse all 10 screenshots →</strong></a></p>
 
 <a name="downloads"></a>
 ## <img src="docs/showcase/start.svg" width="28" align="top" alt=""> Downloads
@@ -35,7 +35,7 @@ Write a packing list on your Mac and tick things off on your phone. Lilac Notes 
 
 **Put important notes first.** Pin a note, sort by title or date, or choose **Custom** and drag cards into place. Choose Custom on each paired device to see the same order.
 
-**Keep a note in view.** On Mac, press **⌘⇧K** for the floating Quick Note panel. Open a pinned note or start a checklist. On Android, look for Lilac Notes in your launcher’s widget picker.
+**Keep a note in view.** On Mac, press **⌘⇧K** for the floating Quick Note panel. Open a pinned note or start a checklist. On Android, choose **Settings → Home screen widgets** to add New Note or a [live preview](docs/guide.md#widgets).
 
 **Find a note.** Search titles and text, or switch to **Pinned** or **Lists**. Change the grid, colors and typography in **Settings → Colors & Styles**.
 

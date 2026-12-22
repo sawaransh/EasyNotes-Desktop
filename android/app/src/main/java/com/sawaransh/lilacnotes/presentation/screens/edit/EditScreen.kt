@@ -90,8 +90,10 @@ fun EditNoteView(
     onClickBack: () -> Unit
 ) {
     val viewModel: EditViewModel = hiltViewModel<EditViewModel>()
-    viewModel.updateIsEncrypted(encrypted)
-    viewModel.setupNoteData(id)
+    androidx.compose.runtime.LaunchedEffect(id) {
+        viewModel.updateIsEncrypted(encrypted)
+        viewModel.setupNoteData(id)
+    }
     ObserveLifecycleEvents(viewModel)
 
     val pagerState = rememberPagerState(initialPage = if (id == 0 || isWidget || settingsViewModel.settings.value.editMode) 0 else 1, pageCount = { 2 })
@@ -205,7 +207,7 @@ fun ObserveLifecycleEvents(viewModel: EditViewModel) {
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_STOP) {
-                viewModel.saveNote(viewModel.noteId.value)
+                viewModel.saveNote()
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)

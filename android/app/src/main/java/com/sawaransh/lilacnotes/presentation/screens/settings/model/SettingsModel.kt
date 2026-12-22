@@ -1,8 +1,10 @@
 package com.sawaransh.lilacnotes.presentation.screens.settings.model
 
 import android.content.Context
+import com.sawaransh.lilacnotes.presentation.Status
 import android.net.Uri
-import android.widget.Toast
+import com.sawaransh.lilacnotes.widget.NotesWidget
+import com.sawaransh.lilacnotes.widget.hidePreviews
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
@@ -32,6 +34,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
+    private val application: android.app.Application,
     val galleryObserver: GalleryObserver,
     val backup: ImportExportRepository,
     private val settingsUseCase: SettingsUseCase,
@@ -72,9 +75,11 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun update(newSettings: Settings) {
+        val privacyChanged = _settings.value.hidePreviews != newSettings.hidePreviews
         _settings.value = newSettings.copy()
         viewModelScope.launch {
             settingsUseCase.saveSettingsToRepository(newSettings)
+            if (privacyChanged) NotesWidget.refresh(application)
         }
     }
 
@@ -90,7 +95,8 @@ class SettingsViewModel @Inject constructor(
     fun onImportBackup(uri: Uri, context: Context) {
         viewModelScope.launch {
             val result = backup.importBackup(uri, password)
-            handleBackupResult(result, context)
+            if (result is BackupResult.Success) NotesWidget.refresh(application, reset = true)
+            handleBackupResult(result, context, restoring = true)
             databaseUpdate.value = true
         }
     }
@@ -137,24 +143,21 @@ class SettingsViewModel @Inject constructor(
         return map
     }
 
-    private fun handleBackupResult(result: BackupResult, context: Context) {
+    private fun handleBackupResult(result: BackupResult, context: Context, restoring: Boolean = false) {
         when (result) {
-            is BackupResult.Success -> {}
-            is BackupResult.Error -> showToast("Error", context)
-            BackupResult.BadPassword -> showToast(context.getString(R.string.detabase_restore_error), context)
+            is BackupResult.Success -> Status.show(if (restoring) "Backup restored" else "Backup complete")
+            is BackupResult.Error -> Status.show("Couldn’t complete backup. Check the file and try again.", true)
+            BackupResult.BadPassword -> Status.show(context.getString(R.string.detabase_restore_error), true)
         }
     }
 
     private fun handleImportResult(result: ImportResult, context: Context) {
-        when (result.successful) {
-            result.total -> {showToast(context.getString(R.string.file_import_success), context)}
-            0 -> {showToast(context.getString(R.string.file_import_error), context)}
-            else -> {showToast(context.getString(R.string.file_import_partial_error), context)}
+        val text = when (result.successful) {
+            0 -> R.string.file_import_error
+            result.total -> R.string.file_import_success
+            else -> R.string.file_import_partial_error
         }
-    }
-
-    private fun showToast(message: String, context: Context) {
-        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+        Status.show(context.getString(text), text != R.string.file_import_success)
     }
 
     val version: String = BuildConfig.VERSION_NAME

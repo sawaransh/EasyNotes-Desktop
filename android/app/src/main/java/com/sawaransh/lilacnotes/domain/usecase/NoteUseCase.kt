@@ -4,12 +4,10 @@ import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.glance.appwidget.updateAll
 import com.sawaransh.lilacnotes.data.repository.NoteRepositoryImpl
 import com.sawaransh.lilacnotes.domain.model.Note
 import com.sawaransh.lilacnotes.presentation.components.DecryptionResult
 import com.sawaransh.lilacnotes.presentation.components.EncryptionHelper
-import com.sawaransh.lilacnotes.widget.NotesWidget
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -19,7 +17,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 class NoteUseCase @Inject constructor(
@@ -55,7 +52,6 @@ class NoteUseCase @Inject constructor(
                     }
                 }
                 this@NoteUseCase.notes = processedNotes
-                NotesWidget().updateAll(context)
             }
         }
     }
@@ -89,12 +85,13 @@ class NoteUseCase @Inject constructor(
         return noteRepository.getAllNotes()
     }
 
-    suspend fun addNote(note: Note) {
+    suspend fun addNote(note: Note): Int {
         val noteToSave = encryptNote(note)
         if (note.id == 0) {
-            noteRepository.addNote(noteToSave)
+            return noteRepository.addNote(noteToSave).toInt()
         } else {
             noteRepository.updateNote(noteToSave)
+            return note.id
         }
     }
 
@@ -110,21 +107,12 @@ class NoteUseCase @Inject constructor(
 
     fun deleteNoteById(id: Int) {
         coroutineScope.launch(NonCancellable + Dispatchers.IO) {
-            val noteToDelete = noteRepository.getNoteById(id).first()
+            val noteToDelete = noteRepository.getNoteById(id).first() ?: return@launch
             noteRepository.deleteNote(noteToDelete)
         }
     }
 
-    fun getNoteById(id: Int): Flow<Note>  {
+    fun getNoteById(id: Int): Flow<Note?>  {
         return noteRepository.getNoteById(id)
-    }
-
-    fun getLastNoteId(onResult: (Long?) -> Unit) {
-        coroutineScope.launch(NonCancellable + Dispatchers.IO) {
-            val lastNoteId = noteRepository.getLastNoteId()
-            withContext(Dispatchers.Main) {
-                onResult(lastNoteId)
-            }
-        }
     }
 }

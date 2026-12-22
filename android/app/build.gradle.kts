@@ -31,8 +31,8 @@ android {
         minSdk = 26
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         targetSdk = 36
-        versionCode = 22
-        versionName = "1.3.0"
+        versionCode = 23
+        versionName = "1.3.1"
         vectorDrawables {
             useSupportLibrary = true
         }
@@ -92,10 +92,8 @@ dependencies {
     implementation(libs.m3color)
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
     implementation(libs.androidx.biometric.ktx)
-    implementation(libs.androidx.glance)
     implementation(libs.coil.compose)
     implementation(libs.hilt.navigation.compose)
-    implementation(libs.androidx.glance.appwidget)
     ksp(libs.androidx.room.compiler)
     ksp(libs.hilt.android.compiler)
     ksp(libs.hilt.compile)

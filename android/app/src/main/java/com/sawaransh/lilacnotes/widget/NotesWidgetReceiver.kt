@@ -1,31 +1,31 @@
 package com.sawaransh.lilacnotes.widget
 
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
 import android.content.Context
-import androidx.datastore.core.DataStore
-import androidx.glance.appwidget.GlanceAppWidget
-import androidx.glance.appwidget.GlanceAppWidgetReceiver
-import com.sawaransh.lilacnotes.data.repository.SettingsRepositoryImpl
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
+class NotesWidgetReceiver : AppWidgetProvider() {
+    companion object { const val WIDGET_PREFERENCE = "widgetNote_" }
 
-class NotesWidgetReceiver : GlanceAppWidgetReceiver() {
-    override val glanceAppWidget: GlanceAppWidget = NotesWidget()
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) =
+        receive { NotesWidget.refresh(context) }
 
-    companion object {
-        const val WIDGET_PREFERENCE = "widgetNote_"
-    }
-}
+    override fun onDeleted(context: Context, ids: IntArray) =
+        receive { NotesWidget.remove(context, ids) }
 
-
-class NotesDataStore(private val context: Context): DataStore<List<Pair<Int, Int>>> {
-    override val data: Flow<List<Pair<Int, Int>>>
-        get() {
-            val settingsRepository = SettingsRepositoryImpl(context)
-            return flow { emit(settingsRepository.getEveryNotesWidget()) }
+    private fun receive(block: suspend () -> Unit) {
+        val pending = goAsync()
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                block()
+            } catch (e: java.io.IOException) {
+                android.util.Log.w("LilacWidget", "Widget preferences unavailable", e)
+            } finally {
+                pending.finish()
+            }
         }
-
-    override suspend fun updateData(transform: suspend (t: List<Pair<Int, Int>>) -> List<Pair<Int, Int>>): List<Pair<Int, Int>> {
-        throw NotImplementedError("Not implemented")
     }
 }

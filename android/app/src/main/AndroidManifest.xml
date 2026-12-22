@@ -22,8 +22,8 @@
             android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/update_paths"/>
         </provider>
-        <receiver android:name=".widget.AddNoteReceiver"
-            android:exported="true">
+        <receiver android:name=".widget.AddNoteReceiver" android:label="@string/new_note"
+            android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -31,8 +31,8 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/add_note" />
         </receiver>
-        <receiver android:name=".widget.NotesWidgetReceiver"
-            android:exported="true">
+        <receiver android:name=".widget.NotesWidgetReceiver" android:label="@string/widget_note"
+            android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -42,11 +42,9 @@
         </receiver>
         <activity
             android:name=".widget.NotesWidgetActivity"
-            android:exported="true"
-            android:permission="android.permission.UPDATE_WIDGETS">
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE"/>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
         </activity>
 

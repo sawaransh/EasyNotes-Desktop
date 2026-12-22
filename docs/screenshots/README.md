@@ -12,6 +12,16 @@ Tap a screenshot to open it at full size.
   <a href="../android-settings.png"><img src="../android-settings.png" width="31%" alt="Android settings with source code, feedback, appearance and sync"></a>
 </p>
 
+### Home screen widgets and sync
+
+<p align="center">
+  <a href="../android-widget-settings.png"><img src="../android-widget-settings.png" width="31%" alt="Choose New Note or Note preview in Settings"></a>
+  <a href="../android-widgets.png"><img src="../android-widgets.png" width="31%" alt="New Note and a synced grocery checklist on the Android home screen"></a>
+  <a href="../android-sync.png"><img src="../android-sync.png" width="31%" alt="Notes synced confirmation on the Desktop sync screen"></a>
+</p>
+
+[How to add a widget](../guide.md#widgets)
+
 ## macOS
 
 ### Library

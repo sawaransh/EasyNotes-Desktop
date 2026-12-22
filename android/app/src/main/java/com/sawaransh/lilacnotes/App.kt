@@ -5,6 +5,7 @@ import dagger.hilt.android.HiltAndroidApp
 
 @HiltAndroidApp
 class App : Application() {
+    @javax.inject.Inject lateinit var notes: com.sawaransh.lilacnotes.data.local.database.NoteDatabaseProvider
     @javax.inject.Inject lateinit var sync: com.sawaransh.lilacnotes.sync.DesktopSync
 
     override fun onCreate() {
