@@ -2,6 +2,12 @@
 
 [Latest downloads](README.md#downloads) · [Update instructions](docs/guide.md#updates) · [All releases](https://github.com/sawaransh/LilacNotes/releases)
 
+## [1.4.1](https://github.com/sawaransh/LilacNotes/releases/tag/v1.4.1)
+
+- Open Trash directly from Settings on Android and Mac. Each device keeps deleted notes for 30 days.
+- Support and Feedback sit together in Settings. The Android About screen groups release highlights and GitHub update controls.
+- Android now has a single download, `LilacNotes.apk`.
+
 ## [1.4.0](https://github.com/sawaransh/LilacNotes/releases/tag/v1.4.0) · 22 December 2026
 
 - Compare six digits when pairing. The Mac hides credentials after 90 seconds. Android moves saved pairing credentials into Keystore-protected storage.
@@ -24,7 +30,7 @@
 - The Mac app uses Rust and Tauri. It opens the existing library in place and loads cards in batches. [Migration and performance](docs/desktop-migration.md)
 - Open **File → Quick Note Widget** to keep a pinned or recent note visible and start a note or checklist.
 - Mac settings now group related controls and use Lilac Files styling. Status messages have icons, clearer spacing and longer display times for warnings.
-- Android keeps the existing interface and behavior. Both APKs carry the matching version for in-app updates.
+- Android keeps the existing interface and behavior. The APK carries the matching version for in-app updates.
 
 ## [1.2.0](https://github.com/sawaransh/LilacNotes/releases/tag/v1.2.0) · 21 December 2026
 

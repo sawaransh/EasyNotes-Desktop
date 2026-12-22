@@ -76,10 +76,10 @@ fun MainSettings(settingsViewModel: SettingsViewModel, navController: NavControl
                         modifier = Modifier.padding(vertical = 10.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         FilledTonalButton(modifier = Modifier.weight(1f), contentPadding = PaddingValues(8.dp),
-                            onClick = { links.openUri(ConnectionConst.GITHUB_SOURCE_CODE) }) {
-                            Icon(Icons.Rounded.Code, null, Modifier.size(19.dp))
+                            onClick = { navController.navigate(NavRoutes.Support.route) }) {
+                            Icon(Icons.Rounded.FavoriteBorder, null, Modifier.size(19.dp))
                             Spacer(Modifier.width(7.dp))
-                            Text(stringResource(R.string.source_code))
+                            Text("Support")
                         }
                         FilledTonalButton(modifier = Modifier.weight(1f), contentPadding = PaddingValues(8.dp),
                             onClick = { links.openUri(ConnectionConst.GITHUB_FEATURE_REQUEST) }) {
@@ -93,7 +93,8 @@ fun MainSettings(settingsViewModel: SettingsViewModel, navController: NavControl
             item {
                 SectionBlock(stringResource(R.string.data_backup), listOf(
                     SettingSection(stringResource(R.string.desktop_sync), Icons.Rounded.CloudSync, open(NavRoutes.Sync)),
-                    SettingSection(stringResource(R.string.backup), Icons.Rounded.Backup, open(NavRoutes.Cloud))
+                    SettingSection(stringResource(R.string.backup), Icons.Rounded.Backup, open(NavRoutes.Cloud)),
+                    SettingSection("Trash", Icons.Rounded.Delete, open(NavRoutes.Trash))
                 ), radius)
             }
             item {
@@ -103,12 +104,12 @@ fun MainSettings(settingsViewModel: SettingsViewModel, navController: NavControl
                     SettingSection(stringResource(R.string.privacy), Icons.Rounded.Lock, open(NavRoutes.Privacy)),
                     SettingSection(stringResource(R.string.widgets), Icons.Rounded.Widgets, open(NavRoutes.Widgets)),
                     SettingSection(stringResource(R.string.language), Icons.Rounded.Language, open(NavRoutes.Language)),
-                    SettingSection(stringResource(R.string.tools), Icons.Rounded.Build, open(NavRoutes.Tools))
+
                 ), radius)
             }
             item {
                 SectionBlock(stringResource(R.string.about_updates), listOf(
-                    SettingSection(stringResource(R.string.about), Icons.Rounded.Info, open(NavRoutes.About))
+                    SettingSection("About & GitHub updates", Icons.Rounded.Info, open(NavRoutes.About))
                 ), radius)
             }
         }

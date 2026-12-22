@@ -124,7 +124,6 @@ async function run() {
     assert.equal(await w.locator('.card').count(), 6)
     await click('#settings')
     await shot('settingsMac')
-    await click('text=Tools')
     await click('#options button:has-text("Trash")')
     await click('#all')
     await click('#restore')

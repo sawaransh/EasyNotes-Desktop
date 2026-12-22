@@ -10,7 +10,7 @@ import com.sawaransh.lilacnotes.presentation.screens.settings.settings.ColorStyl
 import com.sawaransh.lilacnotes.presentation.screens.settings.settings.LanguageScreen
 import com.sawaransh.lilacnotes.presentation.screens.settings.settings.MarkdownScreen
 import com.sawaransh.lilacnotes.presentation.screens.settings.settings.PrivacyScreen
-import com.sawaransh.lilacnotes.presentation.screens.settings.settings.ToolsScreen
+import com.sawaransh.lilacnotes.presentation.screens.settings.settings.TrashScreen
 
 enum class ActionType {
     PASSCODE,
@@ -31,9 +31,10 @@ sealed class NavRoutes(val route: String) {
     data object Cloud : NavRoutes("settings/cloud")
     data object Privacy : NavRoutes("settings/privacy")
     data object Markdown : NavRoutes("settings/markdown")
-    data object Tools : NavRoutes("settings/tools")
+    data object Trash : NavRoutes("settings/trash")
     data object History : NavRoutes("settings/history")
     data object Widgets : NavRoutes("settings/widgets")
+    data object Support : NavRoutes("settings/support")
     data object About : NavRoutes("settings/about")
     data object LockScreen : NavRoutes("settings/lock/{type}") {
         fun createRoute(action: ActionType?) = "settings/lock/$action"
@@ -49,6 +50,7 @@ val settingScreens = mapOf<String, @Composable (settingsViewModel: SettingsViewM
     NavRoutes.Cloud.route to { settings, navController -> CloudScreen(navController,settings) },
     NavRoutes.Privacy.route to { settings, navController -> PrivacyScreen(navController, settings) },
     NavRoutes.Markdown.route to { settings, navController ->  MarkdownScreen(navController,settings) },
-    NavRoutes.Tools.route to { settings, navController -> ToolsScreen(navController,settings) },
+    NavRoutes.Trash.route to { settings, navController -> TrashScreen(navController,settings) },
+    NavRoutes.Support.route to { settings, nav -> com.sawaransh.lilacnotes.presentation.screens.settings.settings.SupportScreen(nav,settings) },
     NavRoutes.About.route to { settings, navController -> AboutScreen(navController,settings) },
 )

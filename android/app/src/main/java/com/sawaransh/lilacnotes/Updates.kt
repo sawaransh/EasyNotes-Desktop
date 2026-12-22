@@ -37,7 +37,7 @@ private fun latest(context:Context): Release? {
     val installed = BuildConfig.VERSION_NAME.substringBefore('-').split('.').map { it.toInt() }
     val next = tag.drop(1).split('.').map { it.toInt() }
     if ((next.indices.firstOrNull { next[it] != installed[it] }?.let { next[it] > installed[it] }) != true) return null
-    val name = if (context.packageName == "com.sawaransh.lilacnotes") "LilacNotes.apk" else "LilacNotes-Update.apk"
+    val name = "LilacNotes.apk"
     val assets = json.getJSONArray("assets")
     val asset = (0 until assets.length()).map { assets.getJSONObject(it) }.single { it.getString("name") == name }
     val url = "https://github.com/$repo/releases/download/$tag/$name"
@@ -90,7 +90,7 @@ private object Updates {
     fun run(ctx:Context, manual:Boolean, fetch:Release? = null) {
         if (busy) { if (manual) visible = true; return }
         val prefs = ctx.getSharedPreferences("updates",0)
-        if (!manual && (!prefs.getBoolean("check",true) ||
+        if (!manual && ((!prefs.getBoolean("check",true) && !prefs.getBoolean("download",false)) ||
             System.currentTimeMillis()-prefs.getLong("last",0) < 86400000)) return
         busy = true
         visible = manual
@@ -122,13 +122,23 @@ private object Updates {
     val ctx = LocalContext.current.applicationContext
     val prefs = remember { ctx.getSharedPreferences("updates",0) }
     Column(Modifier.fillMaxWidth().padding(12.dp)) {
-        Button(onClick = { Updates.run(ctx,true) }) { Text("Check for updates") }
-        for ((key,label) in listOf("check" to "Check daily on launch","download" to "Download updates automatically")) {
+
+        for ((key,label) in listOf("check" to "Update prompts","download" to "Auto-update")) {
             var enabled by remember { mutableStateOf(prefs.getBoolean(key,key=="check")) }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(label,Modifier.weight(1f))
                 Switch(enabled,{ enabled=it; prefs.edit().putBoolean(key,it).apply() })
             }
+        }
+        Text("Either switch enables a daily check when you open Lilac Notes. Auto-update downloads releases on your current connection. Android asks before installation.",style=MaterialTheme.typography.bodyMedium)
+        Spacer(Modifier.height(14.dp))
+        Text(Updates.status.ifEmpty { "Installed version " + BuildConfig.VERSION_NAME.substringBefore('-') })
+        if (Updates.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+        else {
+            if (Updates.release != null) TextButton({ Updates.visible = true }) {
+                Text(if (Updates.verified == null) "Download update" else "Install update")
+            }
+            Button({ Updates.run(ctx,true) },Modifier.fillMaxWidth()) { Text("Check now") }
         }
     }
 }

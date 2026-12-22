@@ -97,8 +97,8 @@ function information() {
   const img = make('img')
   img.id = 'aboutIcon'
   img.src = 'mark.svg'
-  const link = make('button', '', 'Source code')
-  link.onclick = () => api.link('https://github.com/sawaransh/LilacNotes')
+  const link = make('button', '', 'Support')
+  link.onclick = () => { link.closest('dialog')?.close(); settingsPage('support') }
   el.append(
     img,
     make('p', '', 'Lilac Notes ' + boot.version),
@@ -125,7 +125,7 @@ function settingsPage(page = 'settings', keep = false) {
     updates: 'Updates',
     colors: 'Colors & Styles',
     behavior: 'Behavior',
-    tools: 'Tools',
+    support: 'Support Lilac Notes',
     privacy: 'Privacy',
     backup: 'Backup',
   }
@@ -167,12 +167,12 @@ function settingsPage(page = 'settings', keep = false) {
     img.alt = ''
     const buttons = make('div','identity-actions')
     for (const [label, icon, url] of [
-      ['Source code', 'code', 'https://github.com/sawaransh/LilacNotes'],
+      ['Support', 'favorite_border', null],
       ['Feedback', 'chat_bubble_outline', 'https://github.com/sawaransh/LilacNotes/issues/new'],
     ]) {
       const b = make('button')
       b.append(make('i','',icon),label)
-      b.onclick = () => api.link(url)
+      b.onclick = () => url ? api.link(url) : settingsPage('support')
       buttons.append(b)
     }
     brand.append(img,make('strong','','Lilac Notes'),buttons)
@@ -187,12 +187,16 @@ function settingsPage(page = 'settings', keep = false) {
       ['cloud', 'Device sync', syncLabel, showSync],
       ['backup', 'Backup', 'Import • Export', () => settingsPage('backup')],
       ['privacy_tip', 'Privacy', 'Screen protection', () => settingsPage('privacy')],
-      ['work', 'Tools', 'Notes • Trash', () => settingsPage('tools')],
+      ['delete_outline', 'Trash', 'Automatically deleted after 30 days', async () => {
+        notes = await api.list()
+        inTrash = true
+        home(true)
+      }],
       ['widgets', 'Quick note widget', 'Keep a note and quick actions on top', () => invoke('widget')],
     )
     content.append(make('h2','sectionTitle','About & updates'))
     group(['system_update_alt', 'Updates', 'Check for a new version', () => settingsPage('updates')],
-      ['info', 'About', 'Version • Source code • License', information])
+      ['info', 'About', 'Version • Support • License', information])
   } else if (page === 'updates') {
     group(['refresh','Check for updates','Installed version ' + boot.version,()=>checkUpdates(true)],
       ['schedule','Check daily on launch','Check GitHub for stable releases','updateChecks'],
@@ -243,19 +247,22 @@ function settingsPage(page = 'settings', keep = false) {
         'noSwipe',
       ],
     )
-  } else if (page === 'tools') {
-    group(
-      ['notes', 'Notes', notes.filter((n) => !n.deleted).length + ' notes', () => home(true)],
-      [
-        'delete',
-        'Trash',
-        notes.filter((n) => n.deleted).length + ' deleted notes',
-        () => {
-          inTrash = true
-          home(true)
-        },
-      ],
-    )
+  } else if (page === 'support') {
+    const box = make('div','identity')
+    const qr = make('img')
+    qr.src = 'support_qr.png'
+    qr.alt = 'UPI code for Sawaransh Mittal'
+    qr.style.cssText = 'width:200px;height:200px;border-radius:0'
+    box.append(make('strong','','Your support helps keep Lilac Notes free.'),qr,
+      make('p','','Scan with a UPI app and verify the recipient is Sawaransh Mittal.'))
+    content.append(box)
+    group(['content_copy','Copy UPI ID','mittal.sawaransh@okicici',async () => {
+      await api.copy('mittal.sawaransh@okicici')
+      toast('UPI ID copied')
+    }],['open_in_new','Buy Me a Coffee','Support development',()=>api.link('https://buymeacoffee.com/sawaransh')])
+    content.append(make('h2','sectionTitle','Other ways to help'))
+    group(['star','Star the project on GitHub','Lilac Notes',()=>api.link('https://github.com/sawaransh/LilacNotes')],
+      ['edit','Share feedback','Open a GitHub issue',()=>api.link('https://github.com/sawaransh/LilacNotes/issues/new')])
   } else if (page === 'privacy') {
     group([
       'security',

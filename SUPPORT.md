@@ -13,11 +13,11 @@ Finish editing, refresh the device where you made the change, then refresh the o
 
 ## An update will not install
 
-Back up before changing anything. On Android, keep the existing app installed and check the [package choices](README.md#downloads). On Mac, unzip the app and move it into a writable Applications folder. [Update instructions](docs/guide.md#updates).
+Back up before changing anything. On Android, keep the existing app installed and check the [Android download](README.md#downloads). On Mac, unzip the app and move it into a writable Applications folder. [Update instructions](docs/guide.md#updates).
 
 ## I deleted a note
 
-Check **Settings → Tools → Trash** on Mac. Before restoring an Android backup, [save a new backup](docs/guide.md#backups-and-restore) of your current library. Restoring replaces local notes.
+Check **Settings → Trash** on Android or Mac. Before restoring an Android backup, [save a new backup](docs/guide.md#backups-and-restore) of your current library. Restoring replaces local notes.
 
 ## Report a bug or request a feature
 

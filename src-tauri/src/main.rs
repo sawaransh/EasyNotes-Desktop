@@ -176,7 +176,7 @@ fn dispatch(w: WebviewWindow, op: &str, arg: V) -> Result<V> {
             let _ = db::migrate(&db, root);
             let _ = markdown::refresh(root, None, false);
             return Ok(
-                json!({"notes":db::all(&db)?,"appearance":get(&db,"appearance")?,"lastUpdateCheck":get(&db,"lastUpdateCheck")?,"version":env!("CARGO_PKG_VERSION")}),
+                json!({"notes":db::visible(root,db::now())?,"appearance":get(&db,"appearance")?,"lastUpdateCheck":get(&db,"lastUpdateCheck")?,"version":env!("CARGO_PKG_VERSION")}),
             );
         }
         "preference" => {
@@ -184,7 +184,7 @@ fn dispatch(w: WebviewWindow, op: &str, arg: V) -> Result<V> {
             ensure!(matches!(k, "appearance" | "lastUpdateCheck"), "Invalid key");
             set(&open(root)?, k, arg[1].as_str().unwrap_or(""))?
         }
-        "list" => return Ok(json!(db::all(&open(root)?)?)),
+        "list" => return Ok(json!(db::visible(root, db::now())?)),
         "save" | "reorder" => {
             let mut db = open(root)?;
             let tx = db.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;

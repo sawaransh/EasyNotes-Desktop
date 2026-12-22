@@ -4,6 +4,7 @@ import com.sawaransh.lilacnotes.data.local.database.NoteDatabaseProvider
 import com.sawaransh.lilacnotes.domain.model.Note
 import com.sawaransh.lilacnotes.domain.repository.NoteRepository
 import kotlinx.coroutines.flow.Flow
+import com.sawaransh.lilacnotes.sync.archive
 import com.sawaransh.lilacnotes.sync.prepareReviews
 import com.sawaransh.lilacnotes.sync.reviews
 import javax.inject.Inject
@@ -58,7 +59,10 @@ class NoteRepositoryImpl @Inject constructor(
     override suspend fun deleteNote(note: Note) {
         val db = provider.instance()
         db.withTransaction {
-            if (canRemove(note.id)) db.noteDao().deleteNote(note)
+            if (canRemove(note.id)) {
+                db.openHelper.writableDatabase.archive(note.id)
+                db.noteDao().deleteNote(note)
+            }
         }
         BackgroundSync.soon(app)
         com.sawaransh.lilacnotes.widget.NotesWidget.refresh(app)

@@ -2,7 +2,7 @@ const fs=require('node:fs')
 const dest='dist/web/'
 fs.mkdirSync(dest,{recursive:true})
 const copy=(path,name)=>fs.copyFileSync(path,dest+name)
-for(const file of ['index.html','mark.svg','petals.svg','widget.html','widget.js']) if(fs.existsSync('desktop/'+file)) copy('desktop/'+file,file)
+for(const file of ['index.html','mark.svg','support_qr.png','petals.svg','widget.html','widget.js']) if(fs.existsSync('desktop/'+file)) copy('desktop/'+file,file)
 copy('node_modules/markdown-it/dist/browser/markdown-it.umd.min.js','markdown-it.js')
 const css=fs.readFileSync('desktop/style.css','utf8').replace(/url\(\.\.\/(node_modules\/[^)]+)\)/g,(_,path)=>{
  const name=path.split('/').pop()

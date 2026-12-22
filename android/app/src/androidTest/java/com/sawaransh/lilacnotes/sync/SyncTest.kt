@@ -103,6 +103,26 @@ class SyncTest {
             synchronize(a, host)
             synchronize(b, host)
             assertEquals(1, list(b).size)
+            if (args.getString("merge") == "yes") {
+                val removed=b.bin().single()
+                assertEquals("Desktop",removed.title)
+                assertEquals(1,b.bin(now=removed.until-1).size)
+                assertTrue(b.bin(restore=removed.id).isEmpty())
+                synchronize(b,host)
+                synchronize(a,host)
+                assertEquals(1,list(a).count { it.name=="Desktop" })
+                val again=list(a).single { it.name=="Desktop" }
+                a.withTransaction {
+                    a.openHelper.writableDatabase.archive(again.id)
+                    dao.deleteNote(again)
+                }
+                synchronize(a,host)
+                val deadline=a.bin().single().until
+                assertTrue(a.bin(now=deadline).isEmpty())
+                synchronize(b,host)
+                assertEquals(1,list(b).size)
+                assertEquals(1,b.bin().size)
+            }
             assertTrue(list(a).any { it.encrypted })
         } finally { a.close(); b.close() }
     }

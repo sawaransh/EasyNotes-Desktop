@@ -73,7 +73,7 @@ function modal(title, content, action, fn) {
 function confirmDelete(fn) {
   modal(
     'Delete notes?',
-    'The selected notes will move to Trash on this computer and disappear from paired devices.',
+    'These notes will move to Trash for 30 days. Deletions sync to paired devices.',
     'Delete',
     fn,
   )
@@ -199,6 +199,7 @@ function cardFor(n) {
     renderNote(el, content, field, true)
     card.append(el)
   }
+  if (inTrash) card.append(make('small','pending','Expires ' + new Date(n.modified + 30 * 86400000).toLocaleDateString()))
   if (n.reviews?.length) card.append(make('small','pending','Review edits'))
   if (n.title.trim()) part('title', n.title.charAt(0).toUpperCase() + n.title.slice(1))
   if (n.body.trim() && (!prefs.onlyTitle || !n.title.trim())) part('body', n.body)
@@ -317,7 +318,7 @@ $('cancel').onclick = () => {
     selection()
   } else if (inTrash) {
     inTrash = false
-    settingsPage('tools')
+    settingsPage()
   }
 }
 $('all').onclick = () => {

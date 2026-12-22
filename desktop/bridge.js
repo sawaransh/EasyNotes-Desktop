@@ -82,4 +82,11 @@ document.addEventListener('mousedown', e => {
     window.__TAURI__.window.getCurrentWindow().startDragging()
 })
 window.addEventListener('focus', () => scheduleSync(100))
+setInterval(async () => {
+  if (notes.some(n => n.deleted && n.modified <= Date.now()-30*86400000)) {
+    notes = await api.list()
+    if (inTrash && current && !notes.some(n=>n.id===current.id)) await home()
+    else if (inTrash && !current) render()
+  }
+}, 60000)
 setInterval(poll, 15000)

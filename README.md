@@ -16,20 +16,21 @@ Write offline on Android and Apple silicon Macs. Keep readable Markdown files an
 
 <a href="docs/screenshots/README.md"><img src="docs/showcase/tour.svg" width="100%" alt="Lilac Notes on Mac and Android in light and dark mode, with the editor and settings. Open the screenshot gallery."></a>
 
-<p align="center"><a href="docs/screenshots/README.md"><strong>Browse all 10 screenshots →</strong></a></p>
+<p align="center"><a href="docs/screenshots/README.md"><strong>Browse all 11 screenshots →</strong></a></p>
 
 <a name="downloads"></a>
 ## <img src="docs/showcase/start.svg" width="28" align="top" alt=""> Downloads
 
 | Device | Download | Installation |
 | --- | --- | --- |
-| Android 8 or later | [LilacNotes.apk](https://github.com/sawaransh/LilacNotes/releases/latest/download/LilacNotes.apk) | Choose this for a new installation or the standalone app. |
+| Android 8 or later | [LilacNotes.apk](https://github.com/sawaransh/LilacNotes/releases/latest/download/LilacNotes.apk) | Install the APK or update your existing installation. |
 | Mac with Apple silicon | [LilacNotes-macOS-arm64.zip](https://github.com/sawaransh/LilacNotes/releases/latest/download/LilacNotes-macOS-arm64.zip) | Unzip and move the app to a writable Applications folder. The build is locally signed and has no Apple notarization. |
-| Original Android companion | [LilacNotes-Update.apk](https://github.com/sawaransh/LilacNotes/releases/latest/download/LilacNotes-Update.apk) | Only for people who installed the original companion or the Update APK. Keep it installed during the upgrade. |
 
-**Already using Lilac Notes?** From v1.1.0, check **Settings → Updates** on Mac or **Settings → About → Check for updates** on Android. The app picks the right download. [Update guide →](docs/guide.md#updates)
+**Already using Lilac Notes?** From v1.1.0, check **Settings → Updates** on Mac or **Settings → About & GitHub updates → Check now** on Android. [Update guide →](docs/guide.md#updates)
 
 ## <img src="docs/showcase/organize.svg" width="28" align="top" alt=""> Everyday tools
+
+**Restore a note.** Open **Settings → Trash** within 30 days and choose Restore. [How Trash works](docs/guide.md#trash)
 
 **Write and preview.** Use the pencil to edit and the eye to preview Markdown. On Mac, paste an image with **⌘V**. Images stay on the device where you added them.
 

@@ -23,7 +23,7 @@ Rust handles storage, local HTTPS pairing, encrypted relay sync, file dialogs, b
 | Quick Note | Checked that a newly pinned note appeared, opened from the panel and could be followed by a new checklist. |
 | Storage | Tested Android backup import, revision checks, conflicting edits and stale deletes. |
 | Sync | Exchanged changes with an Android emulator over local HTTPS and with the previous desktop client through a disposable hosted library. |
-| Updates | Checked the signed archive against the existing verification key and installed both Android variants over their respective 1.2 builds on an emulator. |
+| Updates | Checked the signed archive against the existing verification key and installed the Android upgrade over version 1.2 on an emulator. |
 
 ## Measurements
 

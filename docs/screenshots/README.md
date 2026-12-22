@@ -9,8 +9,10 @@ Tap a screenshot to open it at full size.
 <p align="center">
   <a href="../android.png"><img src="../android.png" width="31%" alt="Android library sorted by last modified with a weekend checklist"></a>
   <a href="../android-dark.png"><img src="../android-dark.png" width="31%" alt="The same Android notes in dark mode"></a>
-  <a href="../android-settings.png"><img src="../android-settings.png" width="31%" alt="Android settings with source code, feedback, appearance and sync"></a>
+  <a href="../android-settings.png"><img src="../android-settings.png" width="31%" alt="Android settings with Support, feedback, appearance and sync"></a>
 </p>
+
+[About and GitHub updates](../android-about.png)
 
 ### Home screen widgets and sync
 

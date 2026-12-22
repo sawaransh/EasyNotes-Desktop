@@ -14,25 +14,25 @@ android {
     productFlavors {
         create("fdroid") {
             dimension = "store"
-            applicationId = providers.gradleProperty("installId").getOrElse("com.sawaransh.lilacnotes")
+            applicationId = "com.sawaransh.lilacnotes"
             versionNameSuffix = "-fdroid"
             isDefault = true
         }
 
         create("playstore") {
             dimension = "store"
-            applicationId = providers.gradleProperty("installId").getOrElse("com.sawaransh.lilacnotes")
+            applicationId = "com.sawaransh.lilacnotes"
             versionNameSuffix = "-playstore"
         }
     }
 
     defaultConfig {
-        applicationId = providers.gradleProperty("installId").getOrElse("com.sawaransh.lilacnotes")
+        applicationId = "com.sawaransh.lilacnotes"
         minSdk = 26
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         targetSdk = 36
-        versionCode = 24
-        versionName = "1.4.0"
+        versionCode = 25
+        versionName = "1.4.1"
         vectorDrawables {
             useSupportLibrary = true
         }

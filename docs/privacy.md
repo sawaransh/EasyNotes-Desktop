@@ -35,7 +35,7 @@ An unchanged library can return just a version. On a change, a client downloads 
 - A compromised host can block, delay, discard or replay encrypted data. Clients check previously recorded note revisions and reject missing IDs, lower revisions and changed text at a known revision. A new device has no trusted history. A server can still hide updates or present separate valid histories to different devices.
 - A compromised paired device or leaked pairing code exposes the library. Every device shares the same key. There is no individual device revocation or forward secrecy for snapshots encrypted under a leaked key.
 - To replace a compromised pairing, back up a trusted copy. On the owner Mac choose **Settings → Device sync → Delete cloud copy & revoke access**. Create a new library and pair trusted devices again. Replace a compromised server setup credential separately. Deleting the hosted snapshot cannot erase copies kept by devices, backups or a malicious host.
-- The relay cannot recover a lost key. Keep independent backups. Moving a previously shared note to the vault cannot recall earlier copies, including Mac Trash, outstanding edits and old exports.
+- The relay cannot recover a lost key. Keep independent backups. Moving a previously shared note to the vault cannot recall earlier copies, including local Trash, outstanding edits and old exports.
 - This personal sync implementation has not undergone an independent security audit.
 
 ## Other connections

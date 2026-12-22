@@ -83,6 +83,7 @@ pub fn save(db: &Connection, mut n: V, remote: bool) -> Result<V> {
         .ok_or_else(|| anyhow::anyhow!("Invalid revision"))?;
     let current = old["rev"].as_u64().unwrap_or_default();
     let stale = current != rev;
+    ensure!(remote || old["purged"] != true, "The note has expired");
     if n["deleted"] == true && !stale && old["reviews"].as_array().is_some_and(|r| !r.is_empty()) {
         anyhow::bail!("Review pending edits before deleting")
     }
@@ -105,7 +106,7 @@ pub fn save(db: &Connection, mut n: V, remote: bool) -> Result<V> {
             && n["created"].as_u64().is_some_and(|i| i <= 8640000000000000),
         "Malformed note"
     );
-    let modified = if remote {
+    let modified = if remote && n["deleted"] != true {
         n["modified"]
             .as_u64()
             .filter(|v| *v > 0)
@@ -183,4 +184,50 @@ pub fn migrate(db: &Connection, root: &Path) -> Result<()> {
         }
     }
     Ok(())
+}
+
+// Keep the sync identity so an offline peer cannot accidentally recreate the note.
+const RETENTION: u64 = 30 * 86_400_000;
+pub fn visible(root: &Path, at: u64) -> Result<Vec<V>> {
+    let mut db = open(root)?;
+    let mut rows = all(&db)?;
+    let expired = |n: &V| {
+        n["deleted"] == true
+            && n["purged"] != true
+            && n["modified"]
+                .as_u64()
+                .is_some_and(|t| at.saturating_sub(t) >= RETENTION)
+    };
+    if rows.iter().any(expired) {
+        let tx = db.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
+        rows = all(&tx)?;
+        for n in rows.iter().filter(|n| expired(n)) {
+            let id = n["id"].as_str().unwrap();
+            let mut marker = wire(n);
+            marker["purged"] = json!(true);
+            tx.execute(
+                "UPDATE notes SET data=? WHERE id=?",
+                params![marker.to_string(), id],
+            )?;
+            set(&tx, &format!("markdown.{id}"), "")?;
+        }
+        tx.commit()?;
+    }
+    rows.retain(|n| n["purged"] != true && !expired(n));
+    Ok(rows)
+}
+#[test]
+fn expire_only_after_thirty_days() {
+    let dir = tempfile::tempdir().unwrap();
+    let db = open(dir.path()).unwrap();
+    let id = uuid::Uuid::new_v4().to_string();
+    let mut n=save(&db,json!({"id":id,"deleted":false,"title":"old","body":"text","rev":0,"created":123,"pinned":false}),false).unwrap();
+    n["deleted"] = json!(true);
+    let deleted = save(&db, n, false).unwrap();
+    let deadline = deleted["modified"].as_u64().unwrap() + RETENTION;
+    assert_eq!(visible(dir.path(), deadline - 1).unwrap().len(), 1);
+    assert!(visible(dir.path(), deadline).unwrap().is_empty());
+    let marker = lookup(&db, &id).unwrap().unwrap();
+    assert!(marker["body"].is_null());
+    assert_eq!(wire(&marker), wire(&deleted));
 }

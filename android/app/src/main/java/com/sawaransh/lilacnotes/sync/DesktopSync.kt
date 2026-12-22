@@ -100,6 +100,7 @@ private fun Snapshot.request(): JSONObject {
 }
 
 private fun SupportSQLiteDatabase.merge(host: String, scope: String, before: Snapshot, result: JSONArray) {
+    prepareTrash()
     val byId = before.links.associateBy { it.id }
     for (i in 0 until result.length()) {
         val item = result.getJSONObject(i)
@@ -112,14 +113,21 @@ private fun SupportSQLiteDatabase.merge(host: String, scope: String, before: Sna
         }
         if (item.getBoolean("deleted")) {
             if (local != null) reviews(local,emptyList())
+            if (old != null) archive(old.id)
             if (old != null) execSQL("DELETE FROM `notes-table` WHERE id=? AND encrypted=0", arrayOf(old.id))
-            if (local != null) execSQL("DELETE FROM desktop_links WHERE host=? AND local=?", arrayOf<Any>(host,local))
+            if (local != null) execSQL("UPDATE desktop_links SET revision=?,hash='deleted' WHERE host=? AND local=?",arrayOf(item.getInt("rev"),host,local))
             continue
         }
         val note = Note(old?.id ?: 0, item.getString("title"), item.getString("body"),
             item.getBoolean("pinned"), false, item.getLong("created"), item.optLong("rank"), item.optLong("modified"))
         val values = arrayOf<Any>(note.name, note.description, if (note.pinned) 1 else 0, note.createdAt, note.rank, note.modified)
-        val target = if (old == null) {
+        val restored = local != null && old == null && query("SELECT id FROM trash WHERE id=?",arrayOf(local)).use { it.moveToFirst() }
+        val target = if (restored && local != null) {
+            execSQL("""INSERT INTO `notes-table` (`note-name`,`note-description`,pinned,created_at,rank,modified,encrypted,id)
+                VALUES(?,?,?,?,?,?,0,?)""",values + local)
+            execSQL("DELETE FROM trash WHERE id=?",arrayOf(local))
+            local
+        } else if (old == null) {
             if (local != null) execSQL("DELETE FROM desktop_links WHERE host=? AND local=?", arrayOf<Any>(host,local))
             execSQL("""INSERT INTO `notes-table` (`note-name`,`note-description`,pinned,created_at,rank,modified,encrypted)
                 VALUES(?,?,?,?,?,?,0)""", values)

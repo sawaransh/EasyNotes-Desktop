@@ -100,15 +100,25 @@ A block moved across other edits, two insertions at the same position or several
 - **Mac** — Open **Settings → Backup** to export regular notes as a ZIP of Markdown files. Extract the ZIP before importing those files. The importer also accepts text, Markdown and unpassworded Android v4/v5 backup ZIPs up to 32 MiB.
 - **Full Mac profile** — Quit Lilac Notes before copying `~/Library/Application Support/Lilac Notes/`. The folder includes the database, attachments and pairing secrets. Keep the copy private. Regular notes and credentials have no extra app-level encryption on disk.
 
-Recover recently deleted Mac notes in **Settings → Tools → Trash**. Keep independent backups because deletions propagate to paired devices.
+## Trash
+
+Open **Settings → Trash**. Tap **Restore** on Android. On Mac, select the deleted note and choose Restore. Regular notes return to the synced library. Deleted Android vault entries remain encrypted and show only a generic label.
+
+Each device keeps its own copy for 30 days from deletion or receipt of a synced deletion. A device that never had the note cannot recover it. Android runs periodic cleanup and checks when Trash opens. Mac checks on launch and while running. A sleeping or offline device can finish cleanup later. Sync keeps a deletion marker so an old device can catch up. Independent backups, external edits and local image files can outlive Trash.
+
+## Support
+
+Open **Settings → Support** for UPI, Buy Me a Coffee, the GitHub project and feedback.
 
 ## Updates
 
 Before updating your Mac, [back up your profile](#backups-and-restore). The new app uses the same database, attachment folder and pairing details. Run only one version at a time. [Migration details](desktop-migration.md)
 
-On Mac, open **Settings → Updates**. On Android, open **Settings → About → Check for updates**. Versions before 1.1.0 need a [manual upgrade](../README.md#downloads) first.
+On Mac, open **Settings → Updates**. On Android, open **Settings → About & GitHub updates → Check now**. Versions before 1.1.0 need a [manual upgrade](../README.md#downloads) first.
 
-Both apps check GitHub for stable releases at launch up to once a day. Automatic downloads are optional. Confirm installation in Android’s installer or choose **Install and restart** on Mac. Keep the same Android variant and signing key. The Mac app needs a writable parent folder.
+On Android, **Update prompts** and **Auto-update** each enable daily checks. Disable both for manual checks only. Both apps check GitHub for stable releases at launch up to once a day. Automatic downloads are optional. Confirm installation in Android’s installer or choose **Install and restart** on Mac. Android requires the same package name and signing key. The Mac app needs a writable parent folder.
+
+If Android installs a separate app instead of updating in place, keep the old installation until you have backed up and verified your notes. Restore a backup into an empty library before pairing.
 
 ## Relay storage and recovery
 
@@ -150,7 +160,6 @@ mkdir -p dist
 cp android/app/build/outputs/apk/fdroid/release/app-fdroid-release.apk dist/LilacNotes.apk
 ```
 
-For an in-place update of a personal Android installation with a different application ID, use the original signing key and add `-PinstallId=your.previous.package` to the release build. Keep this identifier for future updates. A fresh installation uses `com.sawaransh.lilacnotes`.
 
 For optional live tests, put your relay URL in `.private/endpoint` and the setup code in `.private/owner`. Keep both files out of Git. Run `LILAC_LIVE=1 npm test` to exercise the hosted endpoint with disposable data and revoke the test library. Use `node tests/compat.cjs` to check the Rust client against a previous desktop client on the same test relay.
 
@@ -174,7 +183,7 @@ In Wi-Fi mode the host stores UUIDs and monotonic revisions in SQLite. Android s
 
 ### Preparing later versions
 
-Update the versions in package.json, package-lock.json and src-tauri/Cargo.toml, regenerate Cargo.lock, and increase the Android version name and version code. Use matching stable GitHub tags such as `v1.1.0`. Build both APKs with their original IDs and signing key. Keep the filenames above. Run `npm run package` to create the locally signed Mac app and `dist/LilacNotes-macOS-arm64.zip`. Run `node scripts/sign-update.cjs` and include the resulting ZIP signature alongside the ZIP. Keep the private signing key in `.private/update.pem` backed up outside Git. The desktop updater pins its public key. Upload all assets before publishing the release.
+Update the versions in package.json, package-lock.json and src-tauri/Cargo.toml, regenerate Cargo.lock, and increase the Android version name and version code. Use matching stable GitHub tags such as `v1.1.0`. Build LilacNotes.apk with the original package name and signing key. Keep the filenames above. Run `npm run package` to create the locally signed Mac app and `dist/LilacNotes-macOS-arm64.zip`. Run `node scripts/sign-update.cjs` and include the resulting ZIP signature alongside the ZIP. Keep the private signing key in `.private/update.pem` backed up outside Git. The desktop updater pins its public key. Upload all assets before publishing the release.
 
 ### Updating this guide
 
