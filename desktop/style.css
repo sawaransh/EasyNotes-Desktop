@@ -937,14 +937,14 @@ dialog input {
 #mast i {font-size:19px}
 #mast #newNote {position:static;height:38px;border-radius:11px;box-shadow:none;padding:0 14px;gap:7px;flex-shrink:0;font-size:14px}
 #newNote:hover {filter:brightness(1.09)}
-#filters {gap:5px;margin-bottom:18px}
+#filters {gap:5px;margin-bottom:10px}
 #filters .spacer {flex:1}
 #filters button,#sortNotes {font-size:13px;min-height:32px;border-radius:9px;gap:6px;padding:0 11px;background:transparent;color:var(--sub)}
 #filters button[aria-pressed=true] {background:color-mix(in srgb,var(--primary) 14%,var(--bg));color:var(--primary)}
 #filters button:hover,#sortNotes:hover,#options .setting:hover {background:var(--hover);color:var(--fg)}
 #filters i {font-size:17px}
 #sortNotes {margin:0;padding:0 5px}
-#collection {padding-bottom:36px}
+#collection {padding-top:8px;padding-bottom:36px}
 #collection .card {border-radius:clamp(4px,calc(var(--radius)*.46),26px);
   box-shadow:0 1px 3px #2111350c,inset 0 0 0 1px var(--hover);
   transition:background .14s,box-shadow .14s,transform .14s}
