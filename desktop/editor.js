@@ -87,6 +87,40 @@ for (const key of ['undo', 'redo']) {
   }
 }
 body.onfocus = body.onblur = () => requestAnimationFrame(toolbar)
+let beforeBody = null,
+  beforeId = null,
+  renumbering = false
+body.addEventListener('beforeinput', () => {
+  if (!renumbering) {
+    beforeBody = body.value
+    beforeId = current?.id
+  }
+})
+body.oninput = (e) => {
+  const prev = beforeBody !== null && beforeId === current?.id ? beforeBody : current?.body
+  beforeBody = beforeId = null
+  if (
+    !renumbering &&
+    prefs.markdown &&
+    !e?.isComposing &&
+    e?.inputType !== 'historyUndo' &&
+    e?.inputType !== 'historyRedo' &&
+    typeof prev === 'string'
+  ) {
+    const op = renumberList(prev, body.value, body.selectionStart)
+    if (op) {
+      renumbering = true
+      try {
+        body.setSelectionRange(op.start, op.end)
+        if (!document.execCommand('insertText', false, op.replace)) body.value = op.text
+        body.setSelectionRange(op.cursor, op.cursor)
+      } finally {
+        renumbering = false
+      }
+    }
+  }
+  edit()
+}
 body.onkeydown = (e) => {
   if (!prefs.markdown) return
   if (e.key === 'Enter' && !e.isComposing && !e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey &&
