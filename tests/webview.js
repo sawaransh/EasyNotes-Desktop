@@ -36,6 +36,18 @@ verify(body.value.endsWith('2. '),'Enter: '+body.value)
 await home()
 const created = notes.find(n => n.title === 'Test note')
 verify(created.body.endsWith('2. '),'save before home')
+const longNote = await api.save({
+  ...created,
+  base: created,
+  body: Array.from({ length: 12 }, (_, i) => `${i + 1}. Long line ${i + 1} for scrollable tile preview`).join('\n'),
+})
+notes = await api.list()
+render()
+const longMd = document.querySelector(`.card[data-id="${longNote.id}"] .md:not(.name)`)
+verify(longMd?.classList.contains('scrollable') && longMd.classList.contains('fade-bottom'), 'long card scrollable')
+longMd.scrollTop = longMd.scrollHeight
+longMd.dispatchEvent(new Event('scroll'))
+verify(longMd.scrollTop > 0 && longMd.classList.contains('fade-top') && !longMd.classList.contains('fade-bottom') && $('editor').hidden, 'tile scroll read-only')
 select(created.id)
 await bulk({deleted:true})
 verify(notes.find(n => n.id === created.id).deleted,'trash')

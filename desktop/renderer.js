@@ -139,6 +139,17 @@ function filtered() {
       (!query || (n.title + '\n' + n.body).toLowerCase().includes(query)))
     .sort(compareNotes)
 }
+function syncScrollFade(
+  el,
+  overflow = el.scrollHeight > el.clientHeight + 1,
+  top = el.scrollTop,
+  ch = el.clientHeight,
+  sh = el.scrollHeight,
+) {
+  el.classList.toggle('scrollable', overflow)
+  el.classList.toggle('fade-top', overflow && top > 2)
+  el.classList.toggle('fade-bottom', overflow && top + ch < sh - 2)
+}
 function layout() {
   if ($('home').hidden) return
   for (const grid of document.querySelectorAll('.grid')) {
@@ -148,13 +159,24 @@ function layout() {
     const w = (width - (count - 1) * 12) / count
     for (const el of grid.children) el.style.width = w + 'px'
     // Batch layout reads before updating positions to avoid a reflow per card.
-    const heights = Array.from(grid.children, el => el.offsetHeight)
+    const metrics = Array.from(grid.children, (el) => [
+      el.offsetHeight,
+      Array.from(el.querySelectorAll('.md'), (md) => [
+        md,
+        md.scrollHeight > md.clientHeight + 1,
+        md.scrollTop,
+        md.clientHeight,
+        md.scrollHeight,
+      ]),
+    ])
     let index = 0
     for (const el of grid.children) {
+      const [height, parts] = metrics[index++]
       const column = columns.indexOf(Math.min(...columns))
       el.style.left = (w + 12) * column + 'px'
       el.style.top = columns[column] + 'px'
-      columns[column] += heights[index++] + 12
+      columns[column] += height + 12
+      for (const [md, overflow, top, ch, sh] of parts) syncScrollFade(md, overflow, top, ch, sh)
     }
     grid.style.height = Math.max(...columns) + 'px'
   }
@@ -162,6 +184,13 @@ function layout() {
 new ResizeObserver(() => { layout(); requestAnimationFrame(fillCards) }).observe($('collection'))
 document.fonts.ready.then(layout)
 $('cards').addEventListener('load', layout, true)
+$('cards').addEventListener(
+  'scroll',
+  (e) => {
+    if (e.target.matches?.('.card .md')) syncScrollFade(e.target)
+  },
+  true,
+)
 
 function selection() {
   const active = selected.size > 0
@@ -205,23 +234,46 @@ function cardFor(n) {
   if (n.body.trim() && (!prefs.onlyTitle || !n.title.trim())) part('body', n.body)
   if (!card.childElementCount) part('title', 'Untitled')
   let hold,
-    long = false
+    long = false,
+    pressing = false,
+    scrolled = false
+  function onScrollbar(e) {
+    const md = e.target.closest('.md.scrollable')
+    return !!(md && e.clientX >= md.getBoundingClientRect().left + md.clientWidth)
+  }
+  card.addEventListener(
+    'scroll',
+    () => {
+      if (pressing) scrolled = true
+    },
+    true,
+  )
   card.onpointerdown = (e) => {
-    long = false
-    if (e.button !== 0 || e.target.closest('a,input')) return
+    long = scrolled = false
+    pressing = true
+    if (e.button !== 0 || e.target.closest('a,input') || onScrollbar(e)) {
+      if (onScrollbar(e)) scrolled = true
+      return
+    }
     if (card.draggable) return
     hold = setTimeout(() => {
       long = true
       select(n.id, true)
     }, 460)
   }
-  card.onpointerleave = card.onpointercancel = card.onpointerup = () => clearTimeout(hold)
+  card.onpointerleave = card.onpointercancel = card.onpointerup = () => {
+    clearTimeout(hold)
+    pressing = false
+  }
   card.oncontextmenu = (e) => {
     e.preventDefault()
     select(n.id, true)
   }
   card.onclick = (e) => {
-    if (long || e.target.closest('a,input')) return
+    if (long || scrolled || e.target.closest('a,input') || onScrollbar(e)) {
+      scrolled = false
+      return
+    }
     if (selected.size || e.metaKey || e.ctrlKey || e.shiftKey) select(n.id)
     else openNote(n)
   }
