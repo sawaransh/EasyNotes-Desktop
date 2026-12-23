@@ -316,6 +316,43 @@ h1 {
   max-height: 150px;
   overflow: hidden;
   pointer-events: none;
+  margin-right: -6px;
+  padding-right: 6px;
+}
+.card .md.scrollable {
+  overflow-x: hidden;
+  overflow-y: auto;
+  pointer-events: auto;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--fg) 24%, transparent) transparent;
+}
+.card .md.scrollable::-webkit-scrollbar {
+  width: 5px;
+}
+.card .md.scrollable::-webkit-scrollbar-track {
+  background: transparent;
+}
+.card .md.scrollable::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--fg) 24%, transparent);
+  border-radius: 99px;
+}
+.card .md.scrollable::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--fg) 40%, transparent);
+}
+.card .md.fade-bottom {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
+}
+.card .md.fade-top {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22px);
+  mask-image: linear-gradient(to bottom, transparent, #000 22px);
+}
+.card .md.fade-top.fade-bottom {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22px, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 22px, #000 calc(100% - 28px), transparent);
+}
+.card .md img {
+  -webkit-user-drag: none;
 }
 .card .name {
   max-height: 75px;
