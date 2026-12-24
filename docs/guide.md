@@ -40,6 +40,14 @@ Both apps use a local SQLite database for editing, identity and sync. A Markdown
 - Files contain the current text. Resolve pending edits before exporting. Pins, ordering, alternative edits and other app settings stay in the database. Other editors can display emphasis, highlighting and local images differently.
 - These files are **plain text** even if you encrypt an Android backup. App deletions can remove tracked files. Keep an independent backup outside the folder.
 
+## Exporting notes
+
+Open a regular note in preview and choose Export from its menu. On Mac you can also press **⌘⇧S**. From the library, select multiple notes and choose Export to save one ZIP with an individual file for each note. Duplicate filenames receive a number.
+
+Choose Markdown for editing, plain text for simple sharing, HTML for a styled page or PDF for printing. The PDF writer uses Western European fonts and can replace unsupported characters with question marks. Use HTML or Markdown to preserve emoji and other scripts. Images are device-local. Mac HTML can embed available local images. Keep a separate backup of attachments.
+
+Exports are unencrypted copies. Vault entries are excluded. Resolve pending edits before exporting.
+
 ## Organizing notes
 
 Use **All notes**, **Pinned** or **Lists** to narrow the library, then search by title or text. Switch between grid and list in **Colors & Styles** or use the Mac toolbar.

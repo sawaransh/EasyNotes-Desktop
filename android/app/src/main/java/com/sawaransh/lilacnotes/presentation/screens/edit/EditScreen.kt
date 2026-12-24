@@ -108,7 +108,7 @@ fun EditNoteView(
     var showExportSheet by remember { mutableStateOf(false) }
     val exportNote = rememberNoteExporter()
 
-    if (showExportSheet) {
+    if (showExportSheet && !encrypted && !viewModel.isEncrypted.value) {
         ExportFormatSheet(
             title = stringResource(R.string.export_note_title),
             cornerRadius = settingsViewModel.settings.value.cornerRadius,
@@ -184,7 +184,7 @@ fun TopBarActions(pagerState: PagerState, onClickBack: () -> Unit, viewModel: Ed
                             viewModel.toggleNoteInfoVisibility(true)
                         }
                     )
-                    DropdownMenuItem(
+                    if (!viewModel.isEncrypted.value) DropdownMenuItem(
                         enabled = viewModel.noteName.value.text.isNotBlank() || viewModel.noteDescription.value.text.isNotBlank(),
                         text = { Text(stringResource(R.string.export_note)) },
                         leadingIcon = { Icon(Icons.Rounded.FileDownload, contentDescription = "Export")},

@@ -32,9 +32,11 @@ Write offline on Android and Apple silicon Macs. Keep readable Markdown files an
 
 **Restore a note.** Open **Settings → Trash** within 30 days and choose Restore. [How Trash works](docs/guide.md#trash)
 
+**Export one note or a selection.** Choose Markdown, plain text, PDF or HTML. Multiple notes download together in a ZIP. [Export guide](docs/guide.md#exporting-notes)
+
 **Write and preview.** Use the pencil to edit and the eye to preview Markdown. On Mac, paste an image with **⌘V**. Images stay on the device where you added them.
 
-**Keep a running list.** Press Enter to continue a numbered list or add an unchecked task. Press Enter on an empty item to finish. In preview, drag a task by its handle on Mac or hold and drag on Android. [Editing tips →](docs/guide.md#writing-and-checklists)
+**Keep a running list.** Press Enter to continue a numbered list or add an unchecked task. Press Enter on an empty item to finish. Delete a numbered line and the following items renumber automatically. In preview, drag a task by its handle on Mac or hold and drag on Android. [Editing tips →](docs/guide.md#writing-and-checklists)
 
 **Put important notes first.** Pin a note, sort by title or date, or choose **Custom** and drag cards into place. Choose Custom on each paired device to see the same order.
 
@@ -53,7 +55,7 @@ Write offline on Android and Apple silicon Macs. Keep readable Markdown files an
 | Switch between writing and preview | ⌘⇧P |
 | Refresh synced notes | ⌘R |
 | Import | ⌘O |
-| Export the open note as Markdown | ⌘⇧S |
+| Choose an export format for the open note | ⌘⇧S |
 | Settings | ⌘, |
 
 </details>

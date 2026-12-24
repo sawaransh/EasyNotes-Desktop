@@ -141,7 +141,7 @@ fun HomeView (
     }
     var showExportSheet by remember { mutableStateOf(false) }
     val exportSelected = rememberNoteExporter(onSuccess = { viewModel.selectedNotes.clear() })
-    if (showExportSheet && viewModel.selectedNotes.isNotEmpty() && !viewModel.isVaultMode.value) {
+    if (showExportSheet && viewModel.selectedNotes.isNotEmpty() && !viewModel.isVaultMode.value && viewModel.selectedNotes.none { it.encrypted }) {
         val snapshot = viewModel.selectedNotes.toList()
         ExportFormatSheet(
             title = if (snapshot.size == 1) stringResource(R.string.export_note_title) else "Export ${snapshot.size} notes (ZIP)",
@@ -164,7 +164,7 @@ fun HomeView (
                     selectedNotes = viewModel.selectedNotes,
                     allNotes = visible,
                     settingsModel = settingsModel,
-                    canExport = !viewModel.isVaultMode.value,
+                    canExport = !viewModel.isVaultMode.value && viewModel.selectedNotes.none { it.encrypted },
                     onExportClick = { showExportSheet = true },
                     onPinClick = { viewModel.pinOrUnpinNotes() },
                     onDeleteClick = { viewModel.toggleIsDeleteMode(true) },

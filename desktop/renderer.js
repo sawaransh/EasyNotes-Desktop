@@ -548,7 +548,7 @@ $('info').onclick = () => {
 const exportFormats = [
   ['md', 'Markdown (.md)', 'Keep formatting, checklists, and links', 'description'],
   ['txt', 'Plain Text (.txt)', 'Clean text readable in any editor', 'notes'],
-  ['pdf', 'PDF (.pdf)', 'Formatted document ready to print or share', 'picture_as_pdf'],
+  ['pdf', 'PDF (.pdf)', 'Best for Western European text. Use HTML for other scripts or emoji.', 'picture_as_pdf'],
   ['html', 'HTML (.html)', 'Standalone web page with styling and images', 'code'],
 ]
 function openExportDialog(heading, runExport) {

@@ -64,7 +64,7 @@ enum class ExportFormat(
 ) {
     MARKDOWN("md", "text/markdown", "Markdown", "Markdown (.md)", "Keep formatting, checklists, and links"),
     TEXT("txt", "text/plain", "Plain Text", "Plain Text (.txt)", "Clean text readable in any editor"),
-    PDF("pdf", "application/pdf", "PDF", "PDF (.pdf)", "Formatted document ready to print or share"),
+    PDF("pdf", "application/pdf", "PDF", "PDF (.pdf)", "Best for Western European text. Use HTML for other scripts or emoji."),
     HTML("html", "text/html", "HTML", "HTML (.html)", "Standalone web page with styling"),
 }
 
@@ -757,8 +757,9 @@ fun rememberNoteExporter(
     var pendingFormat by remember { mutableStateOf(ExportFormat.MARKDOWN) }
 
     fun writeToUri(uri: Uri?) {
-        if (uri == null || pendingNotes.isEmpty()) return
         val notes = pendingNotes
+        pendingNotes = emptyList()
+        if (uri == null || notes.isEmpty()) return
         val format = pendingFormat
         scope.launch {
             val ok = withContext(Dispatchers.IO) {

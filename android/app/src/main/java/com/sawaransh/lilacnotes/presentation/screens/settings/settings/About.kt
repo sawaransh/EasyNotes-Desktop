@@ -46,7 +46,7 @@ import kotlinx.coroutines.launch
             item {
                 Text("Lilac Notes " + BuildConfig.VERSION_NAME.substringBefore('-') + " · Android",Modifier.padding(12.dp))
                 Heading("What’s new in this version")
-                Text("Restore deleted notes from Settings → Trash for 30 days. Support and GitHub updates now have dedicated controls.",Modifier.padding(horizontal=12.dp))
+                Text("Export notes as Markdown, text, PDF or HTML. Select several notes for a ZIP. Numbered lists now adjust when you remove a line.",Modifier.padding(horizontal=12.dp))
                 Heading("GitHub updates")
                 Card { UpdateSettings() }
                 Link("View release on GitHub",ConnectionConst.GITHUB_SOURCE_CODE + "/releases/latest")
