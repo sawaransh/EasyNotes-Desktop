@@ -1,5 +1,6 @@
 mod cloud;
 mod db;
+mod export;
 mod files;
 mod markdown;
 mod merge;
@@ -220,7 +221,27 @@ fn dispatch(w: WebviewWindow, op: &str, arg: V) -> Result<V> {
             return Ok(json!(changed));
         }
         "exportAll" => return files::export(root, None),
-        "exportFile" => return files::export(root, arg.as_str()),
+        "exportFile" => {
+            if let Some(id) = arg.as_str() {
+                return files::export_one(root, id, "md");
+            }
+            return files::export_one(
+                root,
+                arg["id"].as_str().unwrap_or(""),
+                arg["format"].as_str().unwrap_or("md"),
+            );
+        }
+        "exportSelected" => {
+            let ids: Vec<String> = arg["ids"]
+                .as_array()
+                .map(|list| {
+                    list.iter()
+                        .filter_map(|v| v.as_str().map(String::from))
+                        .collect()
+                })
+                .unwrap_or_default();
+            return files::export_many(root, &ids, arg["format"].as_str().unwrap_or("md"));
+        }
         "photo" | "pickPhoto" | "pastePhoto" => return files::photo(root, op, &arg),
         "copy" => {
             use std::{
@@ -338,7 +359,7 @@ fn menu(app: &AppHandle) -> tauri::Result<tauri::menu::Menu<tauri::Wry>> {
         .item(&item("newNote", "New Note", "Cmd+N")?)
         .item(&item("widget", "Quick Note Widget", "Cmd+Shift+K")?)
         .item(&item("importNotes", "Import…", "Cmd+O")?)
-        .item(&item("exportNote", "Export Markdown…", "Cmd+Shift+S")?)
+        .item(&item("exportNote", "Export Note…", "Cmd+Shift+S")?)
         .separator()
         .close_window()
         .build()?;
