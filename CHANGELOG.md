@@ -2,6 +2,13 @@
 
 [Latest downloads](README.md#downloads) · [Update instructions](docs/guide.md#updates) · [All releases](https://github.com/sawaransh/LilacNotes/releases)
 
+## [1.5.0](https://github.com/sawaransh/LilacNotes/releases/tag/v1.5.0) · 24 December 2026
+
+- Export notes on Mac in Markdown (`.md`), Plain Text (`.txt`), PDF (`.pdf`), or self-contained HTML (`.html`) from the note menu, `⌘⇧S`, or the library selection bar (exporting multiple selected notes as a ZIP).
+- Scroll long note tiles directly in read-only mode without opening the editor, with smooth top and bottom fade cues replacing cut-off text.
+- Removing a line in a numbered list automatically renumbers the following items while preserving separators, zero-padding, nested lists, and Undo.
+- Fixed top-row note tiles clipping their upper border when hovered.
+
 ## [1.4.1](https://github.com/sawaransh/LilacNotes/releases/tag/v1.4.1)
 
 - Open Trash directly from Settings on Android and Mac. Each device keeps deleted notes for 30 days.
