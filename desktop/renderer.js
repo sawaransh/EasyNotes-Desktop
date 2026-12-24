@@ -170,7 +170,7 @@ function selection() {
   $('newNote').hidden = inTrash || active
   $('count').textContent = active ? selected.size : 'Trash'
   $('cancel').firstChild.textContent = active ? 'close' : 'arrow_back'
-  $('pin').hidden = $('trash').hidden = inTrash
+  $('pin').hidden = $('trash').hidden = $('exportSelected').hidden = inTrash || !active
   $('restore').hidden = !inTrash || !active
   $('all').disabled = active && selected.size === filtered().length
   const pinned = notes.filter((n) => selected.has(n.id)).every((n) => n.pinned)
@@ -493,13 +493,52 @@ $('info').onclick = () => {
   }
   modal('Information', items)
 }
+const exportFormats = [
+  ['md', 'Markdown (.md)', 'Keep formatting, checklists, and links', 'description'],
+  ['txt', 'Plain Text (.txt)', 'Clean text readable in any editor', 'notes'],
+  ['pdf', 'PDF (.pdf)', 'Formatted document ready to print or share', 'picture_as_pdf'],
+  ['html', 'HTML (.html)', 'Standalone web page with styling and images', 'code'],
+]
+function openExportDialog(heading, runExport) {
+  const list = make('div', 'export-options')
+  for (const [format, label, detail, icon] of exportFormats) {
+    const b = make('button')
+    b.type = 'button'
+    b.dataset.format = format
+    const meta = make('span', 'export-meta')
+    meta.append(make('strong', '', label), make('small', '', detail))
+    b.append(make('i', '', icon), meta)
+    b.onclick = async () => {
+      $('modal').close()
+      try {
+        if (await runExport(format)) toast('Exported as ' + label.split(' (')[0] + '.')
+      } catch {
+        toast('Could not export the note.')
+      }
+    }
+    list.append(b)
+  }
+  modal(heading, list)
+}
+$('exportSelected').onclick = () => {
+  const ids = [...selected]
+  if (!ids.length) return
+  openExportDialog(
+    ids.length === 1 ? 'Export note' : 'Export ' + ids.length + ' notes (ZIP)',
+    async (format) => {
+      const ok = await api.exportSelected(ids, format)
+      if (ok) {
+        selected.clear()
+        selection()
+      }
+      return ok
+    },
+  )
+}
 $('exportNote').onclick = async () => {
   if (!current || !await flush() || !current.rev) return
-  try {
-    await api.exportFile(current.id)
-  } catch {
-    toast('Could not export the note.')
-  }
+  const id = current.id
+  openExportDialog('Export note', (format) => api.exportFile(id, format))
 }
 async function importNotes() {
   if (!await flush()) return

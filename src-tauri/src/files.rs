@@ -79,37 +79,55 @@ pub fn name(n: &V) -> String {
         })
         .collect()
 }
-pub fn export(root: &Path, id: Option<&str>) -> Result<V> {
+pub fn export_one(root: &Path, id: &str, format: &str) -> Result<V> {
+    let fmt = crate::export::Format::parse(format)?;
     let db = open(root)?;
-    if let Some(id) = id {
-        let n = lookup(&db, id)?.ok_or_else(|| anyhow::anyhow!("Unknown note"))?;
-        let Some(path) = FileDialog::new()
-            .set_file_name(format!("{}.md", name(&n)))
-            .save_file()
-        else {
-            return Ok(json!(false));
-        };
-        fs::write(path, crate::markdown::render(&n))?;
-    } else {
-        let Some(path) = FileDialog::new()
-            .set_file_name("Lilac Notes.zip")
-            .save_file()
-        else {
-            return Ok(json!(false));
-        };
-        let mut used = HashSet::new();
-        let mut archive = zip::ZipWriter::new(Cursor::new(Vec::new()));
-        for n in all(&db)?.iter().filter(|n| n["deleted"] == false) {
-            let title = name(n);
-            let mut file = format!("{title}.md");
-            let mut index = 1;
-            while !used.insert(file.to_lowercase()) {
-                index += 1;
-                file = format!("{title} ({index}).md")
-            }
-            archive.start_file(file, zip::write::SimpleFileOptions::default())?;
-            let content = crate::markdown::render(n);
-            archive.write_all(content.as_bytes())?;
+    let n = lookup(&db, id)?.ok_or_else(|| anyhow::anyhow!("Unknown note"))?;
+    let Some(path) = FileDialog::new()
+        .add_filter(fmt.filter_name(), &[fmt.ext()])
+        .set_file_name(format!("{}.{}", name(&n), fmt.ext()))
+        .save_file()
+    else {
+        return Ok(json!(false));
+    };
+    fs::write(path, crate::export::render_note(root, &n, fmt)?)?;
+    Ok(json!(true))
+}
+pub fn export_many(root: &Path, ids: &[String], format: &str) -> Result<V> {
+    if ids.len() == 1 {
+        return export_one(root, &ids[0], format);
+    }
+    let fmt = crate::export::Format::parse(format)?;
+    let db = open(root)?;
+    let wanted: HashSet<&str> = ids.iter().map(String::as_str).collect();
+    let targets: Vec<V> = all(&db)?
+        .into_iter()
+        .filter(|n| n["deleted"] == false && n["id"].as_str().is_some_and(|id| wanted.contains(id)))
+        .collect();
+    ensure!(!targets.is_empty(), "No notes selected");
+    let Some(path) = FileDialog::new()
+        .add_filter("ZIP Archive", &["zip"])
+        .set_file_name(format!("Lilac Notes ({}).zip", fmt.ext()))
+        .save_file()
+    else {
+        return Ok(json!(false));
+    };
+    let mut used = HashSet::new();
+    let mut archive = zip::ZipWriter::new(Cursor::new(Vec::new()));
+    let ext = fmt.ext();
+    for n in &targets {
+        let title = name(n);
+        let mut file = format!("{title}.{ext}");
+        let mut index = 1;
+        while !used.insert(file.to_lowercase()) {
+            index += 1;
+            file = format!("{title} ({index}).{ext}")
+        }
+        archive.start_file(file, zip::write::SimpleFileOptions::default())?;
+        let bytes = crate::export::render_note(root, n, fmt)?;
+        archive.write_all(&bytes)?;
+        if fmt == crate::export::Format::Markdown {
+            let content = String::from_utf8_lossy(&bytes);
             for id in crate::markdown::attachments(&content) {
                 let file = format!("attachments/{id}.png");
                 let path = root.join(&file);
@@ -119,8 +137,44 @@ pub fn export(root: &Path, id: Option<&str>) -> Result<V> {
                 }
             }
         }
-        fs::write(path, archive.finish()?.into_inner())?;
     }
+    fs::write(path, archive.finish()?.into_inner())?;
+    Ok(json!(true))
+}
+pub fn export(root: &Path, id: Option<&str>) -> Result<V> {
+    if let Some(id) = id {
+        return export_one(root, id, "md");
+    }
+    let db = open(root)?;
+    let Some(path) = FileDialog::new()
+        .set_file_name("Lilac Notes.zip")
+        .save_file()
+    else {
+        return Ok(json!(false));
+    };
+    let mut used = HashSet::new();
+    let mut archive = zip::ZipWriter::new(Cursor::new(Vec::new()));
+    for n in all(&db)?.iter().filter(|n| n["deleted"] == false) {
+        let title = name(n);
+        let mut file = format!("{title}.md");
+        let mut index = 1;
+        while !used.insert(file.to_lowercase()) {
+            index += 1;
+            file = format!("{title} ({index}).md")
+        }
+        archive.start_file(file, zip::write::SimpleFileOptions::default())?;
+        let content = crate::markdown::render(n);
+        archive.write_all(content.as_bytes())?;
+        for id in crate::markdown::attachments(&content) {
+            let file = format!("attachments/{id}.png");
+            let path = root.join(&file);
+            if path.is_file() && !path.is_symlink() && used.insert(file.clone()) {
+                archive.start_file(file, zip::write::SimpleFileOptions::default())?;
+                archive.write_all(&fs::read(path)?)?;
+            }
+        }
+    }
+    fs::write(path, archive.finish()?.into_inner())?;
     Ok(json!(true))
 }
 fn read(path: &Path) -> Result<Vec<V>> {

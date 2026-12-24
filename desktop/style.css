@@ -866,6 +866,39 @@ dialog input {
   font-weight: 500;
   color: var(--fg);
 }
+.export-options {
+  display: grid;
+  gap: 8px;
+}
+.export-options button {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  border-radius: 14px;
+  background: var(--bg);
+  color: var(--fg);
+  padding: 12px 14px;
+  min-height: 54px;
+  gap: 12px;
+}
+.export-options button i {
+  color: var(--primary);
+  font-size: 21px;
+}
+.export-options .export-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.export-options strong {
+  font-weight: 500;
+  color: var(--fg);
+}
+.export-options small {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--sub);
+}
 #syncDialog {width:min(456px,94vw)}
 #syncDialog summary {cursor:pointer;font-weight:500;color:var(--primary);padding:12px 0}
 #syncDialog details {margin-top:10px;border-top:1px solid var(--outline)}
