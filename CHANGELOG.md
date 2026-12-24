@@ -2,6 +2,13 @@
 
 [Latest downloads](README.md#downloads) · [Update instructions](docs/guide.md#updates) · [All releases](https://github.com/sawaransh/LilacNotes/releases)
 
+## [1.7.1](https://github.com/sawaransh/LilacNotes/releases/tag/v1.7.1) · 25 December 2026
+
+- **Fluid, GPU-accelerated Desktop UI & animations.** Switched masonry card positioning to GPU `translate3d` transforms so resizing and Grid/List toggles glide smoothly without layout reflows. Removed dead ripple DOM mutations on click and fixed Settings switches to animate cleanly in place without rebuilding the DOM.
+- **Thoughtful Desktop interactions.** Added floating hover quick-actions (Pin / Delete) on note cards, a single-row frosted formatting bar (replacing 4-page pagination arrows), animated sliding pill indicators on the Edit/Preview and Sync method switchers, strikethrough completion feedback on checklist tasks, frosted glass dropdown menus, custom subtle macOS scrollbars, and `⌘K` / `⌘F` search shortcut hints.
+- **Bug fix.** Removed a duplicate export button in the desktop multi-select bar.
+- **Android parity release.** Ships matching version `1.7.1` (`versionCode 30`) with Google Drive, Wi-Fi, and Private Relay sync and seamless conflict-free merging.
+
 ## [1.7.0](https://github.com/sawaransh/LilacNotes/releases/tag/v1.7.0) · 25 December 2026
 
 - **One-tap Google Drive sync (`appDataFolder`).** Sign in with Google on Mac and Android to sync seamlessly through your own private hidden Drive app folder — works over any network even when your Mac is off, with zero server setup. Users now have three clean sync options: **Google Drive**, **Local Wi-Fi**, and **Private Relay**.

@@ -150,15 +150,17 @@ function syncScrollFade(
   el.classList.toggle('fade-top', overflow && top > 2)
   el.classList.toggle('fade-bottom', overflow && top + ch < sh - 2)
 }
-function layout() {
+function layout(instant = false) {
   if ($('home').hidden) return
   for (const grid of document.querySelectorAll('.grid')) {
     const width = grid.clientWidth
-    const count = prefs.grid ? Math.max(2, Math.min(5, Math.floor((width + 12) / 278))) : 1
+    const count = prefs.grid ? Math.max(2, Math.min(5, Math.floor((width + 14) / 272))) : 1
+    const gap = 14
     const columns = Array(count).fill(0)
-    const w = (width - (count - 1) * 12) / count
+    const w = (width - (count - 1) * gap) / count
+    if (instant) grid.classList.add('no-anim')
     for (const el of grid.children) el.style.width = w + 'px'
-    // Batch layout reads before updating positions to avoid a reflow per card.
+    // Batch all DOM measurements before writing GPU transforms to eliminate reflow thrash.
     const metrics = Array.from(grid.children, (el) => [
       el.offsetHeight,
       Array.from(el.querySelectorAll('.md'), (md) => [
@@ -173,12 +175,18 @@ function layout() {
     for (const el of grid.children) {
       const [height, parts] = metrics[index++]
       const column = columns.indexOf(Math.min(...columns))
-      el.style.left = (w + 12) * column + 'px'
-      el.style.top = columns[column] + 'px'
-      columns[column] += height + 12
+      const x = Math.round((w + gap) * column)
+      const y = Math.round(columns[column])
+      el.style.setProperty('--x', x + 'px')
+      el.style.setProperty('--y', y + 'px')
+      columns[column] += height + gap
       for (const [md, overflow, top, ch, sh] of parts) syncScrollFade(md, overflow, top, ch, sh)
     }
-    grid.style.height = Math.max(...columns) + 'px'
+    grid.style.height = Math.max(0, ...columns) + 'px'
+    if (instant) {
+      grid.offsetHeight
+      grid.classList.remove('no-anim')
+    }
   }
 }
 let layoutRaf = 0
@@ -320,6 +328,39 @@ function cardFor(n) {
   card.setAttribute('role', 'button')
   const stats = !inTrash ? taskStats(n.body) : null
   const when = formatRelative(n.modified || n.created)
+  if (!inTrash) {
+    const quick = make('div', 'card-actions')
+    const pinBtn = make('button', 'card-act')
+    pinBtn.type = 'button'
+    pinBtn.title = n.pinned ? 'Unpin' : 'Pin'
+    pinBtn.setAttribute('aria-label', pinBtn.title)
+    pinBtn.append(make('i', n.pinned ? '' : 'outline', 'push_pin'))
+    pinBtn.onclick = async (e) => {
+      e.stopPropagation()
+      const saved = await api.save({ ...n, base: n, pinned: !n.pinned })
+      if (!saved) return toast('Could not update note.')
+      notes = await api.list()
+      render()
+      toast(saved.pinned ? 'Pinned' : 'Unpinned')
+    }
+    const delBtn = make('button', 'card-act danger')
+    delBtn.type = 'button'
+    delBtn.title = 'Delete'
+    delBtn.setAttribute('aria-label', 'Delete')
+    delBtn.append(make('i', 'outline', 'delete'))
+    delBtn.onclick = (e) => {
+      e.stopPropagation()
+      confirmDelete(async () => {
+        const saved = await api.save({ ...n, base: n, deleted: true })
+        if (!saved) return toast('Could not delete note.')
+        notes = await api.list()
+        render()
+        toast('Moved to Trash')
+      })
+    }
+    quick.append(pinBtn, delBtn)
+    card.append(quick)
+  }
   if (inTrash || n.reviews?.length || n.pinned || stats) {
     const meta = make('div', 'card-meta')
     if (inTrash) meta.append(make('small', 'pending', 'Expires ' + new Date(n.modified + 30 * 86400000).toLocaleDateString()))
@@ -374,7 +415,7 @@ function cardFor(n) {
   card.onpointerdown = (e) => {
     long = scrolled = false
     pressing = true
-    if (e.button !== 0 || e.target.closest('a,input') || onScrollbar(e)) {
+    if (e.button !== 0 || e.target.closest('a,input,button') || onScrollbar(e)) {
       if (onScrollbar(e)) scrolled = true
       return
     }
@@ -393,7 +434,7 @@ function cardFor(n) {
     select(n.id, true)
   }
   card.onclick = (e) => {
-    if (long || scrolled || e.target.closest('a,input') || onScrollbar(e)) {
+    if (long || scrolled || e.target.closest('a,input,button') || onScrollbar(e)) {
       scrolled = false
       return
     }
@@ -458,11 +499,17 @@ function render(animate = false) {
       pinned.length ? 'Others' : '',
     )
   }
-  layout()
+  layout(true)
   selection()
   requestAnimationFrame(fillCards)
   if (animate && effects())
-    root.animate([{ opacity: 0.1, transform: 'translateY(9px)' }, {}], { duration: 220 })
+    root.animate(
+      [
+        { opacity: 0, transform: 'translate3d(0, 8px, 0)' },
+        { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+      ],
+      { duration: 220, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+    )
 }
 async function home(clear = false) {
   if (!await flush()) return
@@ -614,6 +661,7 @@ function applyMode(preview) {
   updateEditorMeta()
   $('write').classList.toggle('active', !reading)
   $('preview').classList.toggle('active', reading)
+  $('modes').dataset.mode = reading ? 'preview' : 'write'
   if (reading) {
     renderNote($('readTitle'), current.title, 'title')
     renderNote($('readBody'), current.body, 'body')

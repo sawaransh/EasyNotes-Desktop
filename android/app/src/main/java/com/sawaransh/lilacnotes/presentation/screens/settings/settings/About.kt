@@ -46,7 +46,7 @@ import kotlinx.coroutines.launch
             item {
                 Text("Lilac Notes " + BuildConfig.VERSION_NAME.substringBefore('-') + " · Android",Modifier.padding(12.dp))
                 Heading("What’s new in this version")
-                Text("One-tap Google Drive sync (plus Wi-Fi and Private Relay), seamless Google Keep–style auto-merging with zero manual conflict popups, and content deduplication so re-pairing never duplicates notes.",Modifier.padding(horizontal=12.dp))
+                Text("Fluid GPU-animated desktop card layout, hover quick-actions, frosted single-row formatting bar, sliding segmented pills, and matching Android release alongside one-tap Google Drive sync.",Modifier.padding(horizontal=12.dp))
                 Heading("GitHub updates")
                 Card { UpdateSettings() }
                 Link("View release on GitHub",ConnectionConst.GITHUB_SOURCE_CODE + "/releases/latest")

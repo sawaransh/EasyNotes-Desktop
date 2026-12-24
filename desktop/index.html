@@ -16,6 +16,7 @@
     <header id="searchBar">
     <label for="search"><i>search</i></label>
     <input id="search" type="text" placeholder="Search notes" aria-label="Search notes" autocomplete="off">
+    <kbd id="searchHint" aria-hidden="true">⌘F</kbd>
     <button id="clear" title="Clear" hidden><i>close</i></button>
     <button id="refresh" title="Refresh notes" aria-label="Refresh notes" hidden><i>refresh</i></button>
     <button id="syncPill" class="sync-pill" title="Sync status" aria-label="Sync status" hidden><span class="dot"></span><span id="syncPillText">Synced</span></button>
@@ -40,9 +41,8 @@
   <header id="selection" hidden>
     <button id="cancel" title="Close"><i>close</i></button>
     <span id="count"></span>
-    <button id="exportSelected" title="Export selected"><i>file_download</i></button>
     <button id="pin" title="Pin"><i>push_pin</i></button>
-    <button id="exportSelected" title="Export"><i>file_download</i></button>
+    <button id="exportSelected" title="Export selected"><i>file_download</i></button>
     <button id="trash" title="Delete"><i>delete</i></button>
     <button id="restore" title="Restore"><i>restore_from_trash</i></button>
     <button id="all" title="Select all"><i>select_all</i></button>
@@ -75,8 +75,8 @@
     </div>
   </header>
   <section id="page">
-    <input id="title" placeholder="Name" aria-label="Name">
-    <textarea id="body" placeholder="Description" aria-label="Description"></textarea>
+    <input id="title" placeholder="Title" aria-label="Title">
+    <textarea id="body" placeholder="Start writing…" aria-label="Description"></textarea>
     <div id="readTitle" class="md" hidden></div>
     <article id="readBody" class="md" hidden></article>
   </section>

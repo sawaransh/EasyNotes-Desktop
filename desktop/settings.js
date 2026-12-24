@@ -151,10 +151,14 @@ function settingsPage(page = 'settings', keep = false) {
       }
       b.onclick = () => {
         if (typeof action === 'function') return action()
-        change(action, !prefs[action])
-        settingsPage(page, true)
-        const replacement = [...content.querySelectorAll('.setting')].find(el => el.querySelector('.text')?.firstChild?.textContent === title)
-        replacement?.focus({preventScroll:true})
+        const next = !prefs[action]
+        change(action, next)
+        b.setAttribute('aria-checked', String(next))
+        if (action === 'system' || action === 'amoled') {
+          settingsPage(page, true)
+          const replacement = [...content.querySelectorAll('.setting')].find(el => el.querySelector('.text')?.firstChild?.textContent === title)
+          replacement?.focus({preventScroll:true})
+        }
       }
       block.append(b)
     }
@@ -324,7 +328,10 @@ let pairing = ''
 let syncState,
   revealing = false
 function selectSyncTab(name) {
-  for (const tab of $('syncTabs').querySelectorAll('[data-tab]')) {
+  const tabs = [...$('syncTabs').querySelectorAll('[data-tab]')]
+  const idx = Math.max(0, tabs.findIndex(t => t.dataset.tab === name))
+  $('syncTabs').dataset.active = String(idx)
+  for (const tab of tabs) {
     tab.setAttribute('aria-selected', String(tab.dataset.tab === name))
   }
   for (const pane of dialog.querySelectorAll('.sync-pane')) {

@@ -39,6 +39,21 @@ async function insert([icon, , prefix, suffix]) {
   document.execCommand('insertText', false, prefix + selection + (suffix || ''))
   if (suffix) body.setSelectionRange(start + prefix.length, end + prefix.length)
 }
+const flatTools = [
+  ['format_bold', 'Bold (⌘B)', '**', '**'],
+  ['format_italic', 'Italic (⌘I)', '*', '*'],
+  ['format_underlined', 'Underline (⌘U)', '_', '_'],
+  ['strikethrough_s', 'Strikethrough', '~~', '~~'],
+  ['highlight', 'Highlight', '==', '=='],
+  null,
+  ['title', 'Heading', '# '],
+  ['format_list_bulleted', 'Bullet List', '- '],
+  ['check_box', 'Checklist', '- [ ] '],
+  ['format_quote', 'Quote', '> '],
+  ['code', 'Code Block', '```\n', '\n```'],
+  null,
+  ['image', 'Insert Image'],
+]
 function toolbar() {
   const active = document.activeElement === body && !reading && current
   $('undo').hidden = $('redo').hidden = !active
@@ -46,37 +61,23 @@ function toolbar() {
   if (!active) return
   $('undo').disabled = !document.queryCommandEnabled('undo')
   $('redo').disabled = !document.queryCommandEnabled('redo')
-  if ($('format').dataset.page === String(formatPage)) return
-  $('format').dataset.page = formatPage
+  if ($('format').dataset.built) return
+  $('format').dataset.built = '1'
   $('format').replaceChildren()
-  function tool(icon, title, fn, disabled) {
+  for (const item of flatTools) {
+    if (!item) {
+      $('format').append(make('span', 'fmt-sep'))
+      continue
+    }
     const b = make('button')
-    b.append(make('i', '', icon))
-    b.title = title
+    b.type = 'button'
+    b.append(make('i', '', item[0]))
+    b.title = item[1]
+    b.setAttribute('aria-label', item[1])
     b.onmousedown = (e) => e.preventDefault()
-    b.onclick = fn
-    b.disabled = !!disabled
+    b.onclick = () => insert(item)
     $('format').append(b)
   }
-  tool(
-    'arrow_back_ios_new',
-    'Previous',
-    () => {
-      formatPage--
-      toolbar()
-    },
-    formatPage === 0,
-  )
-  for (const item of tools[formatPage]) tool(item[0], item[1], () => insert(item))
-  tool(
-    'arrow_forward_ios',
-    'Next',
-    () => {
-      formatPage++
-      toolbar()
-    },
-    formatPage === tools.length - 1,
-  )
 }
 for (const key of ['undo', 'redo']) {
   $(key).onmousedown = (e) => e.preventDefault()
@@ -190,6 +191,11 @@ document.addEventListener('keydown', (e) => {
     return
   }
   if (!current && !$('home').hidden && document.activeElement !== $('search')) {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault()
+      $('search').focus()
+      return
+    }
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'a') {
       e.preventDefault()
       $('all').click()
@@ -278,32 +284,6 @@ await api.command(async (id) => {
       importNotes()
   }
 })
-
-// Material touch feedback follows the press origin, including on the card grid.
-document.addEventListener(
-  'pointerdown',
-  (event) => {
-    const target = event.target.closest('button,.card')
-    if (!target || !effects() || event.button !== 0 || event.target.matches('input')) return
-    const rect = target.getBoundingClientRect()
-    const x = event.clientX - rect.left,
-      y = event.clientY - rect.top
-    const radius = Math.hypot(Math.max(x, rect.width - x), Math.max(y, rect.height - y))
-    const wave = make('span', 'ripple')
-    wave.setAttribute('aria-hidden', 'true')
-    wave.style.cssText =
-      'left:' + x + 'px;top:' + y + 'px;width:' + 2 * radius + 'px;height:' + 2 * radius + 'px'
-    target.append(wave)
-    wave.animate(
-      [
-        { opacity: 0.13, transform: 'translate(-50%,-50%) scale(0)' },
-        { opacity: 0, transform: 'translate(-50%,-50%) scale(1)' },
-      ],
-      { duration: 380, easing: 'ease-out' },
-    ).onfinish = () => wave.remove()
-  },
-  true,
-)
 
 body.addEventListener('paste', async event => {
   if (!prefs.markdown || !current || reading || inTrash) return
