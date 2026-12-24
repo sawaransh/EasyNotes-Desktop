@@ -4,10 +4,10 @@
 
 ## [1.5.0](https://github.com/sawaransh/LilacNotes/releases/tag/v1.5.0) · 24 December 2026
 
-- Export notes on Mac in Markdown (`.md`), Plain Text (`.txt`), PDF (`.pdf`), or self-contained HTML (`.html`) from the note menu, `⌘⇧S`, or the library selection bar (exporting multiple selected notes as a ZIP).
-- Scroll long note tiles directly in read-only mode without opening the editor, with smooth top and bottom fade cues replacing cut-off text.
-- Removing a line in a numbered list automatically renumbers the following items while preserving separators, zero-padding, nested lists, and Undo.
-- Fixed top-row note tiles clipping their upper border when hovered.
+- Export notes on Mac and Android in Markdown (`.md`), Plain Text (`.txt`), PDF (`.pdf`), or self-contained HTML (`.html`) from the note menu (`⌘⇧S` on Mac) or the library selection bar (exporting multiple selected notes as a ZIP).
+- Scroll long note tiles directly in read-only mode on Mac without opening the editor, with smooth top and bottom fade cues replacing cut-off text.
+- Removing a line in a numbered list automatically renumbers the following items on Mac and Android while preserving separators, zero-padding, nested lists, and Undo.
+- Fixed top-row note tiles clipping their upper border when hovered on Mac.
 
 ## [1.4.1](https://github.com/sawaransh/LilacNotes/releases/tag/v1.4.1)
 

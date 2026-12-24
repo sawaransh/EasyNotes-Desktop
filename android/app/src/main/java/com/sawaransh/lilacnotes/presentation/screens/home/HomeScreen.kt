@@ -32,7 +32,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.FileDownload
 import androidx.compose.material.icons.rounded.Search
+import com.sawaransh.lilacnotes.presentation.screens.edit.ExportFormatSheet
+import com.sawaransh.lilacnotes.presentation.screens.edit.rememberNoteExporter
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -136,6 +139,19 @@ fun HomeView (
             it.name.contains(query, true) || it.description.contains(query, true)
         }
     }
+    var showExportSheet by remember { mutableStateOf(false) }
+    val exportSelected = rememberNoteExporter(onSuccess = { viewModel.selectedNotes.clear() })
+    if (showExportSheet && viewModel.selectedNotes.isNotEmpty() && !viewModel.isVaultMode.value) {
+        val snapshot = viewModel.selectedNotes.toList()
+        ExportFormatSheet(
+            title = if (snapshot.size == 1) stringResource(R.string.export_note_title) else "Export ${snapshot.size} notes (ZIP)",
+            cornerRadius = settingsModel.settings.value.cornerRadius,
+            onDismiss = { showExportSheet = false },
+            onSelect = { format ->
+                exportSelected(snapshot.map { it.name to it.description }, format)
+            }
+        )
+    }
     MaterialScaffold(
         floatingActionButton = { NewNoteButton { onNoteClicked(it, viewModel.isVaultMode.value) } },
         topBar = {
@@ -148,6 +164,8 @@ fun HomeView (
                     selectedNotes = viewModel.selectedNotes,
                     allNotes = visible,
                     settingsModel = settingsModel,
+                    canExport = !viewModel.isVaultMode.value,
+                    onExportClick = { showExportSheet = true },
                     onPinClick = { viewModel.pinOrUnpinNotes() },
                     onDeleteClick = { viewModel.toggleIsDeleteMode(true) },
                     onSelectAllClick = { selectAllNotes(viewModel, visible) },
@@ -239,6 +257,8 @@ private fun SelectedNotesTopAppBar(
     selectedNotes: List<Note>,
     allNotes: List<Note>,
     settingsModel: SettingsViewModel,
+    canExport: Boolean = true,
+    onExportClick: () -> Unit = {},
     onPinClick: () -> Unit,
     onDeleteClick: () -> Unit,
     onSelectAllClick: () -> Unit,
@@ -276,6 +296,11 @@ private fun SelectedNotesTopAppBar(
         actions = {
             Row {
                 PinButton(isPinned = selectedNotes.all { it.pinned }, onClick = onPinClick)
+                if (canExport) {
+                    IconButton(onClick = onExportClick) {
+                        Icon(Icons.Rounded.FileDownload, contentDescription = "Export")
+                    }
+                }
                 DeleteButton(onClick =  {deletelaert = true})
                 SelectAllButton(
                     enabled = selectedNotes.size != allNotes.size,

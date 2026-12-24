@@ -23,6 +23,7 @@ import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.FileDownload
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Numbers
 import androidx.compose.material.icons.rounded.PushPin
@@ -40,7 +41,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -100,19 +105,32 @@ fun EditNoteView(
 
 
     val coroutineScope = rememberCoroutineScope()
+    var showExportSheet by remember { mutableStateOf(false) }
+    val exportNote = rememberNoteExporter()
+
+    if (showExportSheet) {
+        ExportFormatSheet(
+            title = stringResource(R.string.export_note_title),
+            cornerRadius = settingsViewModel.settings.value.cornerRadius,
+            onDismiss = { showExportSheet = false },
+            onSelect = { format ->
+                exportNote(listOf(viewModel.noteName.value.text to viewModel.noteDescription.value.text), format)
+            }
+        )
+    }
 
     MaterialScaffold(
         topBar = { Column {
-            if (!settingsViewModel.settings.value.minimalisticMode) TopBar(pagerState, coroutineScope,onClickBack, viewModel)
+            if (!settingsViewModel.settings.value.minimalisticMode) TopBar(pagerState, coroutineScope, onClickBack, viewModel, onExportClick = { showExportSheet = true })
             Review(viewModel)
         } },
-        content = { PagerContent(pagerState, viewModel, settingsViewModel, onClickBack) }
+        content = { PagerContent(pagerState, viewModel, settingsViewModel, onClickBack, onExportClick = { showExportSheet = true }) }
     )
 }
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun TopBarActions(pagerState: PagerState, onClickBack: () -> Unit, viewModel: EditViewModel) {
+fun TopBarActions(pagerState: PagerState, onClickBack: () -> Unit, viewModel: EditViewModel, onExportClick: () -> Unit = {}) {
     val context = LocalContext.current
 
     when (pagerState.currentPage) {
@@ -166,6 +184,15 @@ fun TopBarActions(pagerState: PagerState, onClickBack: () -> Unit, viewModel: Ed
                             viewModel.toggleNoteInfoVisibility(true)
                         }
                     )
+                    DropdownMenuItem(
+                        enabled = viewModel.noteName.value.text.isNotBlank() || viewModel.noteDescription.value.text.isNotBlank(),
+                        text = { Text(stringResource(R.string.export_note)) },
+                        leadingIcon = { Icon(Icons.Rounded.FileDownload, contentDescription = "Export")},
+                        onClick = {
+                            viewModel.toggleEditMenuVisibility(false)
+                            onExportClick()
+                        }
+                    )
                 }
             }
         }
@@ -174,22 +201,22 @@ fun TopBarActions(pagerState: PagerState, onClickBack: () -> Unit, viewModel: Ed
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun PagerContent(pagerState: PagerState, viewModel: EditViewModel,settingsViewModel: SettingsViewModel, onClickBack: () -> Unit) {
+fun PagerContent(pagerState: PagerState, viewModel: EditViewModel, settingsViewModel: SettingsViewModel, onClickBack: () -> Unit, onExportClick: () -> Unit = {}) {
     HorizontalPager(
         state = pagerState,
         modifier = Modifier.imePadding(),
         userScrollEnabled = !settingsViewModel.settings.value.disableSwipeInEditMode
     ) { page ->
         when (page) {
-            0 -> EditScreen(viewModel, settingsViewModel, pagerState, onClickBack)
-            1 -> PreviewScreen(viewModel, settingsViewModel, pagerState, onClickBack)
+            0 -> EditScreen(viewModel, settingsViewModel, pagerState, onClickBack, onExportClick)
+            1 -> PreviewScreen(viewModel, settingsViewModel, pagerState, onClickBack, onExportClick)
         }
     }
 }
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable
-fun TopBar(pagerState: PagerState,coroutineScope: CoroutineScope, onClickBack: () -> Unit, viewModel: EditViewModel) {
+fun TopBar(pagerState: PagerState, coroutineScope: CoroutineScope, onClickBack: () -> Unit, viewModel: EditViewModel, onExportClick: () -> Unit = {}) {
     CenterAlignedTopAppBar(
         colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
         title = { ModeButton(pagerState, coroutineScope) },
@@ -201,7 +228,7 @@ fun TopBar(pagerState: PagerState,coroutineScope: CoroutineScope, onClickBack: (
                 }
             }
      },
-        actions = { TopBarActions(pagerState,  onClickBack, viewModel) }
+        actions = { TopBarActions(pagerState, onClickBack, viewModel, onExportClick) }
     )
 }
 
@@ -268,6 +295,7 @@ fun MinimalisticMode(
     isEnabled: Boolean, pagerState: PagerState,
     isExtremeAmoled: Boolean,
     showOnlyDescription: Boolean = false,
+    onExportClick: () -> Unit = {},
     onClickBack: () -> Unit, content: @Composable () -> Unit,
 ) {
     val coroutineScope = rememberCoroutineScope()
@@ -281,7 +309,7 @@ fun MinimalisticMode(
             if (isEnabled) NavigationIcon(onClickBack)
             if (isEnabled && viewModel.isDescriptionInFocus.value) UndoButton { viewModel.undo() }
             content()
-            if (isEnabled) TopBarActions(pagerState,  onClickBack, viewModel)
+            if (isEnabled) TopBarActions(pagerState, onClickBack, viewModel, onExportClick)
             if (isEnabled) ModeButton(pagerState, coroutineScope, isMinimalistic = true, isExtremeAmoled = isExtremeAmoled) } else {
             Column {
                 Row(
@@ -290,7 +318,7 @@ fun MinimalisticMode(
                     if (isEnabled) NavigationIcon(onClickBack)
                     Spacer(modifier = Modifier.weight(1f))
                     if (isEnabled) ModeButton(pagerState, coroutineScope, isMinimalistic = true, isExtremeAmoled = isExtremeAmoled)
-                    if (isEnabled) TopBarActions(pagerState,  onClickBack, viewModel)
+                    if (isEnabled) TopBarActions(pagerState, onClickBack, viewModel, onExportClick)
                 }
                 content()
             }
@@ -302,7 +330,7 @@ fun MinimalisticMode(
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
 @Composable
-fun EditScreen(viewModel: EditViewModel,settingsViewModel: SettingsViewModel, pagerState: PagerState,onClickBack: () -> Unit) {
+fun EditScreen(viewModel: EditViewModel, settingsViewModel: SettingsViewModel, pagerState: PagerState, onClickBack: () -> Unit, onExportClick: () -> Unit = {}) {
 
     Column(
         modifier = Modifier
@@ -319,6 +347,7 @@ fun EditScreen(viewModel: EditViewModel,settingsViewModel: SettingsViewModel, pa
                     isEnabled = settingsViewModel.settings.value.minimalisticMode,
                     pagerState = pagerState,
                     isExtremeAmoled = settingsViewModel.settings.value.extremeAmoledMode,
+                    onExportClick = onExportClick,
                     onClickBack = { onClickBack() }
                 ) {
                     println(settingsViewModel.settings.value.useMonoSpaceFont)
@@ -354,7 +383,7 @@ fun EditScreen(viewModel: EditViewModel,settingsViewModel: SettingsViewModel, pa
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun PreviewScreen(viewModel: EditViewModel, settingsViewModel: SettingsViewModel, pagerState: PagerState, onClickBack: () -> Unit) {
+fun PreviewScreen(viewModel: EditViewModel, settingsViewModel: SettingsViewModel, pagerState: PagerState, onClickBack: () -> Unit, onExportClick: () -> Unit = {}) {
     if (viewModel.isNoteInfoVisible.value) BottomModal(viewModel, settingsViewModel)
 
     val focusManager = LocalFocusManager.current
@@ -374,6 +403,7 @@ fun PreviewScreen(viewModel: EditViewModel, settingsViewModel: SettingsViewModel
                         isEnabled = settingsViewModel.settings.value.minimalisticMode,
                         pagerState = pagerState,
                         isExtremeAmoled = settingsViewModel.settings.value.extremeAmoledMode,
+                        onExportClick = onExportClick,
                         onClickBack = { onClickBack() }
                     ) {
                         MarkdownText(
@@ -405,6 +435,7 @@ fun PreviewScreen(viewModel: EditViewModel, settingsViewModel: SettingsViewModel
                     isEnabled = settingsViewModel.settings.value.minimalisticMode && !showOnlyDescription,
                     pagerState = pagerState,
                     showOnlyDescription = !showOnlyDescription,
+                    onExportClick = onExportClick,
                     onClickBack = { onClickBack() },
                 ) {
                     MarkdownText(
