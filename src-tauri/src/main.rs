@@ -2,6 +2,7 @@ mod cloud;
 mod db;
 mod export;
 mod files;
+mod gdrive;
 mod markdown;
 mod merge;
 mod update;
@@ -61,20 +62,43 @@ fn sync_status(app: &AppHandle, action: &str, arg: &V) -> Result<V> {
             "cloud-stop" => cloud::disconnect(root)?,
             "self-create" => cloud::create(root, arg)?,
             "cloud-join" => canceled = !cloud::join(root, arg.as_str().unwrap_or(""))?,
-            "cloud-now" | "disable" => {}
+            "gdrive-connect" => gdrive::connect(root, arg)?,
+            "gdrive-stop" => gdrive::disconnect(root)?,
+            "gdrive-now" | "cloud-now" | "disable" => {}
             _ => bail!("Unsupported sync action"),
         }
-        if action == "disable" || !get(&db, "cloud")?.is_empty() && !get(&db, "address")?.is_empty()
+        let has_gdrive = !get(&db, "gdrive")?.is_empty();
+        if action == "disable"
+            || (!get(&db, "cloud")?.is_empty() || has_gdrive) && !get(&db, "address")?.is_empty()
         {
             *s.host.lock().unwrap() = None;
             for key in ["token", "address", "last"] {
                 set(&db, key, "")?
             }
         }
-        if !canceled && !get(&db, "cloud")?.is_empty() {
+        if !canceled && has_gdrive {
+            let outcome = gdrive::sync(root);
+            if matches!(outcome, Ok(true)) {
+                refresh_markdown_bg(root.clone(), None);
+            }
+            *s.error.lock().unwrap() = match &outcome {
+                Ok(_) => String::new(),
+                Err(_) => {
+                    "Could not sync with Google Drive. Changes are saved locally. Retrying automatically.".into()
+                }
+            };
+            let _ = app.emit(
+                "command",
+                if outcome.unwrap_or(false) {
+                    "received"
+                } else {
+                    "synced"
+                },
+            );
+        } else if !canceled && !get(&db, "cloud")?.is_empty() {
             let outcome = cloud::sync(root);
             if matches!(outcome, Ok(true)) {
-                let _ = markdown::refresh(root, None, false);
+                refresh_markdown_bg(root.clone(), None);
             }
             *s.error.lock().unwrap() = match &outcome {
                 Ok(_) => String::new(),
@@ -95,6 +119,16 @@ fn sync_status(app: &AppHandle, action: &str, arg: &V) -> Result<V> {
     }
     let raw = get(&db, "cloud")?;
     let cloud = !raw.is_empty();
+    let gdrive_raw = get(&db, "gdrive")?;
+    let gdrive_on = !gdrive_raw.is_empty();
+    let gdrive_email = if gdrive_on {
+        serde_json::from_str::<V>(&gdrive_raw)
+            .ok()
+            .and_then(|v| v["email"].as_str().map(String::from))
+            .unwrap_or_default()
+    } else {
+        String::new()
+    };
     let pairing = if cloud {
         serde_json::from_str::<V>(&raw)?
     } else {
@@ -121,7 +155,7 @@ fn sync_status(app: &AppHandle, action: &str, arg: &V) -> Result<V> {
         Some(files::qr(&code)?)
     };
     Ok(
-        json!({"verification":cloud::comparison(&pairing),"cloud":cloud,"server":server,"owner":get(&db,"cloudOwner")?=="yes","error":if cloud{s.error.lock().unwrap().clone()}else{String::new()},"addresses":wifi::addresses(),"address":pairing["address"],"configured":!get(&db,"address")?.is_empty(),"last":get(&db,if cloud{"cloudLast"}else{"last"})?.parse::<u64>().ok(),"code":code,"qr":qr,"canceled":canceled}),
+        json!({"verification":cloud::comparison(&pairing),"cloud":cloud,"gdrive":gdrive_on,"gdriveEmail":gdrive_email,"gdriveHasDefault":gdrive::has_default_client(),"server":server,"owner":get(&db,"cloudOwner")?=="yes","error":if cloud || gdrive_on {s.error.lock().unwrap().clone()}else{String::new()},"addresses":wifi::addresses(),"address":pairing["address"],"configured":!get(&db,"address")?.is_empty(),"last":get(&db,if gdrive_on {"gdriveLast"} else if cloud {"cloudLast"} else {"last"})?.parse::<u64>().ok(),"code":code,"qr":qr,"canceled":canceled}),
     )
 }
 fn main_window(app: &AppHandle) -> WebviewWindow {

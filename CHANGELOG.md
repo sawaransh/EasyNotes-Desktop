@@ -2,6 +2,13 @@
 
 [Latest downloads](README.md#downloads) · [Update instructions](docs/guide.md#updates) · [All releases](https://github.com/sawaransh/LilacNotes/releases)
 
+## [1.7.0](https://github.com/sawaransh/LilacNotes/releases/tag/v1.7.0) · 25 December 2026
+
+- **One-tap Google Drive sync (`appDataFolder`).** Sign in with Google on Mac and Android to sync seamlessly through your own private hidden Drive app folder — works over any network even when your Mac is off, with zero server setup. Users now have three clean sync options: **Google Drive**, **Local Wi-Fi**, and **Private Relay**.
+- **Google Keep–style seamless merging (zero manual conflict popups).** Independent line edits and concurrent list appends merge automatically, and same-line offline edits silently resolve via deterministic Last-Write-Wins without interrupting you with conflict dialogs.
+- **Zero duplicate notes on re-pair or provider switch.** Added content-fingerprint deduplication across Mac and Android so switching between Google Drive, Wi-Fi, and Private Relay never duplicates existing notes.
+- **Optimized sync.** Lightweight Drive `headRevisionId` metadata checks avoid downloading unchanged libraries (~200 bytes when idle).
+
 ## [1.6.0](https://github.com/sawaransh/LilacNotes/releases/tag/v1.6.0) · 25 December 2026
 
 - **Removed legacy relay traces completely.** Removed all references and fallbacks to the old hosted endpoint from the codebase, local configuration, and git history. Added `relay/wrangler.toml` and `relay/README.md` so any user can deploy their own free Cloudflare Worker or Node.js relay in ~2 minutes, alongside zero-setup local Wi-Fi sync.

@@ -104,7 +104,7 @@ const api = {
   }),
   sync: async (action, address) => {
     const state = await invoke('sync', [action, address])
-    cloudEnabled = state.cloud
+    cloudEnabled = !!(state.cloud || state.gdrive)
     if (cloudEnabled && !syncTimer) schedulePollLoop()
     if (!cloudEnabled) clearTimeout(syncTimer)
     return state

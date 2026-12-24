@@ -16,9 +16,11 @@ fn revisions_and_reorder() {
     let mut delete = n.clone();
     delete["deleted"] = json!(true);
     assert_eq!(db::save(&db, delete, true).unwrap()["deleted"], false);
-    let conflict = db::save(&db, n, false).unwrap();
-    assert_ne!(conflict["title"], "Private test");
-    assert_eq!(conflict["reviews"][0]["title"], "Private test");
+    let mut conflict_in = n.clone();
+    conflict_in["modified"] = json!(9_999_999_999_999u64);
+    let conflict = db::save(&db, conflict_in, false).unwrap();
+    assert_eq!(conflict["title"], "Private test");
+    assert_eq!(conflict["reviews"], json!([]));
     assert_eq!(db::all(&db).unwrap().len(), 1);
 }
 #[test]

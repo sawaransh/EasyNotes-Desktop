@@ -82,20 +82,30 @@ fun SyncScreen(settings: SettingsViewModel, nav: NavController, model: SyncModel
         onDispose { if (!wasSecure && !settings.settings.value.screenProtection) window?.clearFlags(flag) }
     }
     val cloud = remember(paired) { service.cloudEnabled() }
+    val gdrive = remember(paired) { service.gdriveEnabled() }
     val address = remember(paired) { runCatching { Pairing(paired).address }.getOrNull() }
     val syncState by service.state.collectAsState()
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var gdriveClientId by remember { mutableStateOf("") }
+    LaunchedEffect(syncState) {
+        if (syncState is SyncState.Synced) paired = service.current()
+    }
     val radius = settings.settings.value.cornerRadius
     val colors = MaterialTheme.colorScheme
-    SettingsScaffold(settings, "Desktop sync", { nav.navigateUp() }) {
+    SettingsScaffold(settings, "Sync", { nav.navigateUp() }) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
             if (address != null) {
                 val isError = syncState is SyncState.Error
                 val isBusy = syncState is SyncState.Syncing
                 val statusLabel = when (val st = syncState) {
-                    is SyncState.Syncing -> "Syncing encrypted library…"
+                    is SyncState.Syncing -> "Syncing notes…"
                     is SyncState.Error -> st.message
                     is SyncState.Synced -> "Up to date"
-                    else -> if (cloud) "Cloud relay connected" else "Local Wi-Fi paired"
+                    else -> when {
+                        gdrive -> "Google Drive connected"
+                        cloud -> "Private relay connected"
+                        else -> "Local Wi-Fi paired"
+                    }
                 }
                 Surface(
                     modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp),
@@ -120,11 +130,50 @@ fun SyncScreen(settings: SettingsViewModel, nav: NavController, model: SyncModel
                         Column(Modifier.weight(1f)) {
                             Text(statusLabel, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                             Text(
-                                (if (cloud) "Cloud relay · " else "Wi-Fi · ") + address,
+                                (when {
+                                    gdrive -> "Google Drive · "
+                                    cloud -> "Private relay · "
+                                    else -> "Wi-Fi · "
+                                }) + address,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = colors.onSurfaceVariant
                             )
                         }
+                    }
+                }
+            }
+            if (!gdrive) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp),
+                    shape = shapeManager(isBoth = true, radius = radius),
+                    color = colors.surfaceContainerHigh
+                ) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text("Google Drive sync", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        Text(
+                            "Sign in with Google to sync seamlessly across Mac and Android using your private Drive app folder. Works on any network even when your Mac is off.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.onSurfaceVariant
+                        )
+                        if (!GoogleDriveAuth.hasDefaultClient()) {
+                            OutlinedTextField(
+                                value = gdriveClientId,
+                                onValueChange = { gdriveClientId = it },
+                                label = { Text("Android OAuth Client ID") },
+                                placeholder = { Text("xxxx.apps.googleusercontent.com") },
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                        Button(
+                            modifier = Modifier.fillMaxWidth(),
+                            enabled = !busy && (GoogleDriveAuth.hasDefaultClient() || gdriveClientId.isNotBlank()),
+                            onClick = {
+                                if (!GoogleDriveAuth.startSignIn(context, gdriveClientId)) {
+                                    com.sawaransh.lilacnotes.presentation.Status.show("Enter a Google OAuth Client ID first.", error = true)
+                                }
+                            }
+                        ) { Text("Sign in with Google") }
                     }
                 }
             }

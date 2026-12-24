@@ -124,10 +124,20 @@ private fun Snapshot.request(): JSONObject {
 private fun SupportSQLiteDatabase.merge(host: String, scope: String, before: Snapshot, result: JSONArray) {
     prepareTrash()
     val byId = before.links.associateBy { it.id }
+    val localByFp = mutableMapOf<Triple<String, String, Long>, Int>()
+    for ((localId, n) in before.notes) {
+        noteFingerprint(n.name, n.description, n.createdAt)?.let { fp ->
+            localByFp.putIfAbsent(fp, localId)
+        }
+    }
     for (i in 0 until result.length()) {
         val item = result.getJSONObject(i)
         val id = item.getString("id")
-        val local = byId[id]?.local
+        val mappedLocal = byId[id]?.local
+        val fpMatch = if (mappedLocal == null && !item.getBoolean("deleted")) {
+            noteFingerprint(item.optString("title"), item.optString("body"), item.optLong("created"))?.let { localByFp.remove(it) }
+        } else null
+        val local = mappedLocal ?: fpMatch
         val old = before.notes[local]
         if (before.base[id]?.revision != item.getInt("rev")) {
             execSQL("INSERT OR REPLACE INTO sync_base VALUES (?,?,?,?)",
@@ -183,7 +193,8 @@ class DesktopSync @Inject constructor(
     private var networkRegistered = false
     fun current() = runCatching { credentials.read() }.getOrDefault("")
     fun needsPairing() = runCatching { credentials.read() }.isFailure
-    fun cloudEnabled() = runCatching { current().let { it.isNotBlank() && Pairing(it).cloud != null } }.getOrDefault(false)
+    fun cloudEnabled() = runCatching { current().let { it.isNotBlank() && Pairing(it).let { p -> p.cloud != null || p.gdrive != null } } }.getOrDefault(false)
+    fun gdriveEnabled() = runCatching { current().let { it.isNotBlank() && Pairing(it).gdrive != null } }.getOrDefault(false)
     private val status = app.getSharedPreferences("sync-status",0)
     fun lastSync() = status.getLong("last",0)
 
@@ -255,7 +266,8 @@ class DesktopSync @Inject constructor(
                     return@withLock
                 }
                 val host = Pairing(config)
-                if (background && (host.cloud == null || BackgroundSync.editing)) return@withLock
+                val isRemote = host.cloud != null || host.gdrive != null
+                if (background && (!isRemote || BackgroundSync.editing)) return@withLock
                 _state.value = SyncState.Syncing
                 try {
                     val db = provider.instance()
@@ -263,10 +275,13 @@ class DesktopSync @Inject constructor(
                     val changed = try {
                         synchronizeWithRetry(db, host)
                     } catch (e: java.io.IOException) {
-                        if (host.cloud != null || newConfig != null || background) throw e
+                        if (isRemote || newConfig != null || background) throw e
                         val address = discover(app, host) ?: throw e
                         effective = JSONObject(config).put("address", address).toString()
                         synchronizeWithRetry(db, Pairing(effective))
+                    }
+                    if (host.gdrive != null) {
+                        effective = host.gdrive.updatedConfigJson()
                     }
                     if (changed) {
                         db.refreshReviews()
@@ -277,7 +292,7 @@ class DesktopSync @Inject constructor(
                     status.edit().putLong("last", now).apply()
                     if (newConfig != null || effective != config) {
                         credentials.save(effective)
-                        BackgroundSync.periodic(app, host.cloud != null)
+                        BackgroundSync.periodic(app, isRemote)
                         watchNetwork()
                     }
                     _state.value = SyncState.Synced(now)
@@ -317,7 +332,8 @@ private suspend fun synchronizeWithRetry(
 
 internal suspend fun synchronize(db: com.sawaransh.lilacnotes.data.local.database.NoteDatabase, host: Pairing): Boolean {
     val before = db.withTransaction { db.openHelper.writableDatabase.snapshot(host.pin,host.scope) }
-    val previous = if(host.cloud != null) db.withTransaction {
+    val isRemote = host.cloud != null || host.gdrive != null
+    val previous = if (isRemote) db.withTransaction {
         val sql = db.openHelper.writableDatabase
         sql.execSQL("CREATE TABLE IF NOT EXISTS cloud_versions (host TEXT PRIMARY KEY, version TEXT)")
         sql.query("SELECT version FROM cloud_versions WHERE host=?",arrayOf(host.scope)).use {
@@ -325,7 +341,11 @@ internal suspend fun synchronize(db: com.sawaransh.lilacnotes.data.local.databas
         }
     } else null
     val request = before.request()
-    val response = host.cloud?.exchange(request,previous?.takeIf { before.base.isNotEmpty() },before::validateRemote) ?: host.exchange(request)
+    val response = when {
+        host.gdrive != null -> host.gdrive.exchange(request, previous?.takeIf { before.base.isNotEmpty() })
+        host.cloud != null -> host.cloud.exchange(request, previous?.takeIf { before.base.isNotEmpty() }, before::validateRemote)
+        else -> host.exchange(request)
+    }
     if(!response.has("notes"))return false
     val result = response.getJSONArray("notes")
     coroutineContext.ensureActive()
@@ -334,8 +354,8 @@ internal suspend fun synchronize(db: com.sawaransh.lilacnotes.data.local.databas
         check(before == sql.snapshot(host.pin,host.scope)) { "Notes changed. Retry sync." }
         check(!BackgroundSync.editing) { "Editor opened" }
         sql.merge(host.pin,host.scope, before, result)
-        if(host.cloud != null)sql.execSQL("INSERT OR REPLACE INTO cloud_versions VALUES (?,?)",
-            arrayOf(host.scope,response.getString("version")))
+        if (isRemote) sql.execSQL("INSERT OR REPLACE INTO cloud_versions VALUES (?,?)",
+            arrayOf(host.scope, response.getString("version")))
     }
     return (0 until result.length()).any {
         val item = result.getJSONObject(it)

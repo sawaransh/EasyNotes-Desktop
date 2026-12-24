@@ -339,52 +339,64 @@ async function status(action = 'status') {
     action,
     action === 'self-create'
       ? { server: $('serverUrl').value.trim(), owner: $('serverOwner').value.trim() }
-      : action === 'cloud-join' ? $('joinCode').value.trim() : $('address').value,
+      : action === 'gdrive-connect'
+        ? { clientId: $('gdriveClientId').value.trim(), clientSecret: $('gdriveClientSecret').value.trim() }
+        : action === 'cloud-join' ? $('joinCode').value.trim() : $('address').value,
   )
   if (state.canceled) return state
   $('refresh').hidden = true
-  updateSyncBadge(state.cloud ? (state.error ? 'error' : 'synced') : 'idle', state.error || '')
+  const remote = !!(state.cloud || state.gdrive)
+  updateSyncBadge(remote ? (state.error ? 'error' : 'synced') : 'idle', state.error || '')
   const time = state.last ? new Date(state.last).toLocaleString() : 'Waiting for first sync'
-  syncLabel = state.cloud
+  syncLabel = state.gdrive
     ? state.error
-      ? 'Cloud • Retry pending'
-      : 'Cloud • ' + time
-    : state.address
-      ? state.last
-        ? 'Wi-Fi • ' + time
-        : 'Waiting for device'
-      : state.configured
-        ? 'Reconnect Wi-Fi'
-        : 'Set up sync'
+      ? 'Google Drive • Retry pending'
+      : 'Google Drive • ' + (state.gdriveEmail || time)
+    : state.cloud
+      ? state.error
+        ? 'Relay • Retry pending'
+        : 'Relay • ' + time
+      : state.address
+        ? state.last
+          ? 'Wi-Fi • ' + time
+          : 'Waiting for device'
+        : state.configured
+          ? 'Reconnect Wi-Fi'
+          : 'Set up sync'
   const sub = $('options').querySelector('.sync-label')
   if (sub) sub.textContent = syncLabel
   $('cloudStatus').textContent = state.error || 'Last synced ' + time
-  if (action === 'status' || action === 'cloud-now') return state
+  if (action === 'status' || action === 'cloud-now' || action === 'gdrive-now') return state
   syncState = state
-  $('cloudActions').hidden = !state.cloud
-  $('syncTabs').hidden = state.cloud
-  $('cloudDescription').hidden = !state.cloud
-  $('cloudDescription').textContent = state.cloud
-    ? 'Encrypted sync via ' + state.server + '. Press ' + (api.mac ? '⌘R' : 'Ctrl+R') + ' anytime to refresh.'
-    : ''
-  if (state.cloud) {
+  $('cloudActions').hidden = !remote
+  $('syncTabs').hidden = remote
+  $('cloudDescription').hidden = !remote
+  $('cloudDescription').textContent = state.gdrive
+    ? 'Syncing seamlessly via Google Drive' + (state.gdriveEmail ? ' (' + state.gdriveEmail + ')' : '') + '. Press ' + (api.mac ? '⌘R' : 'Ctrl+R') + ' anytime to refresh.'
+    : state.cloud
+      ? 'Encrypted sync via ' + state.server + '. Press ' + (api.mac ? '⌘R' : 'Ctrl+R') + ' anytime to refresh.'
+      : ''
+  $('gdriveCreds').hidden = !!state.gdriveHasDefault
+  if (remote) {
+    $('gdriveSection').hidden = true
     $('selfSection').hidden = true
-    $('joinSection').hidden = true
     $('local').hidden = true
   } else {
-    selectSyncTab(state.configured ? 'wifi' : ($('syncTabs').querySelector('[aria-selected="true"]')?.dataset.tab || 'wifi'))
+    selectSyncTab(state.configured ? 'wifi' : ($('syncTabs').querySelector('[aria-selected="true"]')?.dataset.tab || 'gdrive'))
   }
   $('address').replaceChildren(...state.addresses.map((ip) => new Option(ip, ip)))
   if (state.address) $('address').value = state.address
   $('enable').hidden = !!state.address
   $('enable').disabled = !state.addresses.length
-  $('disable').hidden = !state.cloud && !state.configured
-  $('disable').textContent = state.cloud
-    ? state.owner
-      ? 'Delete cloud copy & revoke'
-      : 'Disconnect this Mac'
-    : 'Stop Wi-Fi sync'
-  $('showCode').hidden = !state.cloud && !state.address
+  $('disable').hidden = !remote && !state.configured
+  $('disable').textContent = state.gdrive
+    ? 'Sign out of Google Drive'
+    : state.cloud
+      ? state.owner
+        ? 'Delete cloud copy & revoke'
+        : 'Disconnect this Mac'
+      : 'Stop Wi-Fi sync'
+  $('showCode').hidden = state.gdrive || (!state.cloud && !state.address)
   $('verification').textContent = state.verification
   pairing = state.code
   if (state.qr) $('qr').src = state.qr
@@ -392,7 +404,7 @@ async function status(action = 'status') {
   reveal()
   $('syncInfo').textContent =
     state.error ||
-    (!state.cloud && !state.addresses.length ? 'Local sync requires a private Wi-Fi network.' : '')
+    (!remote && !state.addresses.length ? 'Local Wi-Fi sync requires a private Wi-Fi network.' : '')
 }
 let hideCodeTimer
 function reveal() {
@@ -475,11 +487,13 @@ async function refreshNotes() {
   }
 }
 $('refresh').onclick = refreshNotes
+$('gdriveConnect').onclick = () => perform('gdrive-connect')
 $('selfCreate').onclick = () => perform('self-create')
 $('joinCloud').onclick = () => perform('cloud-join')
 $('syncNow').onclick = () => perform('cloud-now')
 $('enable').onclick = () => perform('enable')
 $('disable').onclick = () => {
+  if (syncState?.gdrive) return perform('gdrive-stop')
   if (!syncState?.cloud) return perform('disable')
   if (!syncState.owner) return perform('cloud-stop')
   modal(

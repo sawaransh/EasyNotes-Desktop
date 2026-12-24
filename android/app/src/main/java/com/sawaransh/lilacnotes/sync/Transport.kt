@@ -21,26 +21,37 @@ internal fun digest(bytes: ByteArray): String = buildString(64) {
 
 internal class Pairing(text: String) {
     private val config = JSONObject(text)
-    val cloud = if (config.has("cloud")) CloudRelay(config) else null
-    val address = if (cloud == null) config.getString("address") else cloud.server
-    val pin = config.getString("pin")
-    private val token = config.getString("token")
-    private val port = if(cloud == null) config.getInt("port") else 443
+    val gdrive = if (config.optBoolean("gdrive")) GoogleDriveRelay(config) else null
+    val cloud = if (gdrive == null && config.has("cloud")) CloudRelay(config) else null
+    val address = when {
+        gdrive != null -> gdrive.email.ifBlank { "Google Drive" }
+        cloud != null -> cloud.server
+        else -> config.getString("address")
+    }
+    val pin = if (gdrive != null) "gdrive" else config.getString("pin")
+    private val token = if (gdrive != null) "" else config.getString("token")
+    private val port = if (cloud == null && gdrive == null) config.getInt("port") else 443
 
-    val scope = if (cloud == null) pin else digest(token.toByteArray())
+    val scope = when {
+        gdrive != null -> gdrive.scopeKey
+        cloud != null -> digest(token.toByteArray())
+        else -> pin
+    }
     val verification: String by lazy {
         val canonical = listOf("cloud","address","port","pin","token","key").joinToString("\n") { config.optString(it,"") }
         (digest(canonical.toByteArray()).take(8).toLong(16) % 1000000L).toString().padStart(6,'0').chunked(3).joinToString(" ")
     }
 
     init {
-        if(cloud == null) {
-        val parts = address.split(".").map { it.toInt() }
-        require(parts.size == 4 && parts.all { it in 0..255 } && parts.joinToString(".") == address)
-        require(parts[0] == 10 || parts.take(2) == listOf(192,168) ||
-            (parts[0] == 172 && parts[1] in 16..31))
+        if (gdrive == null) {
+            if (cloud == null) {
+                val parts = address.split(".").map { it.toInt() }
+                require(parts.size == 4 && parts.all { it in 0..255 } && parts.joinToString(".") == address)
+                require(parts[0] == 10 || parts.take(2) == listOf(192,168) ||
+                    (parts[0] == 172 && parts[1] in 16..31))
+            }
+            require(port in 1..65535 && listOf(pin, token).all { it.matches(Regex("[0-9a-f]{64}")) })
         }
-        require(port in 1..65535 && listOf(pin, token).all { it.matches(Regex("[0-9a-f]{64}")) })
     }
 
     fun exchange(payload: JSONObject): JSONObject {

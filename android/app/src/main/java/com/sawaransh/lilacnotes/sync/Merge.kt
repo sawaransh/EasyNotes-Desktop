@@ -51,22 +51,20 @@ internal fun mergeLines(base: String, local: String, remote: String): String? {
 
 internal fun reconcile(old: JSONObject, row: JSONObject, base: JSONObject?): JSONObject {
     val stale = old.getInt("rev") != row.getInt("rev")
-    if (row.getBoolean("deleted")) return if (stale || old.options().isNotEmpty()) old else row
-    if (old.getBoolean("deleted")) return row
+    val oldMod = old.optLong("modified").takeIf { it > 0L } ?: old.optLong("created")
+    val incMod = row.optLong("modified").takeIf { it > 0L } ?: row.optLong("created")
+    val incomingNewer = incMod > oldMod || (incMod == oldMod && row.optString("body") > old.optString("body"))
+
+    if (row.getBoolean("deleted")) {
+        return if (stale && !incomingNewer) old else JSONObject(row.toString()).put("reviews", JSONArray())
+    }
+    if (old.getBoolean("deleted")) {
+        return if (stale && !incomingNewer) old else JSONObject(row.toString()).put("reviews", JSONArray())
+    }
     if (!stale) {
-        if (!row.has("reviews") && old.has("reviews")) row.put("reviews", old.getJSONArray("reviews"))
-        return row
+        return JSONObject(row.toString()).put("reviews", JSONArray())
     }
     val result = JSONObject(old.toString())
-    val alternatives = linkedSetOf<Alternative>()
-    val original = base?.options().orEmpty()
-    for ((first,other) in listOf(old to row, row to old)) {
-        for (candidate in first.options()) {
-            if (candidate in original && other.has("reviews") && candidate !in other.options()) continue
-            alternatives.add(candidate)
-        }
-    }
-    var conflict = false
     for (key in listOf("title","body","pinned","rank")) {
         val before = base?.opt(key)
         val incoming = row.opt(key) ?: continue
@@ -83,15 +81,11 @@ internal fun reconcile(old: JSONObject, row: JSONObject, base: JSONObject?): JSO
                 continue
             }
         }
-        if (key == "title" || key == "body") conflict = true
+        // True same-line / same-field concurrent edit: pick the newer edit seamlessly.
+        if (incomingNewer) result.put(key, incoming)
     }
-    if (conflict) {
-        result.put("title",old.getString("title")).put("body",old.getString("body"))
-        alternatives.add(row.textVersion())
-    }
-    alternatives.remove(result.textVersion())
-    return result.put("reviews",alternatives.toList().encode())
-        .put("modified",maxOf(row.optLong("modified"),old.optLong("modified")))
+    return result.put("reviews", JSONArray())
+        .put("modified", maxOf(oldMod, incMod))
 }
 
 internal fun sameContent(a: JSONObject, b: JSONObject): Boolean {
@@ -100,21 +94,42 @@ internal fun sameContent(a: JSONObject, b: JSONObject): Boolean {
         listOf("title","body","pinned","created").all { a.get(it) == b.get(it) }
 }
 
+internal fun noteFingerprint(title: String, body: String, created: Long): Triple<String, String, Long>? {
+    val t = title.trim()
+    val b = body.replace("\r\n", "\n").trim()
+    if (t.isEmpty() && b.isEmpty()) return null
+    return Triple(t, b, created)
+}
+
 internal fun mergeChanges(notes: JSONArray, changes: JSONArray): Boolean {
     val indices = (0 until notes.length()).associateBy { notes.getJSONObject(it).getString("id") }.toMutableMap()
     require(indices.size == notes.length())
+    // Index active remote notes by content fingerprint to prevent duplicates on re-pair or provider switch.
+    val byFingerprint = mutableMapOf<Triple<String, String, Long>, String>()
+    for (i in 0 until notes.length()) {
+        val n = notes.getJSONObject(i)
+        if (!n.optBoolean("deleted")) {
+            noteFingerprint(n.optString("title"), n.optString("body"), n.optLong("created"))?.let { fp ->
+                byFingerprint.putIfAbsent(fp, n.getString("id"))
+            }
+        }
+    }
     var changed = false
     for (i in 0 until changes.length()) {
         val row = JSONObject(changes.getJSONObject(i).toString())
         val id = row.getString("id")
         val index = indices[id]
+        if (index == null && !row.optBoolean("deleted")) {
+            val fp = noteFingerprint(row.optString("title"), row.optString("body"), row.optLong("created"))
+            if (fp != null && byFingerprint.containsKey(fp)) continue
+        }
         val old = index?.let { notes.getJSONObject(it) }
         val rev = old?.getInt("rev") ?: 0
         row.remove("op")
         val base = row.remove("base") as? JSONObject
-        val resolved = if (old == null) row else reconcile(old,row,base)
+        val resolved = if (old == null) row.put("reviews", JSONArray()) else reconcile(old,row,base)
         if (old != null && sameContent(old,resolved)) continue
-        val next = if (resolved.getBoolean("deleted")) JSONObject().put("id",id).put("deleted",true) else resolved
+        val next = if (resolved.getBoolean("deleted")) JSONObject().put("id",id).put("deleted",true).put("modified", resolved.optLong("modified")) else resolved
         next.put("rev", rev + 1)
         indices[id] = index ?: notes.length()
         notes.put(index ?: notes.length(),next)

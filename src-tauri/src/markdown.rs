@@ -208,7 +208,8 @@ fn portable_files() {
     assert!(fs::read_to_string(&f).unwrap().ends_with("Outside"));
     assert_eq!(refresh(root, None, true).unwrap(), 1);
     let saved = lookup(&db, &id).unwrap().unwrap();
-    assert_eq!(saved["reviews"][0]["body"], "Outside");
+    assert_eq!(saved["body"], "Outside");
+    assert_eq!(saved["reviews"], json!([]));
     assert_eq!(refresh(root, None, true).unwrap(), 0);
     assert_eq!(all(&db).unwrap().len(), 1);
     assert_eq!(body("```\n[ ] sample\n```"), "```\n[ ] sample\n```")

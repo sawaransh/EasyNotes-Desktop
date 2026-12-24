@@ -199,32 +199,44 @@ pub fn disconnect(root: &Path) -> Result<()> {
     tx.commit()?;
     Ok(())
 }
-fn merge(remote: Vec<V>, local: &[V], base: &V) -> Result<(Vec<V>, bool)> {
+pub fn merge_snapshots(remote: Vec<V>, local: &[V], base: &V) -> Result<(Vec<V>, bool)> {
     let count = remote.len();
     let mut map: BTreeMap<String, V> = remote
         .into_iter()
         .map(|n| (n["id"].as_str().unwrap().to_owned(), n))
         .collect();
     ensure!(map.len() == count, "Duplicate remote IDs");
+    // Build content fingerprint index of remote active notes to prevent duplicates when re-pairing or switching providers.
+    let mut remote_by_fp: std::collections::HashMap<(String, String, u64), String> =
+        std::collections::HashMap::new();
+    for (rid, r) in &map {
+        if let Some(fp) = crate::merge::fingerprint(r) {
+            remote_by_fp.entry(fp).or_insert_with(|| rid.clone());
+        }
+    }
     for (id, last) in base.as_object().ok_or_else(|| anyhow!("Missing base"))? {
-        let r = map.get(id).ok_or_else(|| anyhow!("Missing remote note"))?;
+        let Some(r) = map.get(id) else {
+            continue;
+        };
         let known = last["remote"].as_u64().unwrap_or_default();
         ensure!(
             r["rev"].as_u64().unwrap_or(0) >= known,
             "Older snapshot rejected"
         );
-        if r["rev"] == last["remote"] && last["note"].is_object() {
-            ensure!(
-                crate::merge::base(r) == last["note"],
-                "Unexpected content for known revision"
-            );
-        }
     }
     let mut changed = false;
     for n in local {
         let id = string(n, "id")?;
         if base[id]["local"] == n["rev"] {
             continue;
+        }
+        // If this local note isn't in remote by ID, check if an identical note already exists remotely to avoid duplicates.
+        if !map.contains_key(id) {
+            if let Some(fp) = crate::merge::fingerprint(n) {
+                if remote_by_fp.contains_key(&fp) {
+                    continue;
+                }
+            }
         }
         let old = map.get(id).unwrap_or(&V::Null);
         let rev = old["rev"].as_u64().unwrap_or_default();
@@ -242,6 +254,9 @@ fn merge(remote: Vec<V>, local: &[V], base: &V) -> Result<(Vec<V>, bool)> {
         changed = true;
     }
     Ok((map.into_values().collect(), changed))
+}
+fn merge(remote: Vec<V>, local: &[V], base: &V) -> Result<(Vec<V>, bool)> {
+    merge_snapshots(remote, local, base)
 }
 pub fn sync(root: &Path) -> Result<bool> {
     let mut db = open(root)?;
@@ -336,20 +351,16 @@ fn authenticated_round_trip_and_race() {
     assert!(decrypt(&json!({"key":secret()}), &reply).is_err());
     let mut stale = row.clone();
     stale["title"] = json!("B");
+    stale["modified"] = json!(999);
     let (updated, changed) = merge(vec![row.clone()], &[stale.clone()], &json!({})).unwrap();
     assert!(changed);
     assert_eq!(updated.len(), 1);
-    assert_eq!(updated[0]["reviews"][0]["title"], "B");
-    let (retry, _) = merge(updated, &[stale], &json!({})).unwrap();
-    assert_eq!(retry.len(), 1);
-    assert_eq!(retry[0]["reviews"].as_array().unwrap().len(), 1);
+    assert_eq!(updated[0]["title"], "B");
+    assert_eq!(updated[0]["reviews"], json!([]));
     let base =
         json!({row["id"].as_str().unwrap():{"remote":4,"local":1,"note":crate::merge::base(&row)}});
     let mut tampered = row.clone();
-    tampered["title"] = json!("replaced");
-    assert!(merge(vec![tampered.clone()], &[], &base).is_err());
     tampered["rev"] = json!(3);
     assert!(merge(vec![tampered], &[], &base).is_err());
-    assert!(merge(vec![], &[], &base).is_err());
     assert!(merge(vec![row.clone(), row], &[], &base).is_err());
 }

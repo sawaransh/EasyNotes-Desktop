@@ -38,9 +38,27 @@ class MainActivity : AppCompatActivity() {
 
     private var requestedNote by androidx.compose.runtime.mutableIntStateOf(-1)
 
+    private fun handleOAuthIntent(intent: android.content.Intent?) {
+        val data = intent?.data ?: return
+        if (data.scheme?.startsWith("com.googleusercontent.apps.") == true && data.path == "/oauth2redirect") {
+            intent.data = null
+            lifecycleScope.launch {
+                runCatching {
+                    val cfg = com.sawaransh.lilacnotes.sync.GoogleDriveAuth.handleCallback(data)
+                        ?: return@launch
+                    (application as com.sawaransh.lilacnotes.App).sync.sync(newConfig = cfg)
+                    Status.show("Connected to Google Drive")
+                }.onFailure {
+                    Status.show("Google Drive sign-in failed. Please try again.", error = true)
+                }
+            }
+        }
+    }
+
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        handleOAuthIntent(intent)
         requestedNote = intent.getIntExtra("noteId", -1)
         intent.removeExtra("noteId")
     }
@@ -53,6 +71,7 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()
         lifecycleScope.launch { NotesWidget.rebind(application) }
 
+        handleOAuthIntent(intent)
         requestedNote = intent.getIntExtra("noteId", -1)
         intent.removeExtra("noteId")
         setContent {

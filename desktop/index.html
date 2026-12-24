@@ -151,32 +151,41 @@
     <button id="syncNow" type="button"><i>sync</i>Sync now</button>
   </div>
   <div id="syncTabs" class="segmented" role="tablist" aria-label="Sync method">
-    <button type="button" role="tab" data-tab="wifi" aria-selected="true">Wi-Fi</button>
-    <button type="button" role="tab" data-tab="self" aria-selected="false">Self-hosted</button>
-    <button type="button" role="tab" data-tab="join" aria-selected="false">Join</button>
+    <button type="button" role="tab" data-tab="gdrive" aria-selected="true">Google Drive</button>
+    <button type="button" role="tab" data-tab="wifi" aria-selected="false">Wi-Fi</button>
+    <button type="button" role="tab" data-tab="self" aria-selected="false">Private Relay</button>
   </div>
   <div id="cloudSetup">
     <p id="cloudDescription" class="sync-desc" hidden></p>
     <div id="cloudActions" hidden></div>
-    <div id="local" class="sync-pane" data-pane="wifi">
-      <p>Fastest option. No server needed — both devices share Wi-Fi and sync directly with pinned TLS while this Mac is open.</p>
+    <div id="gdriveSection" class="sync-pane" data-pane="gdrive">
+      <p>Seamless Google Keep–style sync across Mac and Android using your own hidden Google Drive app folder. Works on any network, even when your Mac is off.</p>
+      <div id="gdriveCreds">
+        <label class="field-label" for="gdriveClientId">Google Desktop OAuth Client ID</label>
+        <input type="text" autocomplete="off" id="gdriveClientId" placeholder="xxxx.apps.googleusercontent.com">
+        <label class="field-label" for="gdriveClientSecret">Client Secret (optional)</label>
+        <input type="password" autocomplete="off" id="gdriveClientSecret" placeholder="GOCSPX-...">
+      </div>
+      <button id="gdriveConnect" type="button" class="primary-btn full"><i>cloud</i>Sign in with Google</button>
+    </div>
+    <div id="local" class="sync-pane" data-pane="wifi" hidden>
+      <p>Zero-account direct sync. Both devices share Wi-Fi and sync directly with pinned TLS while this Mac is open.</p>
       <label class="field-label" for="address">This Mac’s Wi-Fi address</label>
       <select aria-label="Computer address" id="address"></select>
       <button id="enable" type="button" class="primary-btn full">Turn on Wi-Fi sync</button>
     </div>
     <div id="selfSection" class="sync-pane" data-pane="self" hidden>
-      <p>Sync over any network, even when your Mac is off. Deploy your own free Cloudflare Worker or Node.js relay using the guide in <strong>relay/README.md</strong>.</p>
+      <p>Run your own free Cloudflare Worker or Node.js relay (<strong>relay/README.md</strong>) or join an existing private library.</p>
       <label class="field-label" for="serverUrl">Relay URL</label>
       <input type="url" autocomplete="off" id="serverUrl" aria-label="Server URL" placeholder="https://your-relay.workers.dev/api">
       <label class="field-label" for="serverOwner">Setup code</label>
       <input type="password" autocomplete="off" id="serverOwner" aria-label="Server setup code" placeholder="Your 64-character setup code">
       <button id="selfCreate" type="button" class="primary-btn full">Create private library</button>
-    </div>
-    <div id="joinSection" class="sync-pane" data-pane="join" hidden>
-      <p>Connect this Mac to a library you already created on another device using its private pairing code.</p>
-      <label class="field-label" for="joinCode">Pairing code</label>
-      <input type="password" autocomplete="off" id="joinCode" placeholder="Paste private pairing code">
-      <button id="joinCloud" type="button" class="primary-btn full">Pair and sync</button>
+      <div id="joinSection" class="join-divider">
+        <label class="field-label" for="joinCode">Or join an existing library</label>
+        <input type="password" autocomplete="off" id="joinCode" placeholder="Paste private pairing code">
+        <button id="joinCloud" type="button" class="secondary-btn full">Pair and sync</button>
+      </div>
     </div>
   </div>
   <button id="showCode" type="button" class="secondary-btn full" hidden>Show pairing code</button>

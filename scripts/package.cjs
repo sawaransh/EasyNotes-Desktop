@@ -4,7 +4,13 @@ const {execFileSync:run} = require('node:child_process')
 const {version} = require('../package.json')
 if (process.platform !== 'darwin' || process.arch !== 'arm64') throw Error('Build on an Apple silicon Mac')
 if (!fs.readFileSync('src-tauri/Cargo.toml','utf8').includes('version = "'+version+'"')) throw Error('Release version mismatch')
-run('cargo',['build','--release','--locked','--manifest-path','src-tauri/Cargo.toml'],{stdio:'inherit'})
+const env = { ...process.env }
+if (fs.existsSync('.private/gdrive.json')) {
+ const g = JSON.parse(fs.readFileSync('.private/gdrive.json','utf8'))
+ if (g.clientId) env.LILAC_GDRIVE_CLIENT_ID = g.clientId
+ if (g.clientSecret) env.LILAC_GDRIVE_CLIENT_SECRET = g.clientSecret
+}
+run('cargo',['build','--release','--locked','--manifest-path','src-tauri/Cargo.toml'],{stdio:'inherit', env})
 const app = path.resolve('dist/tauri/Lilac Notes.app')
 const contents = path.join(app,'Contents')
 fs.mkdirSync(contents+'/MacOS',{recursive:true})
