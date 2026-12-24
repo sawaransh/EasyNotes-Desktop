@@ -46,7 +46,7 @@ import kotlinx.coroutines.launch
             item {
                 Text("Lilac Notes " + BuildConfig.VERSION_NAME.substringBefore('-') + " · Android",Modifier.padding(12.dp))
                 Heading("What’s new in this version")
-                Text("Instant foreground sync with live status pills, smarter concurrent list merging, one-click Export notes (Markdown ZIP, single .md, JSON), refreshed cards, and Android editor/pin fixes.",Modifier.padding(horizontal=12.dp))
+                Text("Removed the legacy relay completely, added a guided self-hosted/Wi-Fi sync setup with side-by-side diff conflict resolution, redesigned the Mac app to match Android with zero jitter, and improved update error reporting.",Modifier.padding(horizontal=12.dp))
                 Heading("GitHub updates")
                 Card { UpdateSettings() }
                 Link("View release on GitHub",ConnectionConst.GITHUB_SOURCE_CODE + "/releases/latest")

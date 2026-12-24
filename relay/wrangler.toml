@@ -1,0 +1,13 @@
+name = "lilac-notes-relay"
+main = "worker.mjs"
+compatibility_date = "2026-01-01"
+
+# Create a free R2 bucket in Cloudflare and match its name below:
+#   npx wrangler r2 bucket create lilac-notes-sync
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "lilac-notes-sync"
+
+# Set your setup code hash as a secret (do NOT commit your setup code):
+#   node -e "const c=require('crypto'),o=c.randomBytes(32).toString('hex');console.log('SETUP CODE:',o,'\nOWNER_SHA256:',c.createHash('sha256').update(o).digest('hex'))"
+#   npx wrangler secret put OWNER_SHA256

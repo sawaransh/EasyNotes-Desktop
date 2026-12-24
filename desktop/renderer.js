@@ -181,15 +181,24 @@ function layout() {
     grid.style.height = Math.max(...columns) + 'px'
   }
 }
-new ResizeObserver(() => { layout(); requestAnimationFrame(fillCards) }).observe($('collection'))
-document.fonts.ready.then(layout)
-$('cards').addEventListener('load', layout, true)
+let layoutRaf = 0
+function scheduleLayout() {
+  if (layoutRaf) return
+  layoutRaf = requestAnimationFrame(() => {
+    layoutRaf = 0
+    layout()
+    fillCards()
+  })
+}
+new ResizeObserver(scheduleLayout).observe($('collection'))
+document.fonts.ready.then(scheduleLayout)
+$('cards').addEventListener('load', scheduleLayout, true)
 $('cards').addEventListener(
   'scroll',
   (e) => {
     if (e.target.matches?.('.card .md')) syncScrollFade(e.target)
   },
-  true,
+  { capture: true, passive: true },
 )
 
 function selection() {
@@ -566,7 +575,7 @@ function edit() {
   toolbar()
 }
 async function openNote(note) {
-  if (!await flush()) return
+  if (current && dirty && !await flush()) return
   editorBase = note
   current = note
     ? { ...note }
@@ -584,15 +593,16 @@ async function openNote(note) {
       }
   $('review').hidden = !current.reviews?.length
   formatPage = 0
-  screen('editor')
   $('title').value = current.title
   body.value = current.body
   body.scrollTop = 0
-  await mode(!!note && (!prefs.edit || inTrash), false)
-  if (!reading) $('title').focus()
+  const startReading = !!note && (!prefs.edit || inTrash)
+  // Paint the editor in a single atomic frame to eliminate opening jitter.
+  applyMode(startReading)
+  screen('editor')
+  if (!startReading) requestAnimationFrame(() => $('title').focus({ preventScroll: true }))
 }
-async function mode(preview, animate = true) {
-  if (!await flush()) return
+function applyMode(preview) {
   reading = preview
   $('menu').hidden = true
   $('title').hidden = body.hidden = $('done').hidden = reading
@@ -609,12 +619,17 @@ async function mode(preview, animate = true) {
     renderNote($('readBody'), current.body, 'body')
     $('readBody').scrollTop = 0
     for (const input of $('page').querySelectorAll('[type=checkbox]')) input.disabled = inTrash
-  } else if (animate) body.focus()
+  }
   toolbar()
+}
+async function mode(preview, animate = true) {
+  if (dirty && !await flush()) return
+  applyMode(preview)
+  if (!preview && animate) requestAnimationFrame(() => body.focus({ preventScroll: true }))
   if (animate && effects())
     $('page').animate(
-      [{ opacity: 0.3, transform: 'translateX(' + (reading ? 60 : -60) + 'px)' }, {}],
-      { duration: 210, easing: 'ease-out' },
+      [{ opacity: 0.72, transform: 'translate3d(' + (reading ? 18 : -18) + 'px,0,0)' }, { opacity: 1, transform: 'translate3d(0,0,0)' }],
+      { duration: 150, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
     )
 }
 $('newNote').onclick = () => {
@@ -763,28 +778,62 @@ document.addEventListener('change', async (event) => {
 
 $('reviewLater').onclick = () => $('reviewSheet').close()
 $('review').onclick = async () => {
-  if (!await flush() || !current?.reviews?.length) return
+  if (dirty && !await flush()) return
+  if (!current?.reviews?.length) return
   const note = current
   const alternate = note.reviews[0]
-  const title = make('input')
-  const text = make('textarea')
-  title.setAttribute('aria-label','Resolved title')
-  text.setAttribute('aria-label','Resolved text')
-  const choose = v => {title.value=v.title; text.value=v.body}
-  choose(note)
-  const choices = $('choices')
-  choices.replaceChildren()
-  for (const [label,v] of [['Keep current',note],['Use other edit',alternate]]) {
-    const button = make('button','',label)
-    button.onclick = () => choose(v)
-    choices.append(button,make('pre','',v.title+'\n'+v.body))
+  const total = note.reviews.length
+  $('reviewHeading').textContent = total === 1 ? 'Resolve conflict' : 'Resolve conflict'
+  $('reviewBadge').textContent = total === 1 ? '1 conflict' : '1 of ' + total
+  const title = $('reviewTitle')
+  const text = $('reviewBody')
+  const combined = {
+    title: note.title.trim() ? note.title : alternate.title,
+    body: [note.body.trimEnd(), alternate.body.trimEnd()].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join('\n\n---\n\n'),
   }
-  choices.append(make('p','','Final note'),title,text)
+  const choose = (v, which) => {
+    title.value = v.title
+    text.value = v.body
+    for (const card of $('choices').querySelectorAll('.diff-card')) {
+      card.classList.toggle('picked', card.dataset.side === which)
+    }
+  }
+  const buildDiffCard = (side, label, version, other) => {
+    const card = make('button', 'diff-card')
+    card.type = 'button'
+    card.dataset.side = side
+    const head = make('div', 'diff-head')
+    head.append(make('strong', '', label), make('span', 'diff-tag', side === 'mine' ? 'Keep' : 'Use'))
+    card.append(head)
+    if (version.title || other.title) {
+      const t = make('div', 'diff-title' + (version.title !== other.title ? ' changed' : ''), version.title || '(Untitled)')
+      card.append(t)
+    }
+    const otherSet = new Set(other.body.replace(/\r\n/g, '\n').split('\n'))
+    const pre = make('div', 'diff-lines')
+    for (const line of version.body.replace(/\r\n/g, '\n').split('\n')) {
+      const row = make('div', 'diff-line' + (line && !otherSet.has(line) ? ' added-' + side : ''), line || ' ')
+      pre.append(row)
+    }
+    card.append(pre)
+    card.onclick = () => choose(version, side)
+    return card
+  }
+  const choices = $('choices')
+  choices.className = 'diff-grid'
+  choices.replaceChildren(
+    buildDiffCard('mine', 'This device', note, alternate),
+    buildDiffCard('theirs', 'Other device', alternate, note),
+  )
+  $('pickMine').onclick = () => choose(note, 'mine')
+  $('pickTheirs').onclick = () => choose(alternate, 'theirs')
+  $('pickBoth').onclick = () => choose(combined, 'both')
+  choose(note, 'mine')
   $('applyReview').onclick = async () => {
     $('reviewSheet').close()
-    const fresh = (await api.list()).find(n=>n.id===note.id)
+    const fresh = (await api.list()).find(n => n.id === note.id)
     if (fresh?.rev !== note.rev || current !== note) return toast('This note changed. Review it again.')
-    const saved = await api.save({...note,base:note,title:title.value,body:text.value,reviews:note.reviews.slice(1)})
+    const saved = await api.save({ ...note, base: note, title: title.value, body: text.value, reviews: note.reviews.slice(1) })
     if (!saved) return toast('Could not save. Try again.')
     notes = await api.list()
     await openNote(saved)

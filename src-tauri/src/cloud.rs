@@ -177,20 +177,13 @@ pub fn disconnect(root: &Path) -> Result<()> {
     let mut db = open(root)?;
     if get(&db, "cloudOwner")? == "yes" {
         let cfg: V = serde_json::from_str(&get(&db, "cloud")?)?;
-        let mut owner = get(&db, "selfHostOwner")?;
-        if owner.is_empty() {
-            let dir = std::path::PathBuf::from(std::env::var("HOME")?)
-                .join("Projects/LilacNotes/.private");
+        let owner = get(&db, "selfHostOwner")?;
+        if !owner.is_empty() {
             ensure!(
-                std::fs::read_to_string(dir.join("endpoint"))?.trim() == string(&cfg, "cloud")?,
-                "Wrong server"
+                request(&cfg, json!({"action":"revoke","owner":owner}))?["ok"] == true,
+                "Revoke failed"
             );
-            owner = std::fs::read_to_string(dir.join("owner"))?.trim().into()
         }
-        ensure!(
-            request(&cfg, json!({"action":"revoke","owner":owner}))?["ok"] == true,
-            "Revoke failed"
-        );
     }
     let tx = db.transaction()?;
     for k in [

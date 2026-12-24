@@ -92,9 +92,26 @@
   <footer><button id="dismiss">Cancel</button><button id="accept">OK</button></footer>
 </dialog>
 <dialog id="reviewSheet">
-  <h2>Review edits</h2><p>Both devices edited the same text. Choose a version or combine them below.</p>
+  <div class="sheet-head">
+    <div>
+      <h2 id="reviewHeading">Resolve conflict</h2>
+      <p>Both devices changed the same text offline. Pick a version, keep both, or edit below.</p>
+    </div>
+    <span id="reviewBadge" class="meta-pill"></span>
+  </div>
+  <div class="review-quick">
+    <button type="button" id="pickMine">Keep mine</button>
+    <button type="button" id="pickTheirs">Keep theirs</button>
+    <button type="button" id="pickBoth">Keep both</button>
+  </div>
   <section id="choices"></section>
-  <footer><button id="reviewLater">Later</button><button id="applyReview">Save resolution</button></footer>
+  <div class="review-final">
+    <label for="reviewTitle">Final title</label>
+    <input id="reviewTitle" type="text" placeholder="Title">
+    <label for="reviewBody">Final note</label>
+    <textarea id="reviewBody" placeholder="Note text"></textarea>
+  </div>
+  <footer><button id="reviewLater">Later</button><button id="applyReview" class="primary-btn">Save resolution</button></footer>
 </dialog>
 <dialog id="exportDialog">
   <h2 id="exportTitle">Export notes</h2>
@@ -119,7 +136,12 @@
   <footer><button id="exportClose">Close</button></footer>
 </dialog>
 <dialog id="syncDialog">
-  <h2>Device sync</h2>
+  <div class="sheet-head">
+    <div>
+      <h2>Device sync</h2>
+      <p class="sheet-sub">End-to-end encrypted. Your notes stay on your devices.</p>
+    </div>
+  </div>
   <div id="syncBanner" class="sync-banner" hidden>
     <span class="dot"></span>
     <div class="sync-banner-copy">
@@ -128,35 +150,47 @@
     </div>
     <button id="syncNow" type="button"><i>sync</i>Sync now</button>
   </div>
-  <div id="cloudSetup">
-    <div class="cloud-heading"><i>cloud</i><strong>Private sync</strong></div>
-    <p id="cloudDescription">Use Wi-Fi or mobile data. Your devices encrypt regular notes before uploading them. Android can sync while this Mac is off.</p>
-    <details id="joinSection"><summary>Join an existing library</summary>
-      <input type="password" autocomplete="off" id="joinCode" placeholder="Private pairing code">
-      <button id="joinCloud">Pair and sync</button>
-    </details>
-    <details id="selfSection"><summary>Set up your own relay</summary>
-      <p>Enter your HTTPS relay address and the setup code generated on your server. This uploads your regular notes in encrypted form.</p>
-      <input type="url" autocomplete="off" id="serverUrl" aria-label="Server URL" placeholder="https://sync.example.com/api">
-      <input type="password" autocomplete="off" id="serverOwner" aria-label="Server setup code" placeholder="Server setup code">
-      <button id="selfCreate">Create private library</button>
-    </details>
-    <div id="cloudActions" hidden></div>
+  <div id="syncTabs" class="segmented" role="tablist" aria-label="Sync method">
+    <button type="button" role="tab" data-tab="wifi" aria-selected="true">Wi-Fi</button>
+    <button type="button" role="tab" data-tab="self" aria-selected="false">Self-hosted</button>
+    <button type="button" role="tab" data-tab="join" aria-selected="false">Join</button>
   </div>
-  <details id="local"><summary>Local Wi-Fi sync</summary>
-  <p>Both devices must share Wi-Fi and the Mac must stay on. Enabling cloud sync replaces this connection.</p>
-  <select aria-label="Computer address" id="address"></select>
-  <button id="enable">Enable Wi-Fi sync</button></details>
-  <button id="showCode" hidden>Show pairing code</button>
+  <div id="cloudSetup">
+    <p id="cloudDescription" class="sync-desc" hidden></p>
+    <div id="cloudActions" hidden></div>
+    <div id="local" class="sync-pane" data-pane="wifi">
+      <p>Fastest option. No server needed — both devices share Wi-Fi and sync directly with pinned TLS while this Mac is open.</p>
+      <label class="field-label" for="address">This Mac’s Wi-Fi address</label>
+      <select aria-label="Computer address" id="address"></select>
+      <button id="enable" type="button" class="primary-btn full">Turn on Wi-Fi sync</button>
+    </div>
+    <div id="selfSection" class="sync-pane" data-pane="self" hidden>
+      <p>Sync over any network, even when your Mac is off. Deploy your own free Cloudflare Worker or Node.js relay using the guide in <strong>relay/README.md</strong>.</p>
+      <label class="field-label" for="serverUrl">Relay URL</label>
+      <input type="url" autocomplete="off" id="serverUrl" aria-label="Server URL" placeholder="https://your-relay.workers.dev/api">
+      <label class="field-label" for="serverOwner">Setup code</label>
+      <input type="password" autocomplete="off" id="serverOwner" aria-label="Server setup code" placeholder="Your 64-character setup code">
+      <button id="selfCreate" type="button" class="primary-btn full">Create private library</button>
+    </div>
+    <div id="joinSection" class="sync-pane" data-pane="join" hidden>
+      <p>Connect this Mac to a library you already created on another device using its private pairing code.</p>
+      <label class="field-label" for="joinCode">Pairing code</label>
+      <input type="password" autocomplete="off" id="joinCode" placeholder="Paste private pairing code">
+      <button id="joinCloud" type="button" class="primary-btn full">Pair and sync</button>
+    </div>
+  </div>
+  <button id="showCode" type="button" class="secondary-btn full" hidden>Show pairing code</button>
   <div id="pair" hidden>
-    <strong id="verification"></strong>
-    <img id="qr" alt="Private pairing QR code" width="210">
-    <p>Open <strong>Settings → Desktop sync</strong> in Lilac Notes on Android. Scan the QR, compare the six digits, then tap <strong>Pair and sync</strong>.</p>
-    <p>Anyone with the code can read and change your regular notes. Vault notes stay on Android.</p>
-    <button id="copy"><i>content_copy</i>Copy pairing code</button>
+    <div class="verify-box">
+      <small>Compare on both devices</small>
+      <strong id="verification"></strong>
+    </div>
+    <img id="qr" alt="Private pairing QR code" width="196">
+    <p>Open <strong>Settings → Desktop sync</strong> on Android, scan this QR code, confirm the six digits match, then tap <strong>Pair and sync</strong>.</p>
+    <button id="copy" type="button" class="secondary-btn full"><i>content_copy</i>Copy pairing code</button>
   </div>
   <p id="syncInfo"></p>
-  <footer><button id="close">Close</button><button id="disable" hidden>Stop and revoke access</button></footer>
+  <footer><button id="close">Close</button><button id="disable" class="danger" hidden>Disconnect</button></footer>
 </dialog>
 <div id="toast" role="status" hidden></div>
 </body></html>

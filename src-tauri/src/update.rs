@@ -96,11 +96,15 @@ pub fn check(app: &tauri::AppHandle, automatic: bool) -> Result<Check> {
         .user_agent("LilacNotes-macOS")
         .timeout(Duration::from_secs(180))
         .build()?;
-    let r: Value = http
+    let resp = http
         .get("https://api.github.com/repos/sawaransh/LilacNotes/releases/latest")
-        .send()?
-        .error_for_status()?
-        .json()?;
+        .send()?;
+    if matches!(resp.status().as_u16(), 403 | 429) {
+        return Err(anyhow!(
+            "GitHub API rate limit reached on this network. Try again shortly or download from GitHub."
+        ));
+    }
+    let r: Value = resp.error_for_status()?.json()?;
     let tag = r["tag_name"].as_str().unwrap_or("");
     ensure!(
         r["draft"] == false && r["prerelease"] == false && tag.starts_with('v'),
@@ -140,6 +144,11 @@ fn bundle() -> Result<std::path::PathBuf> {
         .nth(3)
         .ok_or_else(|| anyhow!("Missing app"))?;
     ensure!(dir.extension().is_some_and(|s| s == "app"), "Unpackaged");
+    if dir.to_string_lossy().contains("/AppTranslocation/") {
+        return Err(anyhow!(
+            "Move Lilac Notes to your Applications folder before updating."
+        ));
+    }
     Ok(dir.to_owned())
 }
 pub fn install(temp: tempfile::TempDir) -> Result<()> {

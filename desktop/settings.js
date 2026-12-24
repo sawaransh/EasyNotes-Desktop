@@ -323,6 +323,17 @@ const dialog = $('syncDialog')
 let pairing = ''
 let syncState,
   revealing = false
+function selectSyncTab(name) {
+  for (const tab of $('syncTabs').querySelectorAll('[data-tab]')) {
+    tab.setAttribute('aria-selected', String(tab.dataset.tab === name))
+  }
+  for (const pane of dialog.querySelectorAll('.sync-pane')) {
+    pane.hidden = pane.dataset.pane !== name
+  }
+}
+for (const tab of $('syncTabs').querySelectorAll('[data-tab]')) {
+  tab.onclick = () => selectSyncTab(tab.dataset.tab)
+}
 async function status(action = 'status') {
   const state = await api.sync(
     action,
@@ -351,16 +362,18 @@ async function status(action = 'status') {
   if (action === 'status' || action === 'cloud-now') return state
   syncState = state
   $('cloudActions').hidden = !state.cloud
+  $('syncTabs').hidden = state.cloud
+  $('cloudDescription').hidden = !state.cloud
   $('cloudDescription').textContent = state.cloud
-    ? 'Encrypted sync via ' + state.server + '. Refresh from the search bar or press ' + (api.mac ? '⌘R' : 'Ctrl+R') + ' to check now.'
-    : 'Notes stay on your devices. Pair with a library or connect your own server to hold an encrypted copy for offline devices.' +
-      (state.configured
-        ? ' Switching to cloud replaces Wi-Fi sync. Re-pair your phones with the new code.'
-        : '')
-  $('selfSection').hidden = state.cloud
-  $('joinSection').hidden = state.cloud
-  $('local').hidden = state.cloud
-  $('local').open = state.configured && !state.cloud
+    ? 'Encrypted sync via ' + state.server + '. Press ' + (api.mac ? '⌘R' : 'Ctrl+R') + ' anytime to refresh.'
+    : ''
+  if (state.cloud) {
+    $('selfSection').hidden = true
+    $('joinSection').hidden = true
+    $('local').hidden = true
+  } else {
+    selectSyncTab(state.configured ? 'wifi' : ($('syncTabs').querySelector('[aria-selected="true"]')?.dataset.tab || 'wifi'))
+  }
   $('address').replaceChildren(...state.addresses.map((ip) => new Option(ip, ip)))
   if (state.address) $('address').value = state.address
   $('enable').hidden = !!state.address
@@ -368,7 +381,7 @@ async function status(action = 'status') {
   $('disable').hidden = !state.cloud && !state.configured
   $('disable').textContent = state.cloud
     ? state.owner
-      ? 'Delete cloud copy & revoke access'
+      ? 'Delete cloud copy & revoke'
       : 'Disconnect this Mac'
     : 'Stop Wi-Fi sync'
   $('showCode').hidden = !state.cloud && !state.address

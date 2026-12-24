@@ -20,12 +20,18 @@ use std::{
 use tauri::{AppHandle, Emitter, Manager, WebviewWindow};
 struct State {
     root: PathBuf,
+    db: Mutex<rusqlite::Connection>,
     host: Mutex<Option<wifi::Host>>,
     sync: Mutex<()>,
     error: Mutex<String>,
     update: Mutex<Option<tempfile::TempDir>>,
     exiting: AtomicBool,
     protected: AtomicBool,
+}
+fn refresh_markdown_bg(root: PathBuf, only: Option<String>) {
+    std::thread::spawn(move || {
+        let _ = markdown::refresh(&root, only.as_deref(), false);
+    });
 }
 fn ask(message: &str, label: &str) -> bool {
     use rfd::*;
@@ -173,9 +179,9 @@ fn dispatch(w: WebviewWindow, op: &str, arg: V) -> Result<V> {
             w.set_focus()?;
         }
         "boot" => {
-            let db = open(root)?;
+            let db = s.db.lock().unwrap();
             let _ = db::migrate(&db, root);
-            let _ = markdown::refresh(root, None, false);
+            refresh_markdown_bg(root.clone(), None);
             return Ok(
                 json!({"notes":db::visible(root,db::now())?,"appearance":get(&db,"appearance")?,"lastUpdateCheck":get(&db,"lastUpdateCheck")?,"version":env!("CARGO_PKG_VERSION")}),
             );
@@ -183,11 +189,12 @@ fn dispatch(w: WebviewWindow, op: &str, arg: V) -> Result<V> {
         "preference" => {
             let k = arg[0].as_str().unwrap_or("");
             ensure!(matches!(k, "appearance" | "lastUpdateCheck"), "Invalid key");
-            set(&open(root)?, k, arg[1].as_str().unwrap_or(""))?
+            let db = s.db.lock().unwrap();
+            set(&db, k, arg[1].as_str().unwrap_or(""))?
         }
         "list" => return Ok(json!(db::visible(root, db::now())?)),
         "save" | "reorder" => {
-            let mut db = open(root)?;
+            let mut db = s.db.lock().unwrap();
             let tx = db.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
             let out = if op == "save" {
                 db::save(&tx, arg, false)?
@@ -197,7 +204,7 @@ fn dispatch(w: WebviewWindow, op: &str, arg: V) -> Result<V> {
             };
             tx.commit()?;
             if op == "save" {
-                let _ = markdown::refresh(root, out["id"].as_str(), false);
+                refresh_markdown_bg(root.clone(), out["id"].as_str().map(String::from));
             }
             let _ = app.emit_to("widget", "refresh", ());
             return Ok(out);
@@ -315,10 +322,14 @@ fn dispatch(w: WebviewWindow, op: &str, arg: V) -> Result<V> {
                         env!("CARGO_PKG_VERSION")
                     )))
                 }
-                Err(_) => {
+                Err(e) => {
+                    let msg = e.to_string();
+                    if msg.contains("rate limit") || msg.contains("Move Lilac Notes") {
+                        return Ok(json!(msg));
+                    }
                     return Ok(json!(
                         "Could not verify updates. Check your network and Applications folder."
-                    ))
+                    ));
                 }
             }
         }
@@ -413,8 +424,10 @@ fn main() {
     let root =
         PathBuf::from(std::env::var_os("QA_PROFILE").expect("Isolated test profile required"));
     fs::create_dir_all(&root).unwrap();
+    let db = open(&root).expect("Database failed");
     let state = State {
         root: root.clone(),
+        db: Mutex::new(db),
         host: Mutex::new(None),
         sync: Mutex::new(()),
         error: Mutex::new(String::new()),

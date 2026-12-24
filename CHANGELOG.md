@@ -2,6 +2,14 @@
 
 [Latest downloads](README.md#downloads) · [Update instructions](docs/guide.md#updates) · [All releases](https://github.com/sawaransh/LilacNotes/releases)
 
+## [1.6.0](https://github.com/sawaransh/LilacNotes/releases/tag/v1.6.0) · 25 December 2026
+
+- **Removed legacy relay traces completely.** Removed all references and fallbacks to the old hosted endpoint from the codebase, local configuration, and git history. Added `relay/wrangler.toml` and `relay/README.md` so any user can deploy their own free Cloudflare Worker or Node.js relay in ~2 minutes, alongside zero-setup local Wi-Fi sync.
+- **Redesigned Sync & visual Conflict Resolution.** Replaced raw `<details>` tags on Mac with a clean tabbed **Wi-Fi / Self-hosted / Join** modal. Upgraded conflict resolution on both Mac and Android with line-level diff highlighting, **This device** vs **Other device** cards, and one-click **Keep mine**, **Keep theirs**, or **Keep both**.
+- **Butter-smooth Desktop performance & zero note-open jitter.** Reused a persistent SQLite connection across IPC calls instead of reopening the database on every request, moved Markdown mirroring to a background thread after saves, eliminated double `flush()` calls when opening notes, removed software `-webkit-mask-image` card layers in favor of pure CSS fades, and switched card layouts to `requestAnimationFrame`-batched reads with `contain: layout style`.
+- **Refined Desktop UI matching Mobile.** Rebuilt `desktop/style.css` cleanly around Android's exact Lilac palette, rounded surfaces, calm spacing, subtle card elevation, pill filters, crisp settings rows, and unified typography.
+- **Updater improvements.** Added clear rate-limit (`403`/`429`) and macOS App Translocation detection messages in the desktop updater.
+
 ## [1.5.1](https://github.com/sawaransh/LilacNotes/releases/tag/v1.5.1) · 24 December 2026
 
 - **More reliable, instant cross-device sync.** Fixed dropped follow-up syncs when editing during an active check on Mac, added immediate foreground sync on save/resume/reconnect on Android (backed up by WorkManager offline), added retry with jittered backoff for version races and transient relay errors, and upgraded 3-way merging so concurrent appends at the same list boundary merge cleanly without spurious conflict reviews.
