@@ -12,18 +12,22 @@ pub fn base(v: &V) -> V {
 }
 fn span<'a>(a: &[&str], b: &[&'a str]) -> (usize, usize, Vec<&'a str>) {
     let start = a.iter().zip(b).take_while(|(x, y)| x == y).count();
+    let max_suffix = a.len().min(b.len()) - start;
     let suffix = a[start..]
         .iter()
         .rev()
         .zip(b[start..].iter().rev())
+        .take(max_suffix)
         .take_while(|(x, y)| x == y)
         .count();
     (start, a.len() - suffix, b[start..b.len() - suffix].to_vec())
 }
 fn lines(a: &str, b: &str, c: &str) -> Option<String> {
-    let mut original: Vec<_> = a.split('\n').collect();
-    let left: Vec<_> = b.split('\n').collect();
-    let right: Vec<_> = c.split('\n').collect();
+    let norm = |s: &str| s.replace("\r\n", "\n");
+    let (an, bn, cn) = (norm(a), norm(b), norm(c));
+    let mut original: Vec<_> = an.split('\n').collect();
+    let left: Vec<_> = bn.split('\n').collect();
+    let right: Vec<_> = cn.split('\n').collect();
     if original.len() == left.len() && left.len() == right.len() {
         let mut result = Vec::new();
         for ((o, l), r) in original.iter().zip(&left).zip(&right) {
@@ -39,7 +43,21 @@ fn lines(a: &str, b: &str, c: &str) -> Option<String> {
     }
     let mut edits = [span(&original, &left), span(&original, &right)];
     edits.sort_by_key(|e| e.0);
-    if edits[0].1 > edits[1].0 || edits[0].0 == edits[1].0 {
+    if edits[0].0 == edits[1].0 {
+        // Two pure insertions at the exact same boundary (e.g. both devices append new list items).
+        if edits[0].0 == edits[0].1 && edits[1].0 == edits[1].1 {
+            if edits[0].2 == edits[1].2 {
+                original.splice(edits[0].0..edits[0].0, edits[0].2.clone());
+                return Some(original.join("\n"));
+            }
+            let mut combined = edits[0].2.clone();
+            combined.extend(edits[1].2.iter().copied());
+            original.splice(edits[0].0..edits[0].0, combined);
+            return Some(original.join("\n"));
+        }
+        return None;
+    }
+    if edits[0].1 > edits[1].0 {
         return None;
     }
     for (s, e, rows) in edits.into_iter().rev() {
@@ -141,6 +159,14 @@ fn independent_and_ambiguous_edits() {
     assert_eq!(reconcile(&b, &c, &a, true)["body"], "A\nb\nC");
     c["body"] = json!("a\nb\nc\nd");
     assert_eq!(reconcile(&b, &c, &a, true)["body"], "A\nb\nc\nd");
+    // Pure concurrent appends merge both lines cleanly instead of conflicting.
+    let mut app1 = a.clone();
+    let mut app2 = a.clone();
+    app1["body"] = json!("a\nb\nc\nd");
+    app2["body"] = json!("a\nb\nc\ne");
+    let appended = reconcile(&app1, &app2, &a, true);
+    assert_eq!(appended["body"], "a\nb\nc\ne\nd");
+    assert_eq!(appended["reviews"], json!([]));
     c["body"] = json!("B\nb\nc");
     let r = reconcile(&b, &c, &a, true);
     assert_eq!(r["reviews"][0]["body"], c["body"]);

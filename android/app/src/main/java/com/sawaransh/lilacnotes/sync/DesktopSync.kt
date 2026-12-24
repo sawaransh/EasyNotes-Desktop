@@ -1,12 +1,25 @@
 package com.sawaransh.lilacnotes.sync
 
 import android.app.Application
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
+import android.net.NetworkRequest
 import androidx.room.withTransaction
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.sawaransh.lilacnotes.data.local.database.NoteDatabaseProvider
 import com.sawaransh.lilacnotes.domain.model.Note
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -14,9 +27,18 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.util.UUID
+import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.coroutineContext
+
+sealed class SyncState {
+    data object Unpaired : SyncState()
+    data class Idle(val lastSync: Long) : SyncState()
+    data object Syncing : SyncState()
+    data class Synced(val lastSync: Long) : SyncState()
+    data class Error(val message: String, val lastSync: Long) : SyncState()
+}
 
 private data class Mapping(val local: Int, val id: String, val rev: Int, val hash: String)
 private data class Common(val revision: Int, val json: String)
@@ -155,44 +177,142 @@ class DesktopSync @Inject constructor(
     private val mutex: Mutex
 ) {
     private val credentials = PairingStore(app)
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val resyncPending = AtomicBoolean(false)
+    private var debounceJob: Job? = null
+    private var networkRegistered = false
     fun current() = runCatching { credentials.read() }.getOrDefault("")
     fun needsPairing() = runCatching { credentials.read() }.isFailure
     fun cloudEnabled() = runCatching { current().let { it.isNotBlank() && Pairing(it).cloud != null } }.getOrDefault(false)
     private val status = app.getSharedPreferences("sync-status",0)
     fun lastSync() = status.getLong("last",0)
+
+    private val _state = MutableStateFlow<SyncState>(
+        if (current().isBlank()) SyncState.Unpaired else SyncState.Idle(lastSync())
+    )
+    val state: StateFlow<SyncState> = _state.asStateFlow()
+
+    fun refreshState() {
+        if (mutex.isLocked) return
+        _state.value = if (current().isBlank()) SyncState.Unpaired else {
+            when (val cur = _state.value) {
+                is SyncState.Error -> cur
+                is SyncState.Synced -> SyncState.Synced(lastSync())
+                else -> SyncState.Idle(lastSync())
+            }
+        }
+    }
+
+    fun watchNetwork() {
+        if (networkRegistered) return
+        networkRegistered = true
+        runCatching {
+            val cm = app.getSystemService(ConnectivityManager::class.java) ?: return
+            val request = NetworkRequest.Builder()
+                .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                .build()
+            cm.registerNetworkCallback(request, object : ConnectivityManager.NetworkCallback() {
+                override fun onAvailable(network: Network) {
+                    if (cloudEnabled() && !BackgroundSync.editing) requestSoon(400L)
+                }
+            })
+        }
+    }
+
+    fun requestSoon(delayMs: Long = 650L) {
+        if (!cloudEnabled()) return
+        watchNetwork()
+        debounceJob?.cancel()
+        debounceJob = scope.launch {
+            delay(delayMs)
+            if (BackgroundSync.editing) return@launch
+            if (mutex.isLocked) {
+                resyncPending.set(true)
+                return@launch
+            }
+            runCatching { sync(background = false) }
+        }
+    }
+
     suspend fun forget() = mutex.withLock {
+        debounceJob?.cancel()
+        resyncPending.set(false)
         credentials.clear()
         status.edit().clear().apply()
+        _state.value = SyncState.Unpaired
         BackgroundSync.periodic(app,false)
     }
 
     suspend fun sync(newConfig: String? = null, background: Boolean = false) = withContext(Dispatchers.IO) {
+        if (newConfig == null && mutex.isLocked) {
+            resyncPending.set(true)
+        }
         mutex.withLock {
-            val config = newConfig ?: current().ifBlank { return@withLock }
-            val host = Pairing(config)
-            if(background && (host.cloud == null || BackgroundSync.editing)) return@withLock
-            val db = provider.instance()
-            var effective = config
-            val changed = try {
-                synchronize(db,host)
-            } catch (e: java.io.IOException) {
-                if (host.cloud != null || newConfig != null || background) throw e
-                val address = discover(app,host) ?: throw e
-                effective = JSONObject(config).put("address",address).toString()
-                synchronize(db,Pairing(effective))
-            }
-            if (changed) {
-                db.refreshReviews()
-                com.sawaransh.lilacnotes.widget.NotesWidget.refresh(app)
-                MarkdownFiles.enqueue(app)
-            }
-            status.edit().putLong("last",System.currentTimeMillis()).apply()
-            if (newConfig != null || effective != config) {
-                credentials.save(effective)
-                BackgroundSync.periodic(app,host.cloud!=null)
-            }
+            do {
+                resyncPending.set(false)
+                val config = newConfig ?: current().ifBlank {
+                    _state.value = SyncState.Unpaired
+                    return@withLock
+                }
+                val host = Pairing(config)
+                if (background && (host.cloud == null || BackgroundSync.editing)) return@withLock
+                _state.value = SyncState.Syncing
+                try {
+                    val db = provider.instance()
+                    var effective = config
+                    val changed = try {
+                        synchronizeWithRetry(db, host)
+                    } catch (e: java.io.IOException) {
+                        if (host.cloud != null || newConfig != null || background) throw e
+                        val address = discover(app, host) ?: throw e
+                        effective = JSONObject(config).put("address", address).toString()
+                        synchronizeWithRetry(db, Pairing(effective))
+                    }
+                    if (changed) {
+                        db.refreshReviews()
+                        com.sawaransh.lilacnotes.widget.NotesWidget.refresh(app)
+                        MarkdownFiles.enqueue(app)
+                    }
+                    val now = System.currentTimeMillis()
+                    status.edit().putLong("last", now).apply()
+                    if (newConfig != null || effective != config) {
+                        credentials.save(effective)
+                        BackgroundSync.periodic(app, host.cloud != null)
+                        watchNetwork()
+                    }
+                    _state.value = SyncState.Synced(now)
+                } catch (e: CancellationException) {
+                    refreshState()
+                    throw e
+                } catch (e: LibraryTooLarge) {
+                    _state.value = SyncState.Error(e.message ?: "Library exceeds 12 MiB limit", lastSync())
+                    throw e
+                } catch (e: Exception) {
+                    val msg = if (e is java.io.IOException) "Offline · retrying automatically" else "Sync failed · tap to retry"
+                    _state.value = SyncState.Error(msg, lastSync())
+                    throw e
+                }
+            } while (newConfig == null && resyncPending.get() && !BackgroundSync.editing)
         }
     }
+}
+
+private suspend fun synchronizeWithRetry(
+    db: com.sawaransh.lilacnotes.data.local.database.NoteDatabase,
+    host: Pairing
+): Boolean {
+    repeat(6) { attempt ->
+        try {
+            return synchronize(db, host)
+        } catch (e: IllegalStateException) {
+            if (e.message == "Notes changed. Retry sync." && attempt < 5) {
+                delay(100L * (attempt + 1))
+                return@repeat
+            }
+            throw e
+        }
+    }
+    return synchronize(db, host)
 }
 
 internal suspend fun synchronize(db: com.sawaransh.lilacnotes.data.local.database.NoteDatabase, host: Pairing): Boolean {

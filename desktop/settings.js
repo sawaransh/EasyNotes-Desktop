@@ -299,14 +299,8 @@ function settingsPage(page = 'settings', keep = false) {
       [
         'file_download',
         'Export notes',
-        'Save all regular notes as Markdown files in a ZIP',
-        async () => {
-          try {
-            if (await api.exportAll()) toast('Notes exported.')
-          } catch {
-            toast('Could not export notes.')
-          }
-        },
+        'Markdown ZIP, single .md file or JSON archive',
+        () => openExportSheet(null),
       ],
     )
     content.append(
@@ -337,7 +331,8 @@ async function status(action = 'status') {
       : action === 'cloud-join' ? $('joinCode').value.trim() : $('address').value,
   )
   if (state.canceled) return state
-  $('refresh').hidden = !state.cloud
+  $('refresh').hidden = true
+  updateSyncBadge(state.cloud ? (state.error ? 'error' : 'synced') : 'idle', state.error || '')
   const time = state.last ? new Date(state.last).toLocaleString() : 'Waiting for first sync'
   syncLabel = state.cloud
     ? state.error
@@ -446,9 +441,11 @@ async function perform(action) {
 }
 async function refreshNotes() {
   const button = $('refresh')
-  if (button.disabled || !await flush()) return
-  if (button.hidden) return showSync()
-  button.disabled = true
+  const pill = $('syncPill')
+  if (button.disabled || pill.disabled || !await flush()) return
+  if (!cloudEnabled) return showSync()
+  button.disabled = pill.disabled = true
+  updateSyncBadge('syncing')
   try {
     const state = await status('cloud-now')
     if (!state.error && current && !reading && !dirty && current.rev) {
@@ -458,9 +455,10 @@ async function refreshNotes() {
     }
     toast(state.error || 'Notes synced')
   } catch {
+    updateSyncBadge('error', 'Offline · retrying automatically')
     toast('Could not refresh. Try again.')
   } finally {
-    button.disabled = false
+    button.disabled = pill.disabled = false
   }
 }
 $('refresh').onclick = refreshNotes

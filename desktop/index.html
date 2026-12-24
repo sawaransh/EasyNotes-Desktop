@@ -18,6 +18,8 @@
     <input id="search" type="text" placeholder="Search notes" aria-label="Search notes" autocomplete="off">
     <button id="clear" title="Clear" hidden><i>close</i></button>
     <button id="refresh" title="Refresh notes" aria-label="Refresh notes" hidden><i>refresh</i></button>
+    <button id="syncPill" class="sync-pill" title="Sync status" aria-label="Sync status" hidden><span class="dot"></span><span id="syncPillText">Synced</span></button>
+    <button id="exportToolbar" title="Export notes (⌘⇧E)" aria-label="Export notes"><i>file_download</i></button>
     <button id="settings" title="Settings"><i>settings</i></button>
     </header>
     <button id="newNote" title="New note (⌘N)"><i>edit</i>New note</button>
@@ -38,6 +40,7 @@
   <header id="selection" hidden>
     <button id="cancel" title="Close"><i>close</i></button>
     <span id="count"></span>
+    <button id="exportSelected" title="Export selected"><i>file_download</i></button>
     <button id="pin" title="Pin"><i>push_pin</i></button>
     <button id="exportSelected" title="Export"><i>file_download</i></button>
     <button id="trash" title="Delete"><i>delete</i></button>
@@ -58,8 +61,10 @@
       <button id="preview" title="Preview"><i>visibility</i></button>
     </div>
     <button id="review" title="Review conflicting edits" hidden><i>difference</i></button>
+    <span id="editorMeta" class="editor-meta" hidden></span>
     <button id="redo" title="Redo"><i>redo</i></button>
     <button id="done" title="Save"><i>check</i></button>
+    <button id="exportBar" title="Export note (⌘⇧S)" aria-label="Export note"><i>file_download</i></button>
     <button id="more" title="More"><i>more_vert</i></button>
     <div id="menu" hidden>
       <button id="remove"><i>delete</i>Delete</button>
@@ -91,8 +96,38 @@
   <section id="choices"></section>
   <footer><button id="reviewLater">Later</button><button id="applyReview">Save resolution</button></footer>
 </dialog>
+<dialog id="exportDialog">
+  <h2 id="exportTitle">Export notes</h2>
+  <p id="exportSubtitle">Save your regular notes in a portable format you can keep anywhere.</p>
+  <div class="export-options">
+    <button type="button" class="export-card" data-format="zip">
+      <span class="export-icon"><i>folder_zip</i></span>
+      <span class="export-copy"><strong>Markdown ZIP</strong><small>One .md file per note plus referenced images</small></span>
+      <i>chevron_right</i>
+    </button>
+    <button type="button" class="export-card" data-format="markdown">
+      <span class="export-icon"><i>description</i></span>
+      <span class="export-copy"><strong>Single Markdown file</strong><small>All notes combined in one .md document</small></span>
+      <i>chevron_right</i>
+    </button>
+    <button type="button" class="export-card" data-format="json">
+      <span class="export-icon"><i>data_object</i></span>
+      <span class="export-copy"><strong>JSON archive</strong><small>Structured export with pins, order &amp; timestamps</small></span>
+      <i>chevron_right</i>
+    </button>
+  </div>
+  <footer><button id="exportClose">Close</button></footer>
+</dialog>
 <dialog id="syncDialog">
   <h2>Device sync</h2>
+  <div id="syncBanner" class="sync-banner" hidden>
+    <span class="dot"></span>
+    <div class="sync-banner-copy">
+      <strong id="syncBannerTitle">Connected</strong>
+      <small id="cloudStatus"></small>
+    </div>
+    <button id="syncNow" type="button"><i>sync</i>Sync now</button>
+  </div>
   <div id="cloudSetup">
     <div class="cloud-heading"><i>cloud</i><strong>Private sync</strong></div>
     <p id="cloudDescription">Use Wi-Fi or mobile data. Your devices encrypt regular notes before uploading them. Android can sync while this Mac is off.</p>
@@ -106,11 +141,7 @@
       <input type="password" autocomplete="off" id="serverOwner" aria-label="Server setup code" placeholder="Server setup code">
       <button id="selfCreate">Create private library</button>
     </details>
-    <div id="cloudActions" hidden>
-      <p id="cloudStatus"></p>
-      <button id="syncNow">Sync now</button>
-
-    </div>
+    <div id="cloudActions" hidden></div>
   </div>
   <details id="local"><summary>Local Wi-Fi sync</summary>
   <p>Both devices must share Wi-Fi and the Mac must stay on. Enabling cloud sync replaces this connection.</p>

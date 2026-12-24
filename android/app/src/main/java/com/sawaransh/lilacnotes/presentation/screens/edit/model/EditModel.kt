@@ -129,8 +129,10 @@ class EditViewModel @Inject constructor(
             val (name, nameStatus) = encryption.decrypt(note.name)
             val (description, descriptionStatus) = encryption.decrypt(note.description)
             if (nameStatus == DecryptionResult.SUCCESS && descriptionStatus == DecryptionResult.SUCCESS) {
-                updateNoteName(TextFieldValue(name!!, selection = TextRange(note.name.length)))
-                updateNoteDescription(TextFieldValue(description!!, selection = TextRange(note.description.length)))
+                val safeName = name.orEmpty()
+                val safeDesc = description.orEmpty()
+                updateNoteName(TextFieldValue(safeName, selection = TextRange(safeName.length)))
+                updateNoteDescription(TextFieldValue(safeDesc, selection = TextRange(safeDesc.length)))
             }
         } else {
             updateNoteName(TextFieldValue(note.name, selection = TextRange(note.name.length)))
@@ -169,6 +171,7 @@ class EditViewModel @Inject constructor(
 
     fun toggleNotePin(value: Boolean) {
         _isPinned.value = value
+        if (noteId.value != 0) saveNote()
     }
 
     fun updateNoteName(newName: TextFieldValue) {

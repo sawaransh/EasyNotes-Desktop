@@ -97,12 +97,29 @@ fn request(cfg: &V, mut data: V) -> Result<V> {
         .redirect(reqwest::redirect::Policy::none())
         .timeout(std::time::Duration::from_secs(18))
         .build()?;
-    let r = http.post(string(cfg, "cloud")?).json(&data).send()?;
-    if r.status() == 409 {
-        return Ok(V::Null);
+    let url = string(cfg, "cloud")?;
+    for attempt in 0..3 {
+        let resp = http.post(url).json(&data).send();
+        match resp {
+            Ok(r) => {
+                let code = r.status();
+                if code == 409 {
+                    return Ok(V::Null);
+                }
+                if matches!(code.as_u16(), 429 | 502 | 503 | 504) && attempt < 2 {
+                    std::thread::sleep(std::time::Duration::from_millis(160 * (attempt + 1)));
+                    continue;
+                }
+                ensure!(code == 200, "Relay returned {}", code);
+                return Ok(serde_json::from_reader(r.take(18 * 1024 * 1024))?);
+            }
+            Err(e) if attempt < 2 && (e.is_timeout() || e.is_connect()) => {
+                std::thread::sleep(std::time::Duration::from_millis(160 * (attempt + 1)));
+            }
+            Err(e) => return Err(e.into()),
+        }
     }
-    ensure!(r.status() == 200, "Relay returned {}", r.status());
-    Ok(serde_json::from_reader(r.take(18 * 1024 * 1024))?)
+    Err(anyhow!("Relay request failed"))
 }
 fn record(db: &Connection, base: &V, reply: &V) -> Result<()> {
     let version = string(reply, "version")?;
@@ -240,7 +257,7 @@ pub fn sync(root: &Path) -> Result<bool> {
         return Ok(false);
     }
     let cfg: V = serde_json::from_str(&raw)?;
-    for _ in 0..5 {
+    for attempt in 0..8 {
         let mut base: V = serde_json::from_str(&get(&db, "cloudBase")?).unwrap_or(json!({}));
         let local = all(&db)?;
         let mut payload = json!({"action":"read"});
@@ -255,6 +272,10 @@ pub fn sync(root: &Path) -> Result<bool> {
         }
         let conditional = payload["version"].is_string();
         let reply = request(&cfg, payload)?;
+        if reply.is_null() {
+            std::thread::sleep(std::time::Duration::from_millis(80 * (attempt + 1)));
+            continue;
+        }
         let version = string(&reply, "version")?;
         ensure!(
             version.len() == 32 && version.bytes().all(|c| c.is_ascii_hexdigit()),
@@ -278,10 +299,13 @@ pub fn sync(root: &Path) -> Result<bool> {
             reply
         };
         if result.is_null() {
+            let jitter = (rand::random::<u64>() % 90) + 60 * (attempt + 1);
+            std::thread::sleep(std::time::Duration::from_millis(jitter));
             continue;
         }
         let tx = db.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
         if all(&tx)? != local {
+            std::thread::sleep(std::time::Duration::from_millis(60 * (attempt + 1)));
             continue;
         }
         let mut refreshed = false;

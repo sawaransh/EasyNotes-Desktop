@@ -36,6 +36,11 @@ import androidx.compose.material.icons.rounded.FileDownload
 import androidx.compose.material.icons.rounded.Search
 import com.sawaransh.lilacnotes.presentation.screens.edit.ExportFormatSheet
 import com.sawaransh.lilacnotes.presentation.screens.edit.rememberNoteExporter
+import androidx.compose.material.icons.rounded.GridView
+import androidx.compose.material.icons.rounded.ViewAgenda
+import androidx.compose.foundation.background
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -114,8 +119,13 @@ fun HomeView (
         }
     }
     val containerColor = getContainerColor(settingsModel)
+    val syncModel: com.sawaransh.lilacnotes.sync.SyncModel = hiltViewModel()
+    val syncState by syncModel.service.state.collectAsState()
+    val scope = rememberCoroutineScope()
     var filter by rememberSaveable { mutableStateOf(0) }
     val all = viewModel.getAllNotes()
+    val pinnedCount = remember(all) { all.count { it.pinned } }
+    val listsCount = remember(all) { all.count { checklist.containsMatchIn(it.description) } }
     val descending = settingsModel.settings.value.sortDescending
     val storage = remember { context.getSharedPreferences("note_sort", 0) }
     var sort by remember { mutableStateOf(storage.getString("mode", "Created") ?: "Created") }
@@ -182,6 +192,15 @@ fun HomeView (
                     onSort = { sort = it; storage.edit().putString("mode", it).apply() },
                     filter = filter,
                     onFilter = { filter = it },
+                    counts = listOf(all.size, pinnedCount, listsCount),
+                    syncState = if (viewModel.isVaultMode.value) com.sawaransh.lilacnotes.sync.SyncState.Unpaired else syncState,
+                    onSyncClick = {
+                        scope.launch {
+                            runCatching { syncModel.service.sync() }
+                                .onSuccess { com.sawaransh.lilacnotes.presentation.Status.show(context.getString(R.string.notes_synced)) }
+                                .onFailure { com.sawaransh.lilacnotes.presentation.Status.show(context.getString(R.string.sync_failed), error = true) }
+                        }
+                    },
                     settingsModel = settingsModel,
                     query = viewModel.searchQuery.value,
                     onQueryChange = { viewModel.changeSearchQuery(it) },
@@ -319,6 +338,9 @@ private fun NotesSearchBar(
     onSort: (String) -> Unit,
     filter: Int,
     onFilter: (Int) -> Unit,
+    counts: List<Int>,
+    syncState: com.sawaransh.lilacnotes.sync.SyncState,
+    onSyncClick: () -> Unit,
     settingsModel: SettingsViewModel,
     viewModel: HomeViewModel,
     query: String,
@@ -363,10 +385,73 @@ private fun NotesSearchBar(
                 }
             }
         }
-        Row(Modifier.horizontalScroll(rememberScrollState()).padding(bottom = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.horizontalScroll(rememberScrollState()).padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (syncState !is com.sawaransh.lilacnotes.sync.SyncState.Unpaired) {
+                val isError = syncState is com.sawaransh.lilacnotes.sync.SyncState.Error
+                val isBusy = syncState is com.sawaransh.lilacnotes.sync.SyncState.Syncing
+                Surface(
+                    onClick = onSyncClick,
+                    enabled = !isBusy,
+                    shape = CircleShape,
+                    color = if (isError) colors.errorContainer else colors.surfaceContainerHigh,
+                    contentColor = if (isError) colors.onErrorContainer else colors.onSurfaceVariant
+                ) {
+                    Row(Modifier.padding(horizontal = 11.dp).heightIn(min = 36.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Box(Modifier.size(7.dp).background(
+                            when {
+                                isError -> colors.error
+                                isBusy -> colors.primary
+                                else -> Color(0xFF2F9E62)
+                            }, CircleShape
+                        ))
+                        Text(
+                            when {
+                                isBusy -> "Syncing…"
+                                isError -> "Retry"
+                                else -> "Synced"
+                            },
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
+            }
+            val titles = listOf("All", stringResource(R.string.pinned), "Lists")
+            val icons = listOf(Icons.Rounded.Notes, Icons.Rounded.PushPin, Icons.Rounded.Checklist)
+            titles.forEachIndexed { index, title ->
+                val count = counts.getOrElse(index) { 0 }
+                Surface(selected = filter == index, onClick = { onFilter(index) },
+                    shape = CircleShape,
+                    color = if (filter == index) colors.primary else colors.surfaceContainerHigh,
+                    contentColor = if (filter == index) colors.onPrimary else colors.onSurface) {
+                    Row(Modifier.padding(horizontal = 13.dp).heightIn(min = 36.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(icons[index], null, Modifier.size(16.dp))
+                        Text(title, Modifier.padding(start = 6.dp), style = MaterialTheme.typography.labelLarge)
+                        if (count > 0) {
+                            Text(
+                                count.toString(),
+                                Modifier.padding(start = 5.dp),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = if (filter == index) colors.onPrimary.copy(alpha = 0.85f) else colors.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+            }
             var expanded by remember { mutableStateOf(false) }
             androidx.compose.foundation.layout.Box {
-                TextButton(onClick = { expanded = true }) { Text("Sort · $sort ▾") }
+                Surface(
+                    onClick = { expanded = true },
+                    shape = CircleShape,
+                    color = colors.surfaceContainerHigh
+                ) {
+                    Text(
+                        "Sort · $sort ▾",
+                        Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = colors.onSurfaceVariant
+                    )
+                }
                 androidx.compose.material3.DropdownMenu(expanded, { expanded = false }) {
                     listOf("Created", "Modified", "Title", "Custom").forEach { mode ->
                         androidx.compose.material3.DropdownMenuItem(
@@ -376,18 +461,18 @@ private fun NotesSearchBar(
                     }
                 }
             }
-            val titles = listOf("All notes", stringResource(R.string.pinned), "Lists")
-            val icons = listOf(Icons.Rounded.Notes, Icons.Rounded.PushPin, Icons.Rounded.Checklist)
-            titles.forEachIndexed { index, title ->
-                Surface(selected = filter == index, onClick = { onFilter(index) },
-                    shape = CircleShape,
-                    color = if (filter == index) colors.primary else colors.surfaceVariant,
-                    contentColor = if (filter == index) colors.onPrimary else colors.onSurface) {
-                    Row(Modifier.padding(horizontal = 15.dp).heightIn(min = 42.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(icons[index], null, Modifier.size(18.dp))
-                        Text(title, Modifier.padding(start = 7.dp), style = MaterialTheme.typography.labelLarge)
-                    }
-                }
+            val gridMode = settingsModel.settings.value.viewMode
+            Surface(
+                onClick = { settingsModel.update(settingsModel.settings.value.copy(viewMode = !gridMode)) },
+                shape = CircleShape,
+                color = colors.surfaceContainerHigh
+            ) {
+                Icon(
+                    if (gridMode) Icons.Rounded.ViewAgenda else Icons.Rounded.GridView,
+                    if (gridMode) "Switch to list view" else "Switch to grid view",
+                    Modifier.padding(8.dp).size(18.dp),
+                    tint = colors.onSurfaceVariant
+                )
             }
         }
     }

@@ -1,14 +1,19 @@
 package com.sawaransh.lilacnotes.sync
 
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.QrCodeScanner
 import androidx.compose.material.icons.rounded.Computer
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import com.sawaransh.lilacnotes.presentation.screens.settings.settings.shapeManager
 import com.sawaransh.lilacnotes.presentation.screens.settings.widgets.ActionType
 import com.sawaransh.lilacnotes.presentation.screens.settings.widgets.SettingsBox
@@ -41,14 +46,15 @@ fun AutoSync(model: SyncModel = hiltViewModel()) {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val app = androidx.compose.ui.platform.LocalContext.current.applicationContext as com.sawaransh.lilacnotes.App
     LaunchedEffect(lifecycle) {
+        model.service.watchNetwork()
         app.notes.instance().refreshReviews()
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-            // Check immediately on every return to the library.
+            // Check immediately on every return to the library, and keep polling smoothly.
             while (true) {
                 try { if (!BackgroundSync.editing) model.service.sync() }
                 catch (e: CancellationException) { throw e }
-                catch (_: Exception) { /* Offline. Retry on the next tick. */ }
-                delay(15000)
+                catch (_: Exception) { /* StateFlow surfaces the error cleanly on the status pill. */ }
+                delay(12000)
             }
         }
     }
@@ -77,10 +83,51 @@ fun SyncScreen(settings: SettingsViewModel, nav: NavController, model: SyncModel
     }
     val cloud = remember(paired) { service.cloudEnabled() }
     val address = remember(paired) { runCatching { Pairing(paired).address }.getOrNull() }
+    val syncState by service.state.collectAsState()
     val radius = settings.settings.value.cornerRadius
     val colors = MaterialTheme.colorScheme
     SettingsScaffold(settings, "Desktop sync", { nav.navigateUp() }) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+            if (address != null) {
+                val isError = syncState is SyncState.Error
+                val isBusy = syncState is SyncState.Syncing
+                val statusLabel = when (val st = syncState) {
+                    is SyncState.Syncing -> "Syncing encrypted library…"
+                    is SyncState.Error -> st.message
+                    is SyncState.Synced -> "Up to date"
+                    else -> if (cloud) "Cloud relay connected" else "Local Wi-Fi paired"
+                }
+                Surface(
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp),
+                    shape = shapeManager(isBoth = true, radius = radius),
+                    color = if (isError) colors.errorContainer.copy(alpha = 0.7f) else colors.surfaceContainerHigh
+                ) {
+                    Row(
+                        modifier = Modifier.padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Box(
+                            Modifier.size(10.dp).background(
+                                when {
+                                    isError -> colors.error
+                                    isBusy -> colors.primary
+                                    else -> Color(0xFF2F9E62)
+                                },
+                                CircleShape
+                            )
+                        )
+                        Column(Modifier.weight(1f)) {
+                            Text(statusLabel, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                            Text(
+                                (if (cloud) "Cloud relay · " else "Wi-Fi · ") + address,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colors.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+            }
             SettingsBox(
                 radius = shapeManager(isFirst = true, radius = radius),
                 title = address?.let { "Paired with $it" } ?: "Connect a computer",

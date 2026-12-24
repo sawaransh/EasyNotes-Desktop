@@ -2,6 +2,13 @@
 
 [Latest downloads](README.md#downloads) · [Update instructions](docs/guide.md#updates) · [All releases](https://github.com/sawaransh/LilacNotes/releases)
 
+## [1.5.1](https://github.com/sawaransh/LilacNotes/releases/tag/v1.5.1) · 24 December 2026
+
+- **More reliable, instant cross-device sync.** Fixed dropped follow-up syncs when editing during an active check on Mac, added immediate foreground sync on save/resume/reconnect on Android (backed up by WorkManager offline), added retry with jittered backoff for version races and transient relay errors, and upgraded 3-way merging so concurrent appends at the same list boundary merge cleanly without spurious conflict reviews.
+- **One-click Export notes & JSON archives.** Added a quick Export dialog (Markdown ZIP, single combined `.md`, or portable JSON archive) from the Mac toolbar, editor bar, `⌘⇧E` shortcut, and Settings → Backup, plus **Settings → Export notes** and **Share Markdown** on Android — alongside the existing Markdown, Plain Text, PDF, and HTML note exports from `1.5.0`.
+- **Refreshed UI on Mac and Android.** Added live sync status pills (`Synced` / `Syncing…` / `Retry`), filter chip counts (`All`, `Pinned`, `Lists`), pinned badges, checklist progress pills and progress bars, relative timestamps, an editor save/word-count indicator on Mac, and a quick Grid/List toggle on Android.
+- **Bug fixes.** Fixed an Android editor cursor positioning bug on load, ensured pinning immediately saves and syncs on Android, and removed a stray Markdown folder control from the backup password dialog.
+
 ## [1.5.0](https://github.com/sawaransh/LilacNotes/releases/tag/v1.5.0) · 24 December 2026
 
 - Export notes on Mac and Android in Markdown (`.md`), Plain Text (`.txt`), PDF (`.pdf`), or self-contained HTML (`.html`) from the note menu (`⌘⇧S` on Mac) or the library selection bar (exporting multiple selected notes as a ZIP).

@@ -255,6 +255,9 @@ await api.command(async (id) => {
     case 'newNote':
       $('newNote').click()
       break
+    case 'exportAll':
+      openExportSheet(null)
+      break
     case 'exportNote':
       if (current) $('exportNote').click()
       break

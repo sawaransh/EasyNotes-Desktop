@@ -28,6 +28,11 @@ import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Numbers
 import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material.icons.rounded.RemoveRedEye
+import androidx.compose.material.icons.rounded.Share
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.DropdownMenu
@@ -132,6 +137,23 @@ fun EditNoteView(
 @Composable
 fun TopBarActions(pagerState: PagerState, onClickBack: () -> Unit, viewModel: EditViewModel, onExportClick: () -> Unit = {}) {
     val context = LocalContext.current
+    var showExport by remember { mutableStateOf(false) }
+    if (showExport && !viewModel.isEncrypted.value) {
+        com.sawaransh.lilacnotes.sync.ExportNotesSheet(
+            notes = listOf(
+                com.sawaransh.lilacnotes.domain.model.Note(
+                    id = viewModel.noteId.value,
+                    name = viewModel.noteName.value.text,
+                    description = viewModel.noteDescription.value.text,
+                    pinned = viewModel.isPinned.value,
+                    encrypted = false,
+                    createdAt = viewModel.noteCreatedTime.value
+                )
+            ),
+            title = "Export note",
+            onDismiss = { showExport = false }
+        )
+    }
 
     when (pagerState.currentPage) {
 
@@ -165,14 +187,43 @@ fun TopBarActions(pagerState: PagerState, onClickBack: () -> Unit, viewModel: Ed
                         )
                     }
                     DropdownMenuItem(
-                        text = { Text(stringResource(id = R.string.pinned)) },
+                        text = { Text(if (viewModel.isPinned.value) "Unpin" else stringResource(id = R.string.pinned)) },
                         leadingIcon = { Icon(if (viewModel.isPinned.value) Icons.Rounded.PushPin else Icons.Outlined.PushPin, contentDescription = "Pin")},
-                        onClick = { viewModel.toggleNotePin(!viewModel.isPinned.value) }
+                        onClick = { viewModel.toggleNotePin(!viewModel.isPinned.value); viewModel.toggleEditMenuVisibility(false) }
                     )
+                    if (!viewModel.isEncrypted.value) {
+                        DropdownMenuItem(
+                            text = { Text("Export note") },
+                            leadingIcon = { Icon(Icons.Rounded.FileDownload, contentDescription = "Export note") },
+                            onClick = {
+                                viewModel.toggleEditMenuVisibility(false)
+                                showExport = true
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Share Markdown") },
+                            leadingIcon = { Icon(Icons.Rounded.Share, contentDescription = "Share") },
+                            onClick = {
+                                viewModel.toggleEditMenuVisibility(false)
+                                com.sawaransh.lilacnotes.sync.shareNoteMarkdown(
+                                    context,
+                                    com.sawaransh.lilacnotes.domain.model.Note(
+                                        id = viewModel.noteId.value,
+                                        name = viewModel.noteName.value.text,
+                                        description = viewModel.noteDescription.value.text,
+                                        pinned = viewModel.isPinned.value,
+                                        encrypted = false,
+                                        createdAt = viewModel.noteCreatedTime.value
+                                    )
+                                )
+                            }
+                        )
+                    }
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.copy)) },
                         leadingIcon = { Icon(Icons.Rounded.ContentCopy, contentDescription = "Copy")},
                         onClick = {
+                            viewModel.toggleEditMenuVisibility(false)
                             copyToClipboard(context, viewModel.noteDescription.value.text)
                         }
                     )

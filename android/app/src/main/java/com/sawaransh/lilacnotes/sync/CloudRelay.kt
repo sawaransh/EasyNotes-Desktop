@@ -45,28 +45,43 @@ internal class CloudRelay(private val config: JSONObject) {
     }
 
     private fun call(action: String, version: String?, box: String? = null): JSONObject? {
-        val url = URL(endpoint).openConnection() as HttpsURLConnection
-        try {
-            url.instanceFollowRedirects = false
-            url.connectTimeout = 10000
-            url.readTimeout = 20000
-            url.requestMethod = "POST"
-            url.doOutput = true
-            url.setRequestProperty("Content-Type", "application/json")
-            val data = JSONObject().put("action",action).put("token",config.getString("token"))
-                .put("version",version).put("box",box).toString().toByteArray()
-            url.setFixedLengthStreamingMode(data.size)
-            url.outputStream.use { it.write(data) }
-            if(url.responseCode == 409) return null
-            check(url.responseCode == 200) { "Cloud sync failed (${url.responseCode})" }
-            return url.inputStream.readResponse()
-        } finally { url.disconnect() }
+        var lastError: Exception? = null
+        repeat(3) { attempt ->
+            val url = URL(endpoint).openConnection() as HttpsURLConnection
+            try {
+                url.instanceFollowRedirects = false
+                url.connectTimeout = 10000
+                url.readTimeout = 20000
+                url.requestMethod = "POST"
+                url.doOutput = true
+                url.setRequestProperty("Content-Type", "application/json")
+                val data = JSONObject().put("action",action).put("token",config.getString("token"))
+                    .put("version",version).put("box",box).toString().toByteArray()
+                url.setFixedLengthStreamingMode(data.size)
+                url.outputStream.use { it.write(data) }
+                val code = url.responseCode
+                if (code == 409) return null
+                if (code in listOf(429, 502, 503, 504) && attempt < 2) {
+                    Thread.sleep(160L * (attempt + 1))
+                    return@repeat
+                }
+                check(code == 200) { "Cloud sync failed ($code)" }
+                return url.inputStream.readResponse()
+            } catch (e: java.io.IOException) {
+                lastError = e
+                if (attempt < 2) Thread.sleep(160L * (attempt + 1))
+            } finally { url.disconnect() }
+        }
+        throw lastError ?: java.io.IOException("Cloud sync failed")
     }
 
     fun exchange(payload: JSONObject, previous: String?, validate: (JSONArray) -> Unit): JSONObject {
         val changes = payload.getJSONArray("changes")
-        repeat(5) {
-            val remote = checkNotNull(call("read", if(changes.length()==0) previous else null))
+        repeat(8) { attempt ->
+            val remote = call("read", if(changes.length()==0) previous else null) ?: run {
+                Thread.sleep(80L * (attempt + 1))
+                return@repeat
+            }
             require(remote.getString("version").matches(Regex("[0-9a-f]{32}")))
             if (!remote.has("box")) {
                 require(changes.length()==0 && previous != null && remote.getString("version")==previous)
@@ -75,7 +90,11 @@ internal class CloudRelay(private val config: JSONObject) {
             val notes = open(remote.getString("box"))
             validate(notes)
             val result = if (mergeChanges(notes,changes))
-                call("write",remote.getString("version"),seal(notes)) ?: return@repeat
+                call("write",remote.getString("version"),seal(notes)) ?: run {
+                    val jitter = (java.util.concurrent.ThreadLocalRandom.current().nextLong(90)) + 60L * (attempt + 1)
+                    Thread.sleep(jitter)
+                    return@repeat
+                }
             else remote
             require(result.getString("version").matches(Regex("[0-9a-f]{32}")))
             return JSONObject().put("notes",notes).put("version",result.getString("version"))

@@ -19,5 +19,6 @@ class App : Application() {
             com.sawaransh.lilacnotes.sync.BackgroundSync.periodic(this, true, replace = true)
             status.edit().putInt("workerVersion", BuildConfig.VERSION_CODE).apply()
         }
+        if (sync.cloudEnabled()) sync.watchNetwork()
     }
 }

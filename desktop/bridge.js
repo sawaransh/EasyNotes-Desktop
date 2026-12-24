@@ -3,14 +3,56 @@ const invoke = (op, arg = null) => window.__TAURI__.core.invoke('run', { op, arg
 const boot = await invoke('boot')
 let initialPreferences = {}
 try { initialPreferences = JSON.parse(boot.appearance || '{}') } catch { /* keep defaults */ }
-let cloudEnabled = false, pendingSync, syncing, closing = false
+let cloudEnabled = false, pendingSync, syncing, resyncPending = false, closing = false, syncFailures = 0, syncTimer
+let syncPhase = 'idle' // 'idle' | 'syncing' | 'synced' | 'error'
+let syncLastError = ''
+function emitSyncIndicator() {
+  if (typeof updateSyncBadge === 'function') updateSyncBadge(syncPhase, syncLastError)
+}
 async function poll() {
   if (!cloudEnabled || closing) return
-  if (syncing) return syncing
-  syncing = status('cloud-now').catch(() => {}).finally(() => { syncing = null })
+  if (syncing) {
+    resyncPending = true
+    return syncing
+  }
+  syncPhase = 'syncing'
+  emitSyncIndicator()
+  syncing = (async () => {
+    do {
+      resyncPending = false
+      try {
+        const state = await status('cloud-now')
+        if (state?.error) {
+          syncFailures++
+          syncPhase = 'error'
+          syncLastError = state.error
+        } else {
+          syncFailures = 0
+          syncPhase = 'synced'
+          syncLastError = ''
+        }
+      } catch {
+        syncFailures++
+        syncPhase = 'error'
+        syncLastError = 'Offline · retrying automatically'
+      }
+      emitSyncIndicator()
+    } while (resyncPending && cloudEnabled && !closing)
+  })().finally(() => {
+    syncing = null
+    schedulePollLoop()
+  })
   return syncing
 }
-function scheduleSync(delay = 800) {
+function schedulePollLoop() {
+  clearTimeout(syncTimer)
+  if (!cloudEnabled || closing) return
+  const hidden = document.visibilityState === 'hidden'
+  const base = hidden ? 30000 : 10000
+  const delay = syncFailures ? Math.min(60000, base * Math.pow(1.5, Math.min(syncFailures, 4))) : base
+  syncTimer = setTimeout(poll, delay)
+}
+function scheduleSync(delay = 650) {
   clearTimeout(pendingSync)
   pendingSync = setTimeout(poll, delay)
 }
@@ -47,6 +89,7 @@ const api = {
   exportAll: () => invoke('exportAll'),
   exportFile: (id, format = 'md') => invoke('exportFile', { id, format }),
   exportSelected: (ids, format = 'md') => invoke('exportSelected', { ids, format }),
+  exportNotes: (format, ids = null) => invoke('exportNotes', { format, ids }),
   link: href => invoke('link', href),
   copy: text => invoke('copy', text),
   protect: value => invoke('protect', value),
@@ -62,6 +105,8 @@ const api = {
   sync: async (action, address) => {
     const state = await invoke('sync', [action, address])
     cloudEnabled = state.cloud
+    if (cloudEnabled && !syncTimer) schedulePollLoop()
+    if (!cloudEnabled) clearTimeout(syncTimer)
     return state
   },
   command: handler => window.__TAURI__.event.listen('command', ({payload}) => handler(payload))
@@ -69,11 +114,19 @@ const api = {
 async function quit(op) {
   if (closing) return
   closing = true
+  clearTimeout(pendingSync)
+  clearTimeout(syncTimer)
   try {
     if (!await flush()) { closing = false; return }
     await Promise.all([preferences, ...operations])
     if (cloudEnabled) {
-      await Promise.race([invoke('sync',['cloud-now',null]).catch(()=>{}),new Promise(r=>setTimeout(r,4000))])
+      await Promise.race([
+        (async () => {
+          if (syncing) await syncing
+          await invoke('sync', ['cloud-now', null]).catch(() => {})
+        })(),
+        new Promise(r => setTimeout(r, 5000))
+      ])
     }
     await invoke(op)
   } catch { closing = false; toast('Could not exit safely. Please try again.') }
@@ -82,7 +135,12 @@ document.addEventListener('mousedown', e => {
   if (e.button === 0 && e.target.closest('#drag,#mast,.bar,#selection') && !e.target.closest('button,input,select,#searchBar'))
     window.__TAURI__.window.getCurrentWindow().startDragging()
 })
-window.addEventListener('focus', () => scheduleSync(100))
+window.addEventListener('focus', () => { syncFailures = 0; scheduleSync(150) })
+window.addEventListener('online', () => { syncFailures = 0; scheduleSync(250) })
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') { syncFailures = 0; scheduleSync(200) }
+  else schedulePollLoop()
+})
 setInterval(async () => {
   if (notes.some(n => n.deleted && n.modified <= Date.now()-30*86400000)) {
     notes = await api.list()
@@ -90,4 +148,3 @@ setInterval(async () => {
     else if (inTrash && !current) render()
   }
 }, 60000)
-setInterval(poll, 15000)

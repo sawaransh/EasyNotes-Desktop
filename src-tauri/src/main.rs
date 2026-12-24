@@ -242,6 +242,15 @@ fn dispatch(w: WebviewWindow, op: &str, arg: V) -> Result<V> {
                 .unwrap_or_default();
             return files::export_many(root, &ids, arg["format"].as_str().unwrap_or("md"));
         }
+        "exportNotes" => {
+            let format = arg["format"].as_str().unwrap_or("zip");
+            let ids: Option<Vec<String>> = arg["ids"].as_array().map(|a| {
+                a.iter()
+                    .filter_map(|v| v.as_str().map(String::from))
+                    .collect()
+            });
+            return files::export_notes(root, format, ids.as_deref());
+        }
         "photo" | "pickPhoto" | "pastePhoto" => return files::photo(root, op, &arg),
         "copy" => {
             use std::{
@@ -359,6 +368,7 @@ fn menu(app: &AppHandle) -> tauri::Result<tauri::menu::Menu<tauri::Wry>> {
         .item(&item("newNote", "New Note", "Cmd+N")?)
         .item(&item("widget", "Quick Note Widget", "Cmd+Shift+K")?)
         .item(&item("importNotes", "Import…", "Cmd+O")?)
+        .item(&item("exportAll", "Export Notes…", "Cmd+Shift+E")?)
         .item(&item("exportNote", "Export Note…", "Cmd+Shift+S")?)
         .separator()
         .close_window()
@@ -434,6 +444,7 @@ fn main() {
                     | "search"
                     | "newNote"
                     | "importNotes"
+                    | "exportAll"
                     | "exportNote"
                     | "sync"
                     | "refresh"

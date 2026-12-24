@@ -98,6 +98,8 @@ class MainActivity : AppCompatActivity() {
         com.sawaransh.lilacnotes.sync.BackgroundSync.soon(application)
         if (::navController.isInitialized)
             com.sawaransh.lilacnotes.sync.BackgroundSync.editing = navController.currentDestination?.route == NavRoutes.Edit.route
+        if (!com.sawaransh.lilacnotes.sync.BackgroundSync.editing)
+            (application as com.sawaransh.lilacnotes.App).sync.requestSoon(250L)
         settingsViewModel?.let {
             it.loadDefaultRoute()
             if (it.defaultRoute != NavRoutes.Home.route) {

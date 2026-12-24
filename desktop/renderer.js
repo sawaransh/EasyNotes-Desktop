@@ -215,6 +215,92 @@ function select(id, force = false) {
   else selected.add(id)
   selection()
 }
+function formatRelative(ts) {
+  if (!ts) return ''
+  const diff = Math.max(0, Date.now() - ts)
+  const mins = Math.floor(diff / 60000)
+  if (mins < 1) return 'Just now'
+  if (mins < 60) return mins + 'm ago'
+  const hours = Math.floor(mins / 60)
+  if (hours < 24) return hours + 'h ago'
+  const days = Math.floor(hours / 24)
+  if (days < 7) return days + 'd ago'
+  return new Date(ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+}
+function taskStats(text) {
+  const matches = text.match(/^\s*(?:[-+*]\s+)?\[[ xX]\](?:\s|$)/gm)
+  if (!matches) return null
+  const done = matches.filter(m => /\[[xX]\]/.test(m)).length
+  return { done, total: matches.length }
+}
+function updateFilterCounts() {
+  const live = notes.filter(n => !n.deleted)
+  const counts = {
+    all: live.length,
+    pinned: live.filter(n => n.pinned).length,
+    lists: live.filter(n => checklist.test(n.body)).length,
+  }
+  for (const b of $('filters').querySelectorAll('[data-filter]')) {
+    let badge = b.querySelector('.chip-count')
+    if (!badge) {
+      badge = make('span', 'chip-count')
+      b.append(badge)
+    }
+    const c = counts[b.dataset.filter] || 0
+    badge.textContent = c
+    badge.hidden = c === 0
+  }
+}
+function updateEditorMeta() {
+  const meta = $('editorMeta')
+  if (!meta || !current) return
+  if (inTrash) { meta.hidden = true; return }
+  const words = current.body.match(/\S+/g)?.length || 0
+  const state = dirty ? 'Saving…' : 'Saved'
+  meta.textContent = state + ' · ' + words + (words === 1 ? ' word' : ' words')
+  meta.hidden = false
+}
+function updateSyncBadge(phase, errorText = '') {
+  const pill = $('syncPill')
+  const banner = $('syncBanner')
+  if (!pill) return
+  const active = cloudEnabled
+  pill.hidden = !active
+  pill.dataset.state = phase
+  const label = phase === 'syncing' ? 'Syncing…' : phase === 'error' ? 'Retry sync' : 'Synced'
+  $('syncPillText').textContent = label
+  pill.title = errorText || (phase === 'syncing' ? 'Syncing encrypted library…' : 'Synced across devices · Click to refresh')
+  if (banner) {
+    banner.hidden = !active
+    banner.dataset.state = phase
+    $('syncBannerTitle').textContent = phase === 'syncing' ? 'Syncing…' : phase === 'error' ? 'Retry pending' : 'Up to date'
+  }
+}
+function openExportSheet(ids = null) {
+  const available = notes.filter(n => !n.deleted && (!ids || ids.includes(n.id)))
+  if (!available.length) return toast('No notes to export.')
+  $('exportTitle').textContent = ids ? 'Export ' + ids.length + ' selected' : 'Export notes'
+  $('exportSubtitle').textContent = available.length + (available.length === 1 ? ' regular note' : ' regular notes') + ' ready to save in a portable format.'
+  const dialog = $('exportDialog')
+  dialog.querySelectorAll('.export-card').forEach(btn => {
+    btn.onclick = async () => {
+      dialog.close()
+      try {
+        const count = await api.exportNotes(btn.dataset.format, ids)
+        if (count) toast('Exported ' + count + (count === 1 ? ' note.' : ' notes.'))
+      } catch {
+        toast('Could not export notes.')
+      }
+    }
+  })
+  dialog.showModal()
+}
+$('exportClose').onclick = () => $('exportDialog').close()
+$('exportToolbar').onclick = () => openExportSheet(null)
+$('exportSelected').onclick = () => openExportSheet([...selected])
+$('exportBar').onclick = () => $('exportNote').click()
+$('syncPill').onclick = () => refreshNotes()
+
 function cardFor(n) {
   const card = make('div', 'card')
   card.dataset.id = n.id
@@ -223,16 +309,44 @@ function cardFor(n) {
   else if (checklist.test(n.body)) card.classList.add('list-card')
   card.tabIndex = 0
   card.setAttribute('role', 'button')
+  const stats = !inTrash ? taskStats(n.body) : null
+  const when = formatRelative(n.modified || n.created)
+  if (inTrash || n.reviews?.length || n.pinned || stats) {
+    const meta = make('div', 'card-meta')
+    if (inTrash) meta.append(make('small', 'pending', 'Expires ' + new Date(n.modified + 30 * 86400000).toLocaleDateString()))
+    if (n.reviews?.length) meta.append(make('small', 'pending', 'Review edits'))
+    if (!inTrash && n.pinned) {
+      const pin = make('span', 'meta-pill')
+      pin.append(make('i', '', 'push_pin'))
+      meta.append(pin)
+    }
+    if (stats) {
+      const chip = make('span', 'meta-pill tasks' + (stats.done === stats.total ? ' done' : ''))
+      chip.append(make('i', '', stats.done === stats.total ? 'task_alt' : 'check_box'), stats.done + '/' + stats.total)
+      meta.append(chip)
+    }
+    card.append(meta)
+  }
   function part(field, content) {
     const el = make('div', field === 'title' ? 'name md' : 'md')
     renderNote(el, content, field, true)
     card.append(el)
   }
-  if (inTrash) card.append(make('small','pending','Expires ' + new Date(n.modified + 30 * 86400000).toLocaleDateString()))
-  if (n.reviews?.length) card.append(make('small','pending','Review edits'))
   if (n.title.trim()) part('title', n.title.charAt(0).toUpperCase() + n.title.slice(1))
   if (n.body.trim() && (!prefs.onlyTitle || !n.title.trim())) part('body', n.body)
-  if (!card.childElementCount) part('title', 'Untitled')
+  if (!card.querySelector('.md')) part('title', 'Untitled')
+  if (stats || when) {
+    const foot = make('div', 'card-foot')
+    if (stats) {
+      const track = make('div', 'task-bar')
+      const fill = make('span')
+      fill.style.width = Math.round((stats.done / stats.total) * 100) + '%'
+      track.append(fill)
+      foot.append(track)
+    }
+    if (when && !inTrash) foot.append(make('span', 'card-time', when))
+    card.append(foot)
+  }
   let hold,
     long = false,
     pressing = false,
@@ -302,6 +416,7 @@ function fillCards() {
 $('collection').addEventListener('scroll', fillCards)
 function render(animate = false) {
   pendingCards = []
+  updateFilterCounts()
   const root = $('cards'),
     list = filtered()
   const search = $('search').value.trim()
@@ -430,9 +545,11 @@ async function flush() {
     $('review').hidden = !saved.reviews?.length
     draft.rev = saved.rev
     draft.modified = saved.modified
+    if (current === draft) $('exportBar').hidden = inTrash || !draft.rev
     const i = notes.findIndex(n => n.id === saved.id)
     if (i === -1) notes.push(saved)
     else notes[i] = saved
+    updateEditorMeta()
     return true
   })()
   const result = await writing
@@ -443,6 +560,7 @@ function edit() {
   current.title = $('title').value
   current.body = body.value
   dirty = !!(current.rev || current.title || current.body.trim())
+  updateEditorMeta()
   clearTimeout(saveTimer)
   saveTimer = setTimeout(flush, 300)
   toolbar()
@@ -481,7 +599,9 @@ async function mode(preview, animate = true) {
   $('readTitle').hidden = !reading || !current.title.trim()
   $('readBody').hidden = !reading
   $('more').hidden = !reading || inTrash
+  $('exportBar').hidden = inTrash || !current.rev
   $('modes').hidden = inTrash
+  updateEditorMeta()
   $('write').classList.toggle('active', !reading)
   $('preview').classList.toggle('active', reading)
   if (reading) {

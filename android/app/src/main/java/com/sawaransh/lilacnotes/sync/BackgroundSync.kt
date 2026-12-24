@@ -38,10 +38,13 @@ class BackgroundSync(context: Context, params: WorkerParameters) : CoroutineWork
 
         fun soon(context: Context) {
             MarkdownFiles.enqueue(context)
-            if (!(context.applicationContext as App).sync.cloudEnabled()) return
+            val sync = (context.applicationContext as App).sync
+            if (!sync.cloudEnabled()) return
+            // Fast foreground sync so switching devices feels instant; WorkManager backs it up offline.
+            sync.requestSoon(650L)
             WorkManager.getInstance(context).enqueueUniqueWork("cloud-write", ExistingWorkPolicy.REPLACE,
                 OneTimeWorkRequestBuilder<BackgroundSync>().setConstraints(connected)
-                    .setInitialDelay(2, TimeUnit.SECONDS).build())
+                    .setInitialDelay(4, TimeUnit.SECONDS).build())
         }
     }
 }

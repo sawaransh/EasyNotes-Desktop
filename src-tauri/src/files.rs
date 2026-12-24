@@ -141,41 +141,122 @@ pub fn export_many(root: &Path, ids: &[String], format: &str) -> Result<V> {
     fs::write(path, archive.finish()?.into_inner())?;
     Ok(json!(true))
 }
+pub fn export_notes(root: &Path, format: &str, ids: Option<&[String]>) -> Result<V> {
+    let db = open(root)?;
+    let selected: Option<HashSet<&str>> = ids.map(|list| list.iter().map(String::as_str).collect());
+    let mut rows: Vec<V> = all(&db)?
+        .into_iter()
+        .filter(|n| {
+            n["deleted"] == false
+                && selected
+                    .as_ref()
+                    .is_none_or(|set| n["id"].as_str().is_some_and(|id| set.contains(id)))
+        })
+        .collect();
+    rows.sort_by_key(|n| {
+        (
+            std::cmp::Reverse(n["pinned"].as_bool().unwrap_or(false)),
+            std::cmp::Reverse(n["modified"].as_u64().or_else(|| n["created"].as_u64()).unwrap_or(0)),
+        )
+    });
+    ensure!(!rows.is_empty(), "No notes to export");
+    let suffix = if selected.is_some() {
+        format!("-{}-selected", rows.len())
+    } else {
+        String::new()
+    };
+    match format {
+        "zip" => {
+            let Some(path) = FileDialog::new()
+                .set_file_name(format!("Lilac Notes{suffix}.zip"))
+                .add_filter("ZIP archive", &["zip"])
+                .save_file()
+            else {
+                return Ok(json!(false));
+            };
+            let mut used = HashSet::new();
+            let mut archive = zip::ZipWriter::new(Cursor::new(Vec::new()));
+            for n in &rows {
+                let title = name(n);
+                let mut file = format!("{title}.md");
+                let mut index = 1;
+                while !used.insert(file.to_lowercase()) {
+                    index += 1;
+                    file = format!("{title} ({index}).md")
+                }
+                archive.start_file(file, zip::write::SimpleFileOptions::default())?;
+                let content = crate::markdown::render(n);
+                archive.write_all(content.as_bytes())?;
+                for id in crate::markdown::attachments(&content) {
+                    let file = format!("attachments/{id}.png");
+                    let path = root.join(&file);
+                    if path.is_file() && !path.is_symlink() && used.insert(file.clone()) {
+                        archive.start_file(file, zip::write::SimpleFileOptions::default())?;
+                        archive.write_all(&fs::read(path)?)?;
+                    }
+                }
+            }
+            fs::write(path, archive.finish()?.into_inner())?;
+        }
+        "markdown" => {
+            let default = if rows.len() == 1 {
+                format!("{}.md", name(&rows[0]))
+            } else {
+                format!("Lilac Notes{suffix}.md")
+            };
+            let Some(path) = FileDialog::new()
+                .set_file_name(default)
+                .add_filter("Markdown", &["md", "markdown"])
+                .save_file()
+            else {
+                return Ok(json!(false));
+            };
+            let combined = rows
+                .iter()
+                .map(crate::markdown::render)
+                .collect::<Vec<_>>()
+                .join("\n\n---\n\n");
+            fs::write(path, combined)?;
+        }
+        "json" => {
+            let Some(path) = FileDialog::new()
+                .set_file_name(format!("Lilac Notes{suffix}.json"))
+                .add_filter("JSON", &["json"])
+                .save_file()
+            else {
+                return Ok(json!(false));
+            };
+            let clean: Vec<V> = rows
+                .iter()
+                .map(|n| {
+                    json!({
+                        "title": n["title"],
+                        "body": n["body"],
+                        "pinned": n["pinned"],
+                        "created": n["created"],
+                        "modified": n["modified"],
+                        "rank": n["rank"].as_i64().unwrap_or(0)
+                    })
+                })
+                .collect();
+            let payload = json!({
+                "app": "Lilac Notes",
+                "format": 1,
+                "exportedAt": now(),
+                "count": clean.len(),
+                "notes": clean
+            });
+            fs::write(path, serde_json::to_vec_pretty(&payload)?)?;
+        }
+        _ => anyhow::bail!("Unsupported export format"),
+    }
+    Ok(json!(rows.len()))
+}
 pub fn export(root: &Path, id: Option<&str>) -> Result<V> {
     if let Some(id) = id {
         return export_one(root, id, "md");
     }
-    let db = open(root)?;
-    let Some(path) = FileDialog::new()
-        .set_file_name("Lilac Notes.zip")
-        .save_file()
-    else {
-        return Ok(json!(false));
-    };
-    let mut used = HashSet::new();
-    let mut archive = zip::ZipWriter::new(Cursor::new(Vec::new()));
-    for n in all(&db)?.iter().filter(|n| n["deleted"] == false) {
-        let title = name(n);
-        let mut file = format!("{title}.md");
-        let mut index = 1;
-        while !used.insert(file.to_lowercase()) {
-            index += 1;
-            file = format!("{title} ({index}).md")
-        }
-        archive.start_file(file, zip::write::SimpleFileOptions::default())?;
-        let content = crate::markdown::render(n);
-        archive.write_all(content.as_bytes())?;
-        for id in crate::markdown::attachments(&content) {
-            let file = format!("attachments/{id}.png");
-            let path = root.join(&file);
-            if path.is_file() && !path.is_symlink() && used.insert(file.clone()) {
-                archive.start_file(file, zip::write::SimpleFileOptions::default())?;
-                archive.write_all(&fs::read(path)?)?;
-            }
-        }
-    }
-    fs::write(path, archive.finish()?.into_inner())?;
-    Ok(json!(true))
+    Ok(json!(export_notes(root, "zip", None)?.as_u64().is_some()))
 }
 fn read(path: &Path) -> Result<Vec<V>> {
     const LIMIT: u64 = 32 * 1024 * 1024;

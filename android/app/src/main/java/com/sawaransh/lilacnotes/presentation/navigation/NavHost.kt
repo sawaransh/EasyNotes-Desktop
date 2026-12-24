@@ -75,7 +75,10 @@ fun AppNavHost(settingsModel: SettingsViewModel,navController: NavHostController
             val encrypted = backStackEntry.arguments?.getString("encrypted").toBoolean()
             androidx.compose.runtime.DisposableEffect(Unit) {
                 com.sawaransh.lilacnotes.sync.BackgroundSync.editing = true
-                onDispose { com.sawaransh.lilacnotes.sync.BackgroundSync.editing = false }
+                onDispose {
+                    com.sawaransh.lilacnotes.sync.BackgroundSync.editing = false
+                    app.sync.requestSoon(300L)
+                }
             }
             EditNoteView(
                 settingsViewModel = settingsModel,

@@ -23,9 +23,9 @@ private fun edit(a: List<String>, b: List<String>): Edit {
 }
 
 internal fun mergeLines(base: String, local: String, remote: String): String? {
-    val a = base.split('\n')
-    val l = local.split('\n')
-    val r = remote.split('\n')
+    val a = base.replace("\r\n", "\n").split('\n')
+    val l = local.replace("\r\n", "\n").split('\n')
+    val r = remote.replace("\r\n", "\n").split('\n')
     if (l.size == a.size && r.size == a.size) {
         return a.indices.map { i ->
             when {
@@ -36,7 +36,15 @@ internal fun mergeLines(base: String, local: String, remote: String): String? {
         }.joinToString("\n")
     }
     val (first,second) = listOf(edit(a,l),edit(a,r)).sortedBy { it.from }
-    if (first.end > second.from || first.from == second.from) return null
+    if (first.from == second.from) {
+        // Pure insertions at the exact same boundary (e.g. both devices append new list items).
+        if (first.from == first.end && second.from == second.end) {
+            val combined = if (first.rows == second.rows) first.rows else first.rows + second.rows
+            return (a.take(first.from) + combined + a.drop(first.from)).joinToString("\n")
+        }
+        return null
+    }
+    if (first.end > second.from) return null
     return (a.take(first.from) + first.rows + a.subList(first.end,second.from) +
         second.rows + a.drop(second.end)).joinToString("\n")
 }

@@ -201,7 +201,6 @@ fun PasswordPrompt(context: Context, text: String, settingsViewModel: SettingsVi
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
         LazyColumn {
-            item { MarkdownFolder() }
             item {
                 Column(
                     verticalArrangement = Arrangement.Center,

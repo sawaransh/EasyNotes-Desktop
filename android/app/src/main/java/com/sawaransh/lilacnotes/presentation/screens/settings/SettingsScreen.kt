@@ -10,6 +10,10 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -65,6 +69,13 @@ fun SettingsScaffold(
 fun MainSettings(settingsViewModel: SettingsViewModel, navController: NavController) {
     val links = LocalUriHandler.current
     val radius = settingsViewModel.settings.value.cornerRadius
+    var showExport by remember { mutableStateOf(false) }
+    if (showExport) {
+        com.sawaransh.lilacnotes.sync.ExportNotesSheet(
+            notes = settingsViewModel.noteUseCase.notes.filter { !it.encrypted },
+            onDismiss = { showExport = false }
+        )
+    }
     fun open(route: NavRoutes) = { navController.navigate(route.route) { launchSingleTop = true } }
     SettingsScaffold(settingsViewModel, stringResource(R.string.screen_settings), { navController.navigateUp() }) {
         LazyColumn(contentPadding = PaddingValues(top = 4.dp, bottom = 24.dp),
@@ -93,6 +104,7 @@ fun MainSettings(settingsViewModel: SettingsViewModel, navController: NavControl
             item {
                 SectionBlock(stringResource(R.string.data_backup), listOf(
                     SettingSection(stringResource(R.string.desktop_sync), Icons.Rounded.CloudSync, open(NavRoutes.Sync)),
+                    SettingSection("Export notes", Icons.Rounded.FileDownload, { showExport = true }),
                     SettingSection(stringResource(R.string.backup), Icons.Rounded.Backup, open(NavRoutes.Cloud)),
                     SettingSection("Trash", Icons.Rounded.Delete, open(NavRoutes.Trash))
                 ), radius)
